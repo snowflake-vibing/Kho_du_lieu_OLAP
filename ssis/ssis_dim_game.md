@@ -53,7 +53,7 @@ Tên cột đầu ra giữ nguyên theo CSV và được dùng trực tiếp ở
 | :--- | :--- | :--- |
 | `game_id` | `DT_I4` | `Game_ID` |
 | `competition_id` | `DT_WSTR (100)` | `Competition_ID` |
-| `season` | `DT_I4` | `Season` |
+| `season` | `DT_WSTR (9)` | `Season` (`YYYY/YYYY`) |
 | `round` | `DT_WSTR (100)` | `Round` |
 | `date` | `DT_DBDATE` | `Date` |
 | `home_club_id`, `away_club_id` | `DT_I4` | `Home_Club_ID`, `Away_Club_ID` |
@@ -64,7 +64,7 @@ Tên cột đầu ra giữ nguyên theo CSV và được dùng trực tiếp ở
 
 ### Bước 3: Kiểm tra Preview và cấu hình `Flat File Source`
 
-- Chọn **Preview** trong `FF_Game`, kiểm tra đúng 14 cột, chữ có dấu UTF-8 và các ô trống, rồi bấm **OK**.
+- Chọn **Preview** trong `FF_Game` và kiểm tra đủ 14 cột. Cột `season` phải hiển thị `2022/2023` hoặc `2023/2024`. Kiểm tra chữ có dấu UTF-8 và các ô trống rồi bấm **OK**.
 - Trong **Flat File Source Editor**:
   - Bật **Retain null values from the source as null values in the data flow** và kiểm tra danh sách cột đầu ra ở tab **Columns**. Nếu SSIS yêu cầu đồng bộ metadata, xác nhận và kiểm tra lại ánh xạ.
   - Vào tab **Error Output**, đặt `Error` và `Truncation` thành **Redirect row** cho các cột cần kiểm soát, nối đầu ra lỗi sang đích ghi lỗi của luồng.
@@ -77,7 +77,7 @@ Tên cột đầu ra giữ nguyên theo CSV và được dùng trực tiếp ở
 ```c
 !ISNULL(game_id) && game_id > 0
 && !ISNULL(competition_id) && LEN(TRIM(competition_id)) > 0
-&& !ISNULL(season) && !ISNULL(date)
+&& !ISNULL(season) && (season == "2022/2023" || season == "2023/2024") && !ISNULL(date)
 && !ISNULL(home_club_id) && home_club_id > 0
 && !ISNULL(away_club_id) && away_club_id > 0
 && home_club_id != away_club_id
@@ -120,7 +120,7 @@ Kéo 3 khối **Lookup** nối tiếp nhau từ đầu ra hợp lệ của `Scri
 - **Mappings (12 cột)**:
   - `game_id` $\rightarrow$ `Game_ID` (`INT`)
   - `competition_id` $\rightarrow$ `Competition_ID` (`NVARCHAR(100)`)
-  - `season` $\rightarrow$ `Season` (`INT`)
+  - `season` $\rightarrow$ `Season` (`NVARCHAR(9)`)
   - `round` $\rightarrow$ `Round` (`NVARCHAR(100)`)
   - `date` $\rightarrow$ `Date` (`DATE`)
   - `home_club_id` $\rightarrow$ `Home_Club_ID` (`INT`)
@@ -137,7 +137,7 @@ Kéo 3 khối **Lookup** nối tiếp nhau từ đầu ra hợp lệ của `Scri
 
 ## 3. ĐỐI SOÁT SAU NẠP
 
-- Tổng số dòng kỳ vọng: **7.280** trận đấu thuộc mùa `2022`, `2023`, với `Competition_ID`, `Home_Club_ID` và `Away_Club_ID` hợp lệ.
+- Tổng số dòng kỳ vọng: **7.280** trận đấu thuộc mùa `2022/2023` (3.691 trận) và `2023/2024` (3.589 trận), với `Competition_ID`, `Home_Club_ID` và `Away_Club_ID` hợp lệ.
 
 ```sql
 SELECT COUNT_BIG(*) AS So_Dong FROM dbo.DIM_Game;

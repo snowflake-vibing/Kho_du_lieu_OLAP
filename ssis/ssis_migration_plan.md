@@ -27,7 +27,7 @@
 ## 2. CHUẨN BỊ TRƯỚC KHI MỞ VISUAL STUDIO
 
 1. **Xuất lại 6 tệp CSV đầu vào cho SSIS**:
-   - Mở `pre_processing.ipynb`, chạy các cell lọc 13 giải đấu và 2 mùa `2022`, `2023`, đặt `EXPORT_FILES = True` và chạy cell xuất tệp vào `football/cleaned_data/ssis_input`.
+   - Mở `pre_processing.ipynb` và lọc 13 giải theo năm bắt đầu mùa `2022`, `2023` trong `games.csv`. Đổi `season` thành `2022/2023`, `2023/2024` trước khi xuất tệp vào `football/cleaned_data/ssis_input`.
    - Đối chiếu đủ 6 tệp: `cleaned_competitions.csv` (13 dòng, 4 cột), `cleaned_clubs.csv` (247 dòng, 6 cột), `cleaned_players.csv` (7.069 dòng, 8 cột), `cleaned_games.csv` (7.280 dòng, 14 cột), `cleaned_time.csv` (7.280 dòng, 1 cột `date`), `cleaned_appearances.csv` (210.747 dòng, 11 cột).
 2. **Tạo cơ sở dữ liệu đích đơn giản trong SSMS**:
    - Mở SQL Server Management Studio, kết nối **Database Engine**.
@@ -107,7 +107,7 @@ CREATE TABLE dbo.DIM_Player (
 CREATE TABLE dbo.DIM_Game (
     Game_ID INT NOT NULL CONSTRAINT PK_DIM_Game PRIMARY KEY,
     Competition_ID NVARCHAR(100) NOT NULL,
-    Season INT NOT NULL,
+    Season NVARCHAR(9) NOT NULL,
     Round NVARCHAR(100) NULL,
     [Date] DATE NOT NULL,
     Home_Club_ID INT NOT NULL,
@@ -259,13 +259,13 @@ Thực hiện nhất quán 4 thao tác chung này khi vào từng tab Data Flow:
 
 1. **Xóa**: Khối `Data Conversion`.
 2. **Sửa `FF_Game → Advanced` (mở rộng đủ 14 cột)**:
-   - `game_id` (`DT_I4`), `competition_id` (`DT_WSTR 100`), `season` (`DT_I4`), `round` (`DT_WSTR 100`), `date` (`DT_DBDATE`), `home_club_id` (`DT_I4`), `away_club_id` (`DT_I4`), `home_club_goals` (`DT_I4`), `away_club_goals` (`DT_I4`), `stadium` (`DT_WSTR 200`), `home_club_name` (`DT_WSTR 200`), `away_club_name` (`DT_WSTR 200`), `home_club_manager_name` (`DT_WSTR 200`), `away_club_manager_name` (`DT_WSTR 200`).
+   - `game_id` (`DT_I4`), `competition_id` (`DT_WSTR 100`), `season` (`DT_WSTR 9`), `round` (`DT_WSTR 100`), `date` (`DT_DBDATE`), `home_club_id` (`DT_I4`), `away_club_id` (`DT_I4`), `home_club_goals` (`DT_I4`), `away_club_goals` (`DT_I4`), `stadium` (`DT_WSTR 200`), `home_club_name` (`DT_WSTR 200`), `away_club_name` (`DT_WSTR 200`), `home_club_manager_name` (`DT_WSTR 200`), `away_club_manager_name` (`DT_WSTR 200`).
 3. **Sửa `Conditional Split`**:
    - Thay `Valid_Game` thành:
      ```c
      !ISNULL(game_id) && game_id > 0
      && !ISNULL(competition_id) && LEN(TRIM(competition_id)) > 0
-     && !ISNULL(season) && !ISNULL(date)
+     && !ISNULL(season) && (season == "2022/2023" || season == "2023/2024") && !ISNULL(date)
      && !ISNULL(home_club_id) && home_club_id > 0
      && !ISNULL(away_club_id) && away_club_id > 0
      && home_club_id != away_club_id
@@ -360,7 +360,7 @@ Thực hiện nhất quán 4 thao tác chung này khi vào từng tab Data Flow:
 | `dbo.DIM_Club` | **272** dòng (247 CLB từ CSV + 25 CLB bổ sung giữ `NULL` ở sân, sức chứa, quy mô) |
 | `dbo.DIM_Player` | **7.069** dòng (`Date_Of_Birth` kiểu `DATE`, thuộc tính thiếu giữ `NULL`) |
 | `dbo.DIM_Competition` | **13** dòng (`Country_Name` của giải quốc tế giữ `NULL` theo nguồn) |
-| `dbo.DIM_Game` | **7.280** dòng (mùa `2022`, `2023`, đủ mã giải và 2 mã CLB hợp lệ) |
+| `dbo.DIM_Game` | **7.280** dòng (3.691 trận mùa `2022/2023` và 3.589 trận mùa `2023/2024`, đủ mã giải và 2 mã CLB hợp lệ) |
 | `dbo.DIM_Time` | **488** ngày duy nhất (`Time_ID` dạng `YYYYMMDD`, `Is_Weekend = 1` cho ngày `6`, `7`) |
 | `dbo.FACT_Player_Match_Perf` | **210.747** lượt ra sân (`Source_Appearance_ID` không trùng, `Appearance_ID` tự sinh) |
 | **Tổng độ đo trên 210.747 lượt** | **13.562.727** phút · **19.173** bàn · **14.739** kiến tạo · **28.694** thẻ vàng · **827** thẻ đỏ |

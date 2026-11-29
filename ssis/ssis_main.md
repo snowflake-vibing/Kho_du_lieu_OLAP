@@ -12,7 +12,7 @@
 
 ### 1.1. Danh sách 6 tệp CSV đầu vào (`ssis_input`)
 
-Xuất từ `pre_processing.ipynb` sau khi lọc 13 giải đấu và 2 mùa `2022`, `2023` (đặt `EXPORT_FILES = True`) vào thư mục `football/cleaned_data/ssis_input`:
+Lọc 13 giải đấu theo năm bắt đầu mùa `2022` và `2023` trong `games.csv`. Trước khi xuất vào `football/cleaned_data/ssis_input`, đổi `season` thành `2022/2023` hoặc `2023/2024`. Trong `FF_Game`, đọc cột này bằng `DT_WSTR` với độ dài 9 rồi ánh xạ vào `dbo.DIM_Game.Season` kiểu `NVARCHAR(9)`.
 
 | Tệp đầu vào | Số dòng | Số cột | Vai trò |
 | :--- | :---: | :---: | :--- |
@@ -144,7 +144,7 @@ CREATE TABLE dbo.DIM_Player (
 CREATE TABLE dbo.DIM_Game (
     Game_ID INT NOT NULL CONSTRAINT PK_DIM_Game PRIMARY KEY,
     Competition_ID NVARCHAR(100) NOT NULL,
-    Season INT NOT NULL,
+    Season NVARCHAR(9) NOT NULL,
     Round NVARCHAR(100) NULL,
     [Date] DATE NOT NULL,
     Home_Club_ID INT NOT NULL,
@@ -246,7 +246,7 @@ Mở **New Query** trên `DW_Football_Transfermarkt` sau khi chạy package và 
 | `dbo.DIM_Club` | **272** | 247 CLB từ CSV + 25 CLB bổ sung từ trận đấu (`Stadium_Name`, `Stadium_Seats`, `Squad_Size` giữ `NULL`) |
 | `dbo.DIM_Player` | **7.069** | Tên có dấu UTF-8, `Date_Of_Birth` kiểu `DATE`, thuộc tính thiếu giữ `NULL` |
 | `dbo.DIM_Competition` | **13** | Mã giải kiểu chuỗi `NVARCHAR(100)`, `Country_Name` của các giải quốc tế giữ theo nguồn (`NULL`) |
-| `dbo.DIM_Game` | **7.280** | Mùa `2022`, `2023`, mã giải và hai mã CLB hợp lệ |
+| `dbo.DIM_Game` | **7.280** | 3.691 trận mùa `2022/2023` và 3.589 trận mùa `2023/2024`, mã giải và hai mã CLB hợp lệ |
 | `dbo.DIM_Time` | **488** | Ngày duy nhất, `Time_ID` dạng `YYYYMMDD`, `Is_Weekend = 1` ở thứ Bảy (6) và Chủ nhật (7) |
 | `dbo.FACT_Player_Match_Perf` | **210.747** | `Appearance_ID` tự sinh, mỗi `Source_Appearance_ID` chỉ xuất hiện 1 lần |
 
