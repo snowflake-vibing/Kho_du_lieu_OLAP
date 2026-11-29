@@ -63,7 +63,7 @@ ORDER BY Age_At_Match ASC;
 - Kéo `DIM Time → Year` vào **Filters** (`2023`); kéo `DIM Appearance Context → Player Age At Match` vào **Rows**; kéo `Goals`, `Assists`, `Avg Minutes Played` vào **Values**.
 - Tại `Row Labels`, bỏ tích `Unknown` và sắp xếp **Sort Smallest to Largest** theo độ tuổi.
 
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS (`query_04.mdx`)
+### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
 - Dùng `WITH SET [ValidAgeMembers]` loại trừ `[Unknown]` trên `Player Age At Match`.
 - Lọc `NOT ISEMPTY(...MEMBER_VALUE)` và `MEMBER_VALUE > 0`, sắp xếp tăng dần bằng `ORDER(..., BASC)` trong lát cắt năm `2023`.
 

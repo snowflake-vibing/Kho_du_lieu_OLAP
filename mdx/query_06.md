@@ -66,7 +66,7 @@ ORDER BY pr.Total_Goals DESC;
 - Kéo `Main Position` vào **Rows**; kéo 5 độ đo `Avg Height Cm`, `Max Height Cm`, `Min Height Cm`, `Goals`, `Yellow Cards` vào **Values**.
 - Bỏ tích `Missing` trên `Row Labels` và sắp xếp giảm dần theo `Goals`.
 
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS (`query_06.mdx`)
+### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
 - Các độ đo `Avg/Max/Min Height Cm` đã định nghĩa trong tab `Calculations` dùng `EXISTING CrossJoin([Player ID], [Height In Cm])` nên luôn tính trung bình theo **từng cầu thủ duy nhất**, không bị nhân bản theo số lần ra sân và tự động bỏ qua `NULL/Unknown`.
 - Loại trừ thành viên `Missing` trên `Main Position` và sắp xếp giảm dần theo `Goals`.
 

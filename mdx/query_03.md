@@ -59,7 +59,7 @@ FILTER(
 - Kéo `DIM Game → Season` vào **Filters** (`2023/2024`); kéo `DIM Player → Player ID` vào **Rows**; kéo `Minutes Played` và `Goal Contributions` vào **Values**.
 - Tại `Row Labels` → **Value Filters → Greater Than…** → chọn `Goal Contributions`, nhập `20` → **OK**, sắp xếp giảm dần.
 
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS (`query_03.mdx`)
+### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
 - Trục `COLUMNS`: xuất `[Measures].[Minutes Played]` và Calculated Measure `[Measures].[Goal Contributions]` (= `Goals + Assists`).
 - Trục `ROWS`: tiền lọc bằng `NONEMPTY`, lọc điều kiện `> 20` và sắp xếp phẳng toàn cục bằng `ORDER(..., BDESC)`.
 - Mệnh đề `WHERE`: cố định mùa `Season = 2023`.

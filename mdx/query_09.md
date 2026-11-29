@@ -49,7 +49,7 @@ ORDER BY Total_Goals DESC, c.Club_ID ASC, f.Is_Home_Game DESC;
 - Kéo `DIM Time → Is Weekend` vào **Filters** (`1`); `DIM Club → Club ID` vào **Rows**; `Is Home Game` vào **Columns**; kéo 5 độ đo `Goals`, `Yellow Cards`, `Covered Match Count`, `Goals Per Match` và `Yellow Cards Per Match` vào **Values**.
 - Sắp xếp CLB giảm dần theo tổng bàn thắng cuối tuần.
 
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS (`query_09.mdx`)
+### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
 - Trục `COLUMNS`: tích `CrossJoin` giữa 5 thước đo (`Goals`, `Yellow Cards`, `Covered Match Count`, `Goals Per Match`, `Yellow Cards Per Match`) và `{Is Home Game = 1, Is Home Game = 0}`.
 - Trục `ROWS`: lọc các CLB có lượt ra sân cuối tuần qua `NONEMPTY`, sắp xếp giảm dần bằng `ORDER(..., BDESC)`.
 

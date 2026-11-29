@@ -55,23 +55,23 @@ FROM [DW Football Transfermarkt];
 
 Chi tiết đầy đủ T-SQL đối chiếu, hướng dẫn Cube Browser, Excel PivotTable, mã MDX chuẩn và bảng số liệu thực tế cho từng câu nằm trong thư mục [mdx/](../mdx/README.md):
 
-| Câu | Tài liệu chi tiết | Tệp `.mdx` thực thi | Cấp độ (Measure Group) | Mốc kết quả kiểm chứng |
-| :---: | :--- | :--- | :--- | :--- |
-| **01** | [query_01.md](../mdx/query_01.md) | [query_01.mdx](../mdx/query_01.mdx) | `FACT Player Match Perf` | Top 10 ghi bàn GB1 2023/2024 (Haaland: 27 bàn) |
-| **02** | [query_02.md](../mdx/query_02.md) | [query_02.mdx](../mdx/query_02.mdx) | `FACT Player Match Perf` | Top 10 tiền vệ kiến tạo `domestic_league` (De Bruyne: 28) |
-| **03** | [query_03.md](../mdx/query_03.md) | [query_03.mdx](../mdx/query_03.mdx) | `FACT Player Match Perf` | 99 cầu thủ đạt `Goal Contributions > 20` mùa 2023/2024 |
-| **04** | [query_04.md](../mdx/query_04.md) | [query_04.mdx](../mdx/query_04.mdx) | `FACT Player Match Perf` + `Context` | 28 độ tuổi hợp lệ (15–42) năm 2023 |
-| **05** | [query_05.md](../mdx/query_05.md) | [query_05.mdx](../mdx/query_05.mdx) | `FACT Player Match Perf` | 13 `Sub_Position` × 3 `Foot` (`left`/`right`/`both`) |
-| **06** | [query_06.md](../mdx/query_06.md) | [query_06.mdx](../mdx/query_06.mdx) | `FACT Player Match Perf` | 4 tuyến chính (chiều cao TB trên cầu thủ duy nhất) |
-| **07** | [query_07.md](../mdx/query_07.md) | [query_07.mdx](../mdx/query_07.mdx) | `FACT Player Match Perf` | 75 quốc tịch ghi bàn tại Anh (Pareto 80% = 18 nước) |
-| **08** | [query_08.md](../mdx/query_08.md) | [query_08.mdx](../mdx/query_08.mdx) | `FACT Player Match Perf` | Top 10 `Goals Per 90` (`≥ 900` phút, xếp theo tỷ lệ chưa làm tròn) |
-| **09** | [query_09.md](../mdx/query_09.md) | [query_09.mdx](../mdx/query_09.mdx) | `FACT Player Match Perf` + `Context` | 207 CLB cuối tuần (Nhà vs Khách: tổng, số trận và TB/trận) |
-| **10** | [query_10.md](../mdx/query_10.md) | [query_10.mdx](../mdx/query_10.mdx) | `FACT Club Match Official` | Real Madrid (`418`): 101 trận, 216 bàn chính thức, 92 cặp |
-| **11** | [query_11.md](../mdx/query_11.md) | [query_11.mdx](../mdx/query_11.mdx) | `DIM Game` + `DIM Home Club` | 23 CLB sân > 60.000 chỗ, tổng 993 trận sân nhà |
-| **12** | [query_12.md](../mdx/query_12.md) | [query_12.mdx](../mdx/query_12.mdx) | `FACT Player Match Perf` + `Context` | 3.967 bộ `Club × Manager × Year_Month_Key` (+ số trận & TB/trận) |
-| **13** | [query_13.md](../mdx/query_13.md) | [query_13.mdx](../mdx/query_13.mdx) | `FACT Player Match Perf` + `Distinct` | 235 CLB ra sân theo `Squad_Size` (8 CLB bổ sung `Unknown`) |
-| **14** | [query_14.md](../mdx/query_14.md) | [query_14.mdx](../mdx/query_14.mdx) | `DIM Game` + `Home/Away Club` | 1.196 trận đấu ≥ 5 bàn thắng (tối đa 10 bàn) |
-| **15** | [query_15.md](../mdx/query_15.md) | [query_15.mdx](../mdx/query_15.mdx) | `FACT Player Match Perf` | 676 cầu thủ sinh từ 01/01/2004 trên 441 ngày (403 bàn) |
+| Câu | Tài liệu chi tiết | Cấp độ (Measure Group) | Mốc kết quả kiểm chứng |
+| :---: | :--- | :--- | :--- |
+| **01** | [query_01.md](../mdx/query_01.md) | `FACT Player Match Perf` | Top 10 ghi bàn GB1 2023/2024 (Haaland: 27 bàn) |
+| **02** | [query_02.md](../mdx/query_02.md) | `FACT Player Match Perf` | Top 10 tiền vệ kiến tạo `domestic_league` (De Bruyne: 28) |
+| **03** | [query_03.md](../mdx/query_03.md) | `FACT Player Match Perf` | 99 cầu thủ đạt `Goal Contributions > 20` mùa 2023/2024 |
+| **04** | [query_04.md](../mdx/query_04.md) | `FACT Player Match Perf` + `Context` | 28 độ tuổi hợp lệ (15–42) năm 2023 |
+| **05** | [query_05.md](../mdx/query_05.md) | `FACT Player Match Perf` | 13 `Sub_Position` × 3 `Foot` (`left`/`right`/`both`) |
+| **06** | [query_06.md](../mdx/query_06.md) | `FACT Player Match Perf` | 4 tuyến chính (chiều cao TB trên cầu thủ duy nhất) |
+| **07** | [query_07.md](../mdx/query_07.md) | `FACT Player Match Perf` | 75 quốc tịch ghi bàn tại Anh (Pareto 80% = 18 nước) |
+| **08** | [query_08.md](../mdx/query_08.md) | `FACT Player Match Perf` | Top 10 `Goals Per 90` (`≥ 900` phút, xếp theo tỷ lệ chưa làm tròn) |
+| **09** | [query_09.md](../mdx/query_09.md) | `FACT Player Match Perf` + `Context` | 207 CLB cuối tuần (Nhà vs Khách: tổng, số trận và TB/trận) |
+| **10** | [query_10.md](../mdx/query_10.md) | `FACT Club Match Official` | Real Madrid (`418`): 101 trận, 216 bàn chính thức, 92 cặp |
+| **11** | [query_11.md](../mdx/query_11.md) | `DIM Game` + `DIM Home Club` | 23 CLB sân > 60.000 chỗ, tổng 993 trận sân nhà |
+| **12** | [query_12.md](../mdx/query_12.md) | `FACT Player Match Perf` + `Context` | 3.967 bộ `Club × Manager × Year_Month_Key` (+ số trận & TB/trận) |
+| **13** | [query_13.md](../mdx/query_13.md) | `FACT Player Match Perf` + `Distinct` | 235 CLB ra sân theo `Squad_Size` (8 CLB bổ sung `Unknown`) |
+| **14** | [query_14.md](../mdx/query_14.md) | `DIM Game` + `Home/Away Club` | 1.196 trận đấu ≥ 5 bàn thắng (tối đa 10 bàn) |
+| **15** | [query_15.md](../mdx/query_15.md) | `FACT Player Match Perf` | 676 cầu thủ sinh từ 01/01/2004 trên 441 ngày (403 bàn) |
 
 ---
 

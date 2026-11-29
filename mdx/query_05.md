@@ -47,7 +47,7 @@ ORDER BY Total_Goals DESC;
 - Kéo `Sub Position` vào **Rows**, `Foot` vào **Columns**, `Goals` vào **Values**.
 - Lọc cột `Foot` giữ `left`, `right`, `both`; lọc `Sub Position` bỏ `Unknown`, sắp xếp giảm dần theo Grand Total.
 
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS (`query_05.mdx`)
+### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
 - Trục `COLUMNS`: liệt kê ba thành viên chân thuận `{left, right, both}`.
 - Trục `ROWS`: giữ toàn bộ 13 vị trí chi tiết hợp lệ (loại `[Unknown]`) và sắp xếp giảm dần theo tổng bàn thắng.
 

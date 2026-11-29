@@ -44,7 +44,7 @@ ORDER BY Appearance_Count DESC, c.Club_ID ASC;
 - Kéo `DIM Club → Squad Size` và `Club ID` vào **Rows**; kéo `Appearance Count` và `Distinct Player Count` vào **Values**.
 - Bật Tabular Form và sắp xếp giảm dần theo `Appearance Count`.
 
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS (`query_13.mdx`)
+### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
 - `[Measures].[Appearance Count]` đếm dòng trên `FACT Player Match Perf`, còn `[Measures].[Distinct Player Count]` thực thi `DistinctCount(Player_ID)` trên Measure Group `FACT Player Distinct`.
 - Dùng `NONEMPTY(CrossJoin([Club ID], [Squad Size]), [Appearance Count])` giữ đủ 235 CLB có lượt ra sân (bao gồm 8 CLB bổ sung mang `Squad Size = Unknown`).
 

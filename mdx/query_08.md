@@ -62,7 +62,7 @@ TOPCOUNT(
 - Vào **PivotTable Analyze → Fields, Items, & Sets → Create Set Using MDX…**, đặt tên `Top 10 Goals Per 90 Min900` và dán biểu thức `TOPCOUNT(FILTER(...))` ở trên (vì UI Excel chỉ giữ được 1 Value Filter mỗi trường hàng).
 - Kéo `DIM Game → Season` vào **Filters** (`2023/2024`); kéo Set vừa tạo vào **Rows**; kéo `Goals Per 90`, `Goals`, `Minutes Played` vào **Values**.
 
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS (`query_08.mdx`)
+### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
 - Hàm `FILTER` loại bỏ các cầu thủ có tổng phút thi đấu `< 900` ở mùa 2023/2024.
 - Hàm `TOPCOUNT(..., 10, [Measures].[Goals Per 90])` xếp hạng theo tỷ lệ đầy đủ chưa làm tròn trên Calculated Measure `Goals Per 90`.
 

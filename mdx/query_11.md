@@ -55,7 +55,7 @@ FILTER(
 - Kéo `DIM Home Club → Club ID` và `Stadium Name` vào **Rows**; kéo `Stadium Seats Value` và `Official Match Count` vào **Values**.
 - Trên `Club ID`, chọn **Value Filters → Greater Than…** → `Stadium Seats Value > 60000`, sắp xếp giảm dần theo `Stadium Seats Value`.
 
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS (`query_11.mdx`)
+### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
 - Measure `[Measures].[Official Match Count]` thuộc Measure Group `DIM Game` đếm mỗi trận đúng 1 lần theo khóa `Home_Club_ID`.
 - Calculated Measure `[Measures].[Stadium Seats Value]` trích xuất sức chứa dạng số học qua `EXISTING EXCEPT(..., {[Unknown]})` mà không bao giờ trả về chuỗi `'All'`.
 

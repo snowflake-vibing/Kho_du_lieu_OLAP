@@ -69,7 +69,7 @@ TOPPERCENT(
 - Kéo `DIM Competition → Country Name` vào **Filters** (`England`); `Country Of Citizenship` vào **Rows** (bỏ `Unknown`); kéo `Goals` và `Pct Of Country Goals` vào **Values**.
 - Sắp xếp giảm dần theo `Goals` (hoặc dùng **Value Filters → Top 10… → Top 80 Percent** để lọc nhóm Pareto 80%).
 
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS (`query_07.mdx`)
+### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
 - Trục `COLUMNS`: hiển thị `[Measures].[Goals]` và tỷ trọng `[Measures].[Pct Of Country Goals]`.
 - Trục `ROWS`: thống kê toàn bộ quốc tịch hợp lệ ghi bàn tại Anh theo thứ tự giảm dần (khi áp dụng `TOPPERCENT(..., 80, ...)` sẽ thu được đúng 18 quốc tịch Pareto 80%).
 

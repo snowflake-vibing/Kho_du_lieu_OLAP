@@ -46,7 +46,7 @@ ORDER BY Goals DESC, Yellow_Cards DESC, t.Full_Date DESC;
 - Kéo `DIM Player → Is Youth 2004` vào **Filters** (`1`); kéo `DIM Time → Full Date` vào **Rows**; kéo `Goals`, `Yellow Cards`, `Red Cards` vào **Values**.
 - Sắp xếp giảm dần theo `Goals` (hoặc tăng dần theo ngày thi đấu).
 
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS (`query_15.mdx`)
+### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
 - `WITH SET [YouthPlayers2004]` dùng `CDate("2004-01-01")` lọc trực tiếp các ngày sinh hợp lệ từ 01/01/2004 trở đi.
 - Truy vấn con `FROM (SELECT [YouthPlayers2004] ON COLUMNS ...)` áp dụng tập lọc lên toàn bộ trục (cho kết quả đồng nhất tuyệt đối với `WHERE ([DIM Player].[Is Youth 2004].&[1])`).
 

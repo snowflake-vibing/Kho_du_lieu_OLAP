@@ -57,7 +57,7 @@ FILTER(
 - Kéo `Game ID`, `Round`, `Stadium`, `DIM Home Club → Club ID` và `DIM Away Club → Club ID` vào **Rows**; kéo `Home Club Goals`, `Away Club Goals`, `Total Match Goals` vào **Values**.
 - Trên `Game ID`, chọn **Value Filters → Greater Than Or Equal To…** → `Total Match Goals >= 5`, sắp xếp giảm dần.
 
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS (`query_14.mdx`)
+### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
 - Lọc trước tập `Game ID` thỏa `Total Match Goals >= 5` từ Measure Group `DIM Game` (giảm từ 7.280 xuống còn 1.196 trận sau khi loại bàn luân lưu).
 - Bọc `NONEMPTY(..., [Measures].[Official Match Count])` quanh phép nhân thuộc tính `*` giúp SSAS chỉ giữ duy nhất 1 tổ hợp thuộc tính thực của mỗi trận.
 

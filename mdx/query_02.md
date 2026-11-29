@@ -69,7 +69,7 @@ TOPCOUNT(
 - Chọn `Main Position = Midfield` và `Competition Type = domestic_league`.
 - Tại `Row Labels` → **Value Filters → Top 10…** → `Top 10 Items by Assists`, sắp xếp giảm dần.
 
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS (`query_02.mdx`)
+### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
 - Trục `COLUMNS`: xuất `[Measures].[Assists]`.
 - Trục `ROWS`: dùng `TOPCOUNT(..., 10, [Measures].[Assists])` trên tập tiền vệ có kiến tạo tại các giải VĐQG.
 - Mệnh đề `WHERE`: cắt lát đồng thời theo `Midfield` và `domestic_league`.

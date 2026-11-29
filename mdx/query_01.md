@@ -71,7 +71,7 @@ TOPCOUNT(
 - Chọn `Competition ID = GB1` và `Season = 2023/2024`.
 - Tại `Row Labels` → **Value Filters → Top 10…** → `Top 10 Items by Goals`, sắp xếp giảm dần theo `Goals` (dùng **Create Set Using MDX…** nếu cần cắt đúng 10 dòng khi có đồng hạng).
 
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS (`query_01.mdx`)
+### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
 - Trục `COLUMNS`: xuất độ đo `[Measures].[Goals]`.
 - Trục `ROWS`: dùng `TOPCOUNT` trên tập cầu thủ có phát sinh bàn thắng đã lọc trước bằng `NONEMPTY`.
 - Mệnh đề `WHERE`: cắt lát theo giải `GB1` và mùa `Season = 2023` trên `DIM Game`.

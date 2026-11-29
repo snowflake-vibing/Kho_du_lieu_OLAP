@@ -64,7 +64,7 @@ ORDER BY Total_Yellow_Cards DESC, Total_Red_Cards DESC, Year_Month_Key ASC, c.Cl
 - Kéo `DIM Club → Club ID`, `Club Manager Name` và `Year Month Key` vào **Rows**; kéo `Yellow Cards`, `Red Cards`, `Covered Match Count`, `Yellow Cards Per Match` và `Red Cards Per Match` vào **Values**.
 - Bỏ tích `Unknown` ở `Club Manager Name`, bật Tabular Form và sắp xếp giảm dần theo `Yellow Cards`.
 
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS (`query_12.mdx`)
+### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
 - `WITH SET [ValidManagers]` loại bỏ thành viên `[Unknown]` do 2 trận thiếu tên HLV.
 - Trục `COLUMNS` xuất tổng thẻ vàng/đỏ, số trận có lượt ra sân (`Covered Match Count`) và tỷ lệ thẻ vàng/đỏ mỗi trận.
 - `NONEMPTY(CrossJoin(...), [Measures].[Appearance Count])` giữ chính xác các tổ hợp `(CLB × HLV × Year_Month_Key)` có thi đấu thực tế.
