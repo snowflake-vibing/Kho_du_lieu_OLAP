@@ -52,9 +52,11 @@ Theo quy chuẩn SSAS Multidimensional, phép đếm phân biệt (`DistinctCoun
 
 ## 4. BƯỚC 3: ĐỊNH NGHĨA CALCULATED MEASURES TRONG TAB `Calculations`
 
-Mọi Calculated Measure đều viết độc lập từ Base Measures gốc (không tạo dây chuyền phụ thuộc chéo dễ gãy) và bảo vệ phép chia cho 0 bằng `IIF`:
+Các độ đo tỷ lệ dùng `IIF` để bảo vệ phép chia. Riêng `Avg Minutes Played` dùng mẫu số `Minutes Recorded`, độ đo Sum ẩn trên cột đánh dấu lượt có phút, để khớp `AVG(Minutes_Played)` trong SQL. Nếu nhập thủ công, thay nội dung Script View bằng toàn bộ khối dưới đây.
 
 ```mdx
+CALCULATE;
+
 // 1. Tổng đóng góp bàn thắng (Câu 3)
 CREATE MEMBER CURRENTCUBE.[Measures].[Goal Contributions] AS
     [Measures].[Goals] + [Measures].[Assists],
@@ -65,10 +67,10 @@ CREATE MEMBER CURRENTCUBE.[Measures].[Goal Contributions] AS
 // 2. Thời lượng thi đấu trung bình mỗi lượt ra sân (Câu 4)
 CREATE MEMBER CURRENTCUBE.[Measures].[Avg Minutes Played] AS
     IIF(
-        ISEMPTY([Measures].[Appearance Count])
-        OR [Measures].[Appearance Count] = 0,
+        ISEMPTY([Measures].[Minutes Recorded])
+        OR [Measures].[Minutes Recorded] = 0,
         NULL,
-        [Measures].[Minutes Played] / [Measures].[Appearance Count]
+        [Measures].[Minutes Played] / [Measures].[Minutes Recorded]
     ),
     FORMAT_STRING = "#,##0.00",
     VISIBLE = 1,
@@ -166,10 +168,12 @@ CREATE MEMBER CURRENTCUBE.[Measures].[Min Height Cm] AS
 // 6. Tỷ lệ phần trăm bàn thắng theo quốc tịch (Câu 7 - Pareto)
 CREATE MEMBER CURRENTCUBE.[Measures].[Pct Of Country Goals] AS
     IIF(
-        ([Measures].[Goals], [DIM Player].[Country Of Citizenship].[All]) = 0,
+        SUM(EXCEPT([DIM Player].[Country Of Citizenship].[Country Of Citizenship].MEMBERS,
+            {[DIM Player].[Country Of Citizenship].UNKNOWNMEMBER}), [Measures].[Goals]) = 0,
         NULL,
-        [Measures].[Goals]
-            / ([Measures].[Goals], [DIM Player].[Country Of Citizenship].[All])
+        [Measures].[Goals] /
+        SUM(EXCEPT([DIM Player].[Country Of Citizenship].[Country Of Citizenship].MEMBERS,
+            {[DIM Player].[Country Of Citizenship].UNKNOWNMEMBER}), [Measures].[Goals])
     ),
     FORMAT_STRING = "0.00%",
     VISIBLE = 1,

@@ -25,7 +25,7 @@ SELECT TOP 10
 FROM dbo.FACT_Player_Match_Perf AS f
 JOIN dbo.DIM_Player AS p ON f.Player_ID = p.Player_ID
 JOIN dbo.DIM_Game   AS g ON f.Game_ID   = g.Game_ID
-WHERE g.Season = 2023
+WHERE g.Season = N'2023/2024'
 GROUP BY p.Player_ID, p.Player_Name
 HAVING SUM(f.Minutes_Played) >= 900
 ORDER BY (90.0 * SUM(f.Goals) / SUM(f.Minutes_Played)) DESC, Total_Goals DESC, p.Player_ID ASC;
@@ -46,12 +46,12 @@ TOPCOUNT(
     FILTER(
         NONEMPTY(
             [DIM Player].[Player ID].[Player ID].MEMBERS,
-            ( [Measures].[Minutes Played], [DIM Game].[Season].&[2023] )
+            ( [Measures].[Minutes Played], [DIM Game].[Season].&[2023/2024] )
         ),
-        ( [Measures].[Minutes Played], [DIM Game].[Season].&[2023] ) >= 900
+        ( [Measures].[Minutes Played], [DIM Game].[Season].&[2023/2024] ) >= 900
     ),
     10,
-    ( [Measures].[Goals Per 90], [DIM Game].[Season].&[2023] )
+    ( [Measures].[Goals Per 90], [DIM Game].[Season].&[2023/2024] )
 )
 ```
 
@@ -63,8 +63,8 @@ TOPCOUNT(
 - Kéo `DIM Game → Season` vào **Filters** (`2023/2024`); kéo Set vừa tạo vào **Rows**; kéo `Goals Per 90`, `Goals`, `Minutes Played` vào **Values**.
 
 ### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- Hàm `FILTER` loại bỏ các cầu thủ có tổng phút thi đấu `< 900` ở mùa 2023/2024.
-- Hàm `TOPCOUNT(..., 10, [Measures].[Goals Per 90])` xếp hạng theo tỷ lệ đầy đủ chưa làm tròn trên Calculated Measure `Goals Per 90`.
+- Lát cắt dùng `[DIM Game].[Season].&[2023/2024]`. `FILTER` áp ngưỡng tối thiểu 900 phút trong đúng mùa.
+- `TOPCOUNT` dùng `Goals Per 90` chưa làm tròn. Kết quả xuất mã, tên, tổng bàn và tổng phút.
 
 ```mdx
 SELECT
@@ -79,16 +79,16 @@ SELECT
                 [DIM Player].[Player ID].[Player ID].MEMBERS,
                 (
                     [Measures].[Minutes Played],
-                    [DIM Game].[Season].&[2023]
+                    [DIM Game].[Season].&[2023/2024]
                 )
             ),
             [Measures].[Minutes Played] >= 900
         ),
         10,
         [Measures].[Goals Per 90]
-    ) ON ROWS
+    ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0 ON ROWS
 FROM [DW Football Transfermarkt]
-WHERE ( [DIM Game].[Season].&[2023] );
+WHERE ( [DIM Game].[Season].&[2023/2024] );
 ```
 
 ---
@@ -114,5 +114,5 @@ WHERE ( [DIM Game].[Season].&[2023] );
 
 ## 4. Đánh giá hiệu năng & Độ phức tạp thuật toán
 
-* **Không gian sau lọc:** Từ 4.832 cầu thủ mùa 2023/2024 lọc xuống $M = 2.960$ cầu thủ đạt $\ge 900$ phút; kết quả $O(10)$.
+* **Không gian sau lọc:** Từ 5.239 cầu thủ mùa 2023/2024 lọc xuống $M = 2.960$ cầu thủ đạt $\ge 900$ phút; kết quả $O(10)$.
 * **Độ phức tạp thời gian:** $O(N_{2023} + M \log 10)$ trên Formula Engine sau bước gom phút ở Storage Engine.

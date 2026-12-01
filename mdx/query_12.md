@@ -65,16 +65,15 @@ ORDER BY Total_Yellow_Cards DESC, Total_Red_Cards DESC, Year_Month_Key ASC, c.Cl
 - Bỏ tích `Unknown` ở `Club Manager Name`, bật Tabular Form và sắp xếp giảm dần theo `Yellow Cards`.
 
 ### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- `WITH SET [ValidManagers]` loại bỏ thành viên `[Unknown]` do 2 trận thiếu tên HLV.
-- Trục `COLUMNS` xuất tổng thẻ vàng/đỏ, số trận có lượt ra sân (`Covered Match Count`) và tỷ lệ thẻ vàng/đỏ mỗi trận.
-- `NONEMPTY(CrossJoin(...), [Measures].[Appearance Count])` giữ chính xác các tổ hợp `(CLB × HLV × Year_Month_Key)` có thi đấu thực tế.
+- `ValidManagers` loại thành viên thiếu tên HLV. Trục hàng kết hợp CLB, HLV phụ trách tại trận và khóa tháng có năm.
+- Các giá trị mỗi trận dùng số mã trận phân biệt có lượt ra sân trong cùng tổ hợp. `KEY0` xuất mã CLB và khóa tháng để đối chiếu.
 
 ```mdx
 WITH SET [ValidManagers] AS
     EXCEPT(
         [DIM Appearance Context].[Club Manager Name]
             .[Club Manager Name].MEMBERS,
-        { [DIM Appearance Context].[Club Manager Name].[Unknown] }
+        { [DIM Appearance Context].[Club Manager Name].UNKNOWNMEMBER }
     )
 SELECT
     {
@@ -89,7 +88,7 @@ SELECT
             CrossJoin(
                 EXCEPT(
                     [DIM Club].[Club ID].[Club ID].MEMBERS,
-                    { [DIM Club].[Club ID].[Unknown] }
+                    { [DIM Club].[Club ID].UNKNOWNMEMBER }
                 ),
                 CrossJoin(
                     [ValidManagers],
@@ -100,7 +99,7 @@ SELECT
         ),
         [Measures].[Yellow Cards],
         BDESC
-    ) ON ROWS
+    ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0 ON ROWS
 FROM [DW Football Transfermarkt];
 ```
 

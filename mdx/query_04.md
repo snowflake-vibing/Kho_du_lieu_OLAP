@@ -42,6 +42,7 @@ SELECT
     SUM(Assists)                     AS Total_Assists,
     AVG(CAST(Minutes_Played AS FLOAT)) AS Avg_Minutes_Played
 FROM Perf_Age
+WHERE Age_At_Match > 0
 GROUP BY Age_At_Match
 ORDER BY Age_At_Match ASC;
 ```
@@ -54,31 +55,32 @@ ORDER BY Age_At_Match ASC;
 - Mở tab **Browser** ở chế độ **Design Mode**.
 - Dòng 1 Filter Pane: `DIM Time → Year`, Operator = `Equal`, chọn `2023`.
 - Dòng 2 Filter Pane: `DIM Appearance Context → Player Age At Match`, Operator = `Not Equal`, chọn `Unknown` (loại 33 lượt ra sân thiếu `Date_Of_Birth`).
-- Kéo `DIM Appearance Context → Player Age At Match` vào **Rows**; kéo `Goals`, `Assists`, `Avg Minutes Played` vào **Values** → bấm **Click to execute the query**.
+- Kéo `DIM Appearance Context → Player Age At Match` vào **Rows**; kéo `Goals`, `Assists`, `Avg Minutes Played`, `Appearance Count` vào **Values** → bấm **Click to execute the query**.
 
 ### 2.2. Sử dụng PivotTable trong Microsoft Excel
 > **Kết nối chuẩn:** Vào **Data $\rightarrow$ Get Data $\rightarrow$ From Database $\rightarrow$ From Analysis Services**, chọn server `localhost`, database `SSAS_Football_Transfermarkt`, Cube `DW Football Transfermarkt`.
 
 - Đặt PivotTable tại `Sheet1!$S$3`.
-- Kéo `DIM Time → Year` vào **Filters** (`2023`); kéo `DIM Appearance Context → Player Age At Match` vào **Rows**; kéo `Goals`, `Assists`, `Avg Minutes Played` vào **Values**.
+- Kéo `DIM Time → Year` vào **Filters** (`2023`); kéo `DIM Appearance Context → Player Age At Match` vào **Rows**; kéo `Goals`, `Assists`, `Avg Minutes Played`, `Appearance Count` vào **Values**.
 - Tại `Row Labels`, bỏ tích `Unknown` và sắp xếp **Sort Smallest to Largest** theo độ tuổi.
 
 ### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- Dùng `WITH SET [ValidAgeMembers]` loại trừ `[Unknown]` trên `Player Age At Match`.
-- Lọc `NOT ISEMPTY(...MEMBER_VALUE)` và `MEMBER_VALUE > 0`, sắp xếp tăng dần bằng `ORDER(..., BASC)` trong lát cắt năm `2023`.
+- `ValidAgeMembers` loại thành viên thiếu tuổi. Truy vấn giữ tuổi lớn hơn 0 và có lượt ra sân trong năm dương lịch 2023.
+- `Avg Minutes Played` chia số phút cho số lượt có phút được ghi nhận, tương ứng `AVG` trong SQL. `Appearance Count` đếm toàn bộ lượt trong mỗi nhóm tuổi.
 
 ```mdx
 WITH SET [ValidAgeMembers] AS
     EXCEPT(
         [DIM Appearance Context].[Player Age At Match]
             .[Player Age At Match].MEMBERS,
-        { [DIM Appearance Context].[Player Age At Match].[Unknown] }
+        { [DIM Appearance Context].[Player Age At Match].UNKNOWNMEMBER }
     )
 SELECT
     {
         [Measures].[Goals],
         [Measures].[Assists],
-        [Measures].[Avg Minutes Played]
+        [Measures].[Avg Minutes Played],
+        [Measures].[Appearance Count]
     } ON COLUMNS,
     ORDER(
         FILTER(

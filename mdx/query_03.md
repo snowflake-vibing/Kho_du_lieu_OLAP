@@ -26,7 +26,7 @@ SELECT
 FROM dbo.FACT_Player_Match_Perf AS f
 JOIN dbo.DIM_Player AS p ON f.Player_ID = p.Player_ID
 JOIN dbo.DIM_Game   AS g ON f.Game_ID   = g.Game_ID
-WHERE g.Season = 2023
+WHERE g.Season = N'2023/2024'
 GROUP BY p.Player_ID, p.Player_Name
 HAVING SUM(f.Goals + f.Assists) > 20
 ORDER BY Goal_Contributions DESC, Minutes_Played ASC;
@@ -46,9 +46,9 @@ ORDER BY Goal_Contributions DESC, Minutes_Played ASC;
 FILTER(
     NONEMPTY(
         [DIM Player].[Player ID].[Player ID].MEMBERS,
-        ( [Measures].[Goal Contributions], [DIM Game].[Season].&[2023] )
+        ( [Measures].[Goal Contributions], [DIM Game].[Season].&[2023/2024] )
     ),
-    ( [Measures].[Goal Contributions], [DIM Game].[Season].&[2023] ) > 20
+    ( [Measures].[Goal Contributions], [DIM Game].[Season].&[2023/2024] ) > 20
 )
 ```
 
@@ -60,14 +60,15 @@ FILTER(
 - Tại `Row Labels` → **Value Filters → Greater Than…** → chọn `Goal Contributions`, nhập `20` → **OK**, sắp xếp giảm dần.
 
 ### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- Trục `COLUMNS`: xuất `[Measures].[Minutes Played]` và Calculated Measure `[Measures].[Goal Contributions]` (= `Goals + Assists`).
-- Trục `ROWS`: tiền lọc bằng `NONEMPTY`, lọc điều kiện `> 20` và sắp xếp phẳng toàn cục bằng `ORDER(..., BDESC)`.
-- Mệnh đề `WHERE`: cố định mùa `Season = 2023`.
+- Lát cắt dùng khóa mùa `2023/2024`. `FILTER` giữ cầu thủ có tổng bàn cộng kiến tạo lớn hơn 20, rồi `ORDER(..., BDESC)` sắp theo tổng đó.
+- Trục cột trả phút, bàn, kiến tạo và tổng đóng góp. Trục hàng xuất tên và khóa cầu thủ.
 
 ```mdx
 SELECT
     {
         [Measures].[Minutes Played],
+        [Measures].[Goals],
+        [Measures].[Assists],
         [Measures].[Goal Contributions]
     } ON COLUMNS,
     ORDER(
@@ -76,16 +77,16 @@ SELECT
                 [DIM Player].[Player ID].[Player ID].MEMBERS,
                 (
                     [Measures].[Goal Contributions],
-                    [DIM Game].[Season].&[2023]
+                    [DIM Game].[Season].&[2023/2024]
                 )
             ),
             [Measures].[Goal Contributions] > 20
         ),
         [Measures].[Goal Contributions],
         BDESC
-    ) ON ROWS
+    ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0 ON ROWS
 FROM [DW Football Transfermarkt]
-WHERE ( [DIM Game].[Season].&[2023] );
+WHERE ( [DIM Game].[Season].&[2023/2024] );
 ```
 
 ---
@@ -105,7 +106,7 @@ WHERE ( [DIM Game].[Season].&[2023] );
 | 9 | 368887 | Loïs Openda | 3.274 | 28 | 7 | 35 |
 | 10 | 406635 | Phil Foden | 3.555 | 24 | 11 | 35 |
 
-> **Nhận xét đối chiếu:** Có đúng **99 cầu thủ** đạt trên 20 đóng góp bàn thắng mùa 2023/2024 (dẫn đầu là **Harry Kane** với 56 G+A trong 3.908 phút). Dùng khóa `[DIM Player].[Player ID]` là bắt buộc vì nếu nhóm theo `Player_Name` sẽ gộp nhầm tên trùng thành 101 dòng.
+> **Nhận xét đối chiếu:** Có đúng **99 cầu thủ** đạt trên 20 đóng góp bàn thắng mùa 2023/2024 (dẫn đầu là **Harry Kane** với 56 G+A trong 3.908 phút). Dùng khóa `[DIM Player].[Player ID]` giúp phân biệt các cầu thủ trùng tên.
 
 ---
 
@@ -113,4 +114,4 @@ WHERE ( [DIM Game].[Season].&[2023] );
 
 * **Không gian lý thuyết:** $7.069 \text{ cầu thủ} \times 2 \text{ mùa} = 14.138 \text{ cells}$.
 * **Sau lọc `NONEMPTY` & `FILTER`:** Còn $M = 99$ cầu thủ đạt ngưỡng `G+A > 20`; bộ nhớ kết quả $O(99)$.
-* **Độ phức tạp thời gian:** $O(N_{2023}) + O(M \log M)$ với $N_{2023} = 4.832$ cầu thủ ra sân trong mùa 2023/2024.
+* **Độ phức tạp thời gian:** $O(N_{2023}) + O(M \log M)$ với $N_{2023} = 5.239$ cầu thủ ra sân trong mùa 2023/2024.

@@ -1,6 +1,12 @@
 # Đánh giá 15 truy vấn MDX và độ phủ thuộc tính Results.csv
 
-## Kết luận
+## Kết quả sau khi sửa
+
+Project SSAS đã được build bằng Visual Studio và Process Full trên catalog kiểm thử đọc từ kho SQL Server `DW_Football_Transfermarkt`. **Cả 15 khối MDX ở mục 2.3 đều chạy thành công và khớp T-SQL theo khóa nghiệp vụ cùng các giá trị xuất tương ứng.** Số dòng MDX của Q01–Q15 lần lượt là 10, 10, 99, 28, 13, 4, 75, 10, 207, 92, 23, 3.967, 235, 1.196 và 441. Q09 có 207 hàng CLB với hai vai trò trên cột, tương đương 414 dòng CLB–vai trò trong SQL.
+
+Bản sửa bổ sung các chiều và nhóm độ đo cần thiết trong [project SSAS](../do_an/SSAS_Football_Transfermarkt/SSAS_Football_Transfermarkt.sln), chuẩn hóa khóa mùa ở Q01/Q03/Q08, chọn rõ bàn thắng ở Q05, đồng bộ tỷ trọng và tỷ trọng tích lũy ở Q07, và lọc bằng cờ ngày sinh ở Q15. [Hướng dẫn triển khai](../ssas/ssas_deploy_mdx.md)
+
+## Kết quả trước khi sửa
 
 Trên cube SSAS đang chạy, **Q02 khớp khi chạy nguyên văn**. Q01 trả về rỗng, Q05 trả số trận thay vì bàn thắng, và 12 câu báo lỗi. Các lỗi gồm cả lỗi trong mã truy vấn lẫn lỗi do cube đang chạy thiếu chiều hoặc độ đo mà tài liệu yêu cầu. Vì vậy, cần kiểm tra lại trên cube được cấu hình đầy đủ trước khi xác nhận cả bộ MDX.
 
@@ -14,7 +20,7 @@ Kiểm tra các tệp `query_01.md` đến `query_15.md` tại commit [0927da5](
 
 CSV có **210.747 lượt ra sân**, **7.069 cầu thủ**, **235 CLB có lượt ra sân** và **6.965 trận phân biệt**. Kho SQL có **7.280 trận**, hơn 315 trận so với CSV, gồm 282 trận UCOL, 29 trận TR1 và 4 trận EL. Vì vậy, dùng kho SQL cho các phép đếm cần đủ trận. CSV đối chiếu được phần trận có lượt ra sân. Hai trường ngày của CSV dùng định dạng `YYYYMMDD`.
 
-## Hàm MDX, nhóm phân tích và kết quả từng câu
+## Hàm MDX, nhóm phân tích và kết quả từng câu trước khi sửa
 
 Bảng ghi các hàm xuất hiện trong khối MDX chính. Những hàm chạy trong calculated measure hoặc chỉ có ở Cube Browser được chỉ rõ. `.MEMBERS`, `.CURRENTMEMBER`, `.MEMBER_VALUE`, `WHERE`, `NON EMPTY` và `WITH SET` là thuộc tính, mệnh đề hoặc cấu trúc MDX. `*` là toán tử tích tập khi áp dụng lên hai tập. Vai trò của chiều (role-playing) thuộc thiết kế cube. [Tham chiếu hàm MDX](https://learn.microsoft.com/en-us/sql/mdx/mdx-function-reference-mdx) · [Trục và lát cắt MDX](https://learn.microsoft.com/en-us/analysis-services/multidimensional-models/mdx/mdx-query-and-slicer-axes-specify-the-contents-of-a-slicer-axis)
 
@@ -36,7 +42,7 @@ Bảng ghi các hàm xuất hiện trong khối MDX chính. Những hàm chạy 
 | [Q14](query_14.md) | Tìm trận có tỷ số tổng ≥ 5. Lọc cấp trận và gắn hai vai trò đội với vòng, sân. | `FILTER`, `NONEMPTY`, `EXCEPT`, `ORDER`, tích tập bằng `*`. | **Chưa xác nhận MDX** vì thiếu các chiều vai trò và độ đo bàn cấp trận. SQL có 1.196 trận (582 + 614), CSV có 1.145 trận và khớp tỷ số tại cả 1.145 mã chung. Tỷ số cần được loại luân lưu ở nguồn. Khi triển khai, đo thời gian thực thi vì tích với hai chiều CLB có thể lớn dù đã lọc `Game ID`. |
 | [Q15](query_15.md) | Phân tích cohort ngày sinh theo ngày thi đấu. Lọc ngày sinh, cộng bàn và thẻ theo ngày. | `WITH SET`, `FILTER`, `CDate`, `EXCEPT`, `NONEMPTY`, `ORDER`, truy vấn con `SELECT`. | **Lỗi phạm vi tập lọc.** `[YouthPlayers2004]` khai báo ở ngoài nhưng được gọi trong truy vấn con, và SSAS báo không tìm thấy tên. Bản kiểm tra đưa `FILTER` vào truy vấn con, dùng `.MEMBER_VALUE` cho ngày sinh và dùng tên độ đo đếm có sẵn, khớp SQL từng ngày: 441 ngày, 403 bàn, 682 thẻ vàng, 14 thẻ đỏ. |
 
-## Các lỗi nên xử lý trước khi chạy lại
+## Các lỗi ghi nhận trước khi sửa
 
 1. **Q01, Q03, Q08 — chuẩn hóa mùa giải.** Trên mô hình được kiểm tra, bộ lọc SQL dùng `g.Season = N'2023/2024'`, còn MDX dùng `[DIM Game].[Season].&[2023/2024]`. Khi triển khai trên cube khác, lấy khóa thật từ `MEMBER_UNIQUE_NAME`. Rà lại cả `Season_Label` trong DSV vì công thức `Season + 1` giả định khóa là năm dạng số, trong khi SSIS yêu cầu chuỗi mùa đầy đủ. [SSIS DIM Game](../ssis/ssis_dim_game.md) · [Cấu hình DSV](../ssas/ssas_dsv_dims.md)
 2. **Q05 — đặt độ đo bàn thắng trong ngữ cảnh trả kết quả.** Khi không có độ đo đã chọn trên trục hoặc lát cắt, SSAS dùng độ đo mặc định. Việc nhắc `Goals` trong `ORDER` chỉ ảnh hưởng sắp xếp. [DefaultMember trong MDX](https://learn.microsoft.com/en-us/sql/mdx/defaultmember-mdx)

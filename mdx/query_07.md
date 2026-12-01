@@ -53,7 +53,7 @@ TOPPERCENT(
     NONEMPTY(
         EXCEPT(
             [DIM Player].[Country Of Citizenship].[Country Of Citizenship].MEMBERS,
-            { [DIM Player].[Country Of Citizenship].[Unknown] }
+            { [DIM Player].[Country Of Citizenship].UNKNOWNMEMBER }
         ),
         ( [Measures].[Goals], [DIM Competition].[Country Name].&[England] )
     ),
@@ -70,29 +70,43 @@ TOPPERCENT(
 - Sắp xếp giảm dần theo `Goals` (hoặc dùng **Value Filters → Top 10… → Top 80 Percent** để lọc nhóm Pareto 80%).
 
 ### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- Trục `COLUMNS`: hiển thị `[Measures].[Goals]` và tỷ trọng `[Measures].[Pct Of Country Goals]`.
-- Trục `ROWS`: thống kê toàn bộ quốc tịch hợp lệ ghi bàn tại Anh theo thứ tự giảm dần (khi áp dụng `TOPPERCENT(..., 80, ...)` sẽ thu được đúng 18 quốc tịch Pareto 80%).
+- `KnownNationalities` là tập có dữ liệu tại các giải ở Anh, đã loại quốc tịch thiếu và xếp theo số bàn.
+- `Pct Of Country Goals` dùng mẫu số 2.233 bàn của các quốc tịch hợp lệ trong dữ liệu đối chiếu. `RANK`, `HEAD` và `SUM` tính tỷ trọng tích lũy theo thứ tự hàng. Mốc Pareto là hàng đầu tiên đạt ít nhất 80%.
 
 ```mdx
-SELECT
-    {
-        [Measures].[Goals],
-        [Measures].[Pct Of Country Goals]
-    } ON COLUMNS,
-    ORDER(
-        NONEMPTY(
-            EXCEPT(
-                [DIM Player].[Country Of Citizenship].[Country Of Citizenship].MEMBERS,
-                { [DIM Player].[Country Of Citizenship].[Unknown] }
+WITH
+    SET [KnownNationalities] AS
+        ORDER(
+            NONEMPTY(
+                EXCEPT(
+                    [DIM Player].[Country Of Citizenship].[Country Of Citizenship].MEMBERS,
+                    { [DIM Player].[Country Of Citizenship].UNKNOWNMEMBER }
+                ),
+                ( [Measures].[Goals], [DIM Competition].[Country Name].&[England] )
             ),
-            (
-                [Measures].[Goals],
-                [DIM Competition].[Country Name].&[England]
-            )
+            [Measures].[Goals],
+            BDESC
+        )
+    MEMBER [Measures].[Cumulative Goal Share] AS
+        IIF(
+            SUM([KnownNationalities], [Measures].[Goals]) = 0,
+            NULL,
+            SUM(
+                HEAD(
+                    [KnownNationalities],
+                    RANK(
+                        [DIM Player].[Country Of Citizenship].CURRENTMEMBER,
+                        [KnownNationalities]
+                    )
+                ),
+                [Measures].[Goals]
+            ) / SUM([KnownNationalities], [Measures].[Goals])
         ),
-        [Measures].[Goals],
-        BDESC
-    ) ON ROWS
+        FORMAT_STRING = '0.00%'
+SELECT
+    { [Measures].[Goals], [Measures].[Pct Of Country Goals],
+      [Measures].[Cumulative Goal Share] } ON COLUMNS,
+    [KnownNationalities] ON ROWS
 FROM [DW Football Transfermarkt]
 WHERE ( [DIM Competition].[Country Name].&[England] );
 ```
@@ -121,4 +135,4 @@ WHERE ( [DIM Competition].[Country Name].&[England] );
 ## 4. Đánh giá hiệu năng & Độ phức tạp thuật toán
 
 * **Không gian sau lọc:** $M = 75$ quốc tịch ghi bàn tại Anh (trên tổng ~140 quốc tịch của `DIM_Player`).
-* **Độ phức tạp thời gian:** $O(M \log M)$ để sắp xếp toàn bộ 75 quốc tịch; bộ nhớ kết quả $O(M)$.
+* Sau bước sắp xếp, độ đo tích lũy cộng tiền tố của tập quốc tịch. Độ dài tiền tố tăng theo hạng của mỗi dòng.

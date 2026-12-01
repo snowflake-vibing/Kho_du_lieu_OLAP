@@ -25,7 +25,7 @@
 | **G2** | **Lọc & Sắp xếp** | `FILTER`, `ORDER` (`BASC`, `BDESC`), `NONEMPTY`, `NON EMPTY` | Lọc ngưỡng số đo, sắp xếp phá vỡ phân cấp, loại bỏ ô thưa ở mức Storage Engine. |
 | **G3** | **Điều hướng thành viên** | `.MEMBERS`, `.CURRENTMEMBER` | Duyệt tập lá của thuộc tính, truy cập ngữ cảnh dòng/cột hiện hành. |
 | **G4** | **Tổng hợp & Đếm** | `SUM`, `AVG`, `MAX`, `MIN`, `DISTINCTCOUNT`, `COUNT` | Tổng hợp cộng dồn và đếm phân biệt trên từng Measure Group đúng grain. |
-| **G5** | **Logic & Kiểu ngày** | `IIF`, `ISEMPTY`, `CDate` | Bảo vệ chia cho 0, loại giá trị rỗng, so sánh ngày sinh chuẩn ISO. |
+| **G5** | **Logic & Kiểu ngày** | `IIF`, `ISEMPTY` | Bảo vệ chia cho 0, loại giá trị rỗng và bảo vệ các độ đo tỷ lệ. |
 | **G6** | **Thuộc tính & Giá trị** | `MEMBER_VALUE`, `.NAME` | Lấy giá trị số học (độ tuổi, chiều cao, sức chứa) và tên ngày sinh để so sánh. |
 | **G7** | **Tính toán & Ngữ cảnh** | `WITH SET`, `CREATE MEMBER`, `EXISTING`, Subcube `SELECT` | Calculated Measures tự chủ, chuyển đổi ngữ cảnh theo cầu thủ duy nhất. |
 
@@ -41,7 +41,7 @@
 | **04** | [query_04.md](query_04.md) | Bàn thắng, kiến tạo, phút TB theo tuổi (2023) | `EXCEPT` | `FILTER`, `ORDER (BASC)`, `NONEMPTY` | `.MEMBERS`, `.CURRENTMEMBER` | `SUM`, `AVG` | `ISEMPTY`, `IIF` | `MEMBER_VALUE` | `WITH SET`, `Avg Minutes Played` |
 | **05** | [query_05.md](query_05.md) | Bàn thắng theo `Foot × Sub_Position` | `EXCEPT` | `NON EMPTY`, `ORDER (BDESC)` | `.MEMBERS` | `SUM` | - | - | - |
 | **06** | [query_06.md](query_06.md) | Chiều cao TB/Max/Min, bàn thắng, thẻ vàng theo tuyến | `EXCEPT`, `CrossJoin` | `ORDER (BDESC)`, `FILTER`, `NONEMPTY` | `.MEMBERS`, `.CURRENTMEMBER` | `AVG`, `MAX`, `MIN`, `SUM` | - | `MEMBER_VALUE` | `EXISTING`, Calculated Height |
-| **07** | [query_07.md](query_07.md) | Bàn thắng theo quốc tịch tại Anh (+ Pareto 80%) | `EXCEPT` (`TOPPERCENT`) | `NONEMPTY`, `ORDER (BDESC)` | `.MEMBERS` | `SUM` | `IIF` | - | `Pct Of Country Goals` |
+| **07** | [query_07.md](query_07.md) | Bàn thắng theo quốc tịch tại Anh (+ Pareto 80%) | `EXCEPT`, `HEAD` (`TOPPERCENT` ở Browser) | `NONEMPTY`, `ORDER (BDESC)`, `RANK` | `.MEMBERS` | `SUM` | `IIF` | - | Tỷ trọng và tỷ trọng tích lũy |
 | **08** | [query_08.md](query_08.md) | Top 10 `Goals Per 90` (`Minutes_Played ≥ 900`, 2023/24) | `TOPCOUNT` | `FILTER`, `NONEMPTY` | `.MEMBERS` | `SUM` | `IIF`, `ISEMPTY` | - | `Goals Per 90` |
 | **09** | [query_09.md](query_09.md) | Bàn, thẻ vàng & TB/trận Sân nhà vs Khách cuối tuần | `CrossJoin`, `EXCEPT` | `NONEMPTY`, `ORDER (BDESC)` | `.MEMBERS` | `SUM`, `COUNT` | `IIF`, `ISEMPTY` | - | `EXISTING`, `Covered Match Count`, `Goals/Yellow Per Match` |
 | **10** | [query_10.md](query_10.md) | Bàn chính thức Real Madrid (`418`, 216 bàn) theo quý & đối thủ | `CrossJoin`, `EXCEPT` | `NONEMPTY`, `ORDER (BDESC)` | `.MEMBERS` | `SUM`, `COUNT` | - | - | `FACT Club Match Official`, Role-Play, `Year Quarter Key` |
@@ -49,7 +49,7 @@
 | **12** | [query_12.md](query_12.md) | Thẻ phạt & TB/trận theo `Club × Manager × Year_Month_Key` | `CrossJoin`, `EXCEPT` | `NONEMPTY`, `ORDER (BDESC)` | `.MEMBERS` | `SUM`, `COUNT` | `IIF`, `ISEMPTY` | - | `WITH SET`, `EXISTING`, `Covered Match Count`, `Year Month Key` |
 | **13** | [query_13.md](query_13.md) | Lượt ra sân & số cầu thủ theo `Club × Squad_Size` | `CrossJoin`, `EXCEPT` | `NONEMPTY`, `ORDER (BDESC)` | `.MEMBERS` | `COUNT`, `DISTINCTCOUNT` | - | - | `FACT Player Distinct` |
 | **14** | [query_14.md](query_14.md) | Trận đấu có tổng bàn thắng `≥ 5` qua vòng & SVĐ | `*`, `EXCEPT` | `FILTER`, `NONEMPTY`, `ORDER (BDESC)` | `.MEMBERS` | `SUM`, `COUNT` | - | - | `DIM Game` MG, Role-Play 2 đội |
-| **15** | [query_15.md](query_15.md) | Bàn thắng & thẻ phạt cầu thủ sinh từ `01/01/2004` theo ngày | `EXCEPT` | `FILTER`, `NONEMPTY`, `ORDER (BDESC)` | `.MEMBERS`, `.CURRENTMEMBER` | `SUM` | `CDate` | `.NAME` | `WITH SET`, Subcube `SELECT` |
+| **15** | [query_15.md](query_15.md) | Bàn thắng & thẻ phạt cầu thủ sinh từ `01/01/2004` theo ngày | - | `NONEMPTY`, `ORDER (BDESC)` | `.MEMBERS` | `SUM` | - | - | Lát cắt `Is Youth 2004` |
 
 ---
 

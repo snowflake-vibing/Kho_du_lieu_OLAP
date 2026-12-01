@@ -1,5 +1,5 @@
 # MDX Query 15: Bàn thắng và thẻ phạt của cầu thủ trẻ sinh từ 01/01/2004 theo ngày thi đấu
-## (Truy vấn nhóm ngày sinh `Date_Of_Birth >= 2004-01-01` bằng `WITH SET` + `CDate` / `Is_Youth_2004`)
+## (Truy vấn nhóm ngày sinh `Date_Of_Birth >= 2004-01-01` bằng cờ `Is_Youth_2004`)
 
 ---
 
@@ -37,48 +37,33 @@ ORDER BY Goals DESC, Yellow_Cards DESC, t.Full_Date DESC;
 ### 2.1. Sử dụng Cube Browser (Visual Studio / SSDT)
 - Mở tab **Browser** ở chế độ **Design Mode**.
 - Filter Pane: `DIM Player → Is Youth 2004`, Operator = `Equal`, chọn `1` (tương đương `Date_Of_Birth >= 2004-01-01`).
-- Kéo `DIM Time → Full Date` vào **Rows**; kéo `Goals`, `Yellow Cards`, `Red Cards` vào **Values** → bấm **Click to execute the query**.
+- Kéo `DIM Time → Full Date` vào **Rows**; kéo `Appearance Count`, `Goals`, `Yellow Cards` và `Red Cards` vào **Values** → bấm **Click to execute the query**.
 
 ### 2.2. Sử dụng PivotTable trong Microsoft Excel
 > **Kết nối chuẩn:** Vào **Data $\rightarrow$ Get Data $\rightarrow$ From Database $\rightarrow$ From Analysis Services**, chọn server `localhost`, database `SSAS_Football_Transfermarkt`, Cube `DW Football Transfermarkt`.
 
 - Đặt PivotTable tại `Sheet1!$BV$3`.
-- Kéo `DIM Player → Is Youth 2004` vào **Filters** (`1`); kéo `DIM Time → Full Date` vào **Rows**; kéo `Goals`, `Yellow Cards`, `Red Cards` vào **Values**.
+- Kéo `DIM Player → Is Youth 2004` vào **Filters** (`1`); kéo `DIM Time → Full Date` vào **Rows**; kéo `Appearance Count`, `Goals`, `Yellow Cards` và `Red Cards` vào **Values**.
 - Sắp xếp giảm dần theo `Goals` (hoặc tăng dần theo ngày thi đấu).
 
 ### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- `WITH SET [YouthPlayers2004]` dùng `CDate("2004-01-01")` lọc trực tiếp các ngày sinh hợp lệ từ 01/01/2004 trở đi.
-- Truy vấn con `FROM (SELECT [YouthPlayers2004] ON COLUMNS ...)` áp dụng tập lọc lên toàn bộ trục (cho kết quả đồng nhất tuyệt đối với `WHERE ([DIM Player].[Is Youth 2004].&[1])`).
+- Lát cắt `[DIM Player].[Is Youth 2004].&[1]` chọn cầu thủ có ngày sinh từ 01/01/2004. Cờ này được tính trong DSV.
+- `NONEMPTY` giữ các ngày có lượt ra sân của nhóm, kể cả ngày ghi 0 bàn. Kết quả xuất lượt ra sân, bàn và hai loại thẻ.
 
 ```mdx
-WITH
-    SET [YouthPlayers2004] AS
-        FILTER(
-            EXCEPT(
-                [DIM Player].[Date Of Birth].[Date Of Birth].MEMBERS,
-                { [DIM Player].[Date Of Birth].[Unknown] }
-            ),
-            CDate([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME)
-                >= CDate("2004-01-01")
-        )
 SELECT
-    {
-        [Measures].[Goals],
-        [Measures].[Yellow Cards],
-        [Measures].[Red Cards]
-    } ON COLUMNS,
+    { [Measures].[Appearance Count], [Measures].[Goals],
+      [Measures].[Yellow Cards], [Measures].[Red Cards] } ON COLUMNS,
     ORDER(
         NONEMPTY(
             [DIM Time].[Full Date].[Full Date].MEMBERS,
-            [Measures].[Appearance Count]
+            ( [Measures].[Appearance Count], [DIM Player].[Is Youth 2004].&[1] )
         ),
         [Measures].[Goals],
         BDESC
     ) ON ROWS
-FROM (
-    SELECT [YouthPlayers2004] ON COLUMNS
-    FROM [DW Football Transfermarkt]
-);
+FROM [DW Football Transfermarkt]
+WHERE ( [DIM Player].[Is Youth 2004].&[1] );
 ```
 
 ---
@@ -105,4 +90,4 @@ FROM (
 ## 4. Đánh giá hiệu năng & Độ phức tạp thuật toán
 
 * **Không gian sau lọc:** $488 \text{ ngày thi đấu} \rightarrow M = 441$ ngày có cầu thủ trẻ ra sân.
-* **Độ phức tạp thời gian:** $O(D_{\text{dob}} + M \log M)$ với $D_{\text{dob}} \le 7.069$ ngày sinh duy nhất trong `DIM_Player`.
+* Cờ ngày sinh được tính khi xử lý cube. Truy vấn cắt theo cờ rồi lọc và sắp xếp các ngày có lượt ra sân.

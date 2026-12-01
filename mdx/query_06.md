@@ -56,7 +56,7 @@ ORDER BY pr.Total_Goals DESC;
 
 ### 2.1. Sử dụng Cube Browser (Visual Studio / SSDT)
 - Mở tab **Browser** ở chế độ **Design Mode**.
-- Filter Pane: `DIM Player → Main Position`, Operator = `Not Equal`, chọn `Missing`.
+- Filter Pane: `DIM Player → Main Position`, Operator = `In`, chọn `Attack`, `Midfield`, `Defender` và `Goalkeeper`.
 - Kéo `Main Position` vào **Rows**; kéo `Avg Height Cm`, `Max Height Cm`, `Min Height Cm`, `Goals`, `Yellow Cards` vào **Values** → bấm **Click to execute the query**.
 
 ### 2.2. Sử dụng PivotTable trong Microsoft Excel
@@ -64,11 +64,11 @@ ORDER BY pr.Total_Goals DESC;
 
 - Đặt PivotTable tại `Sheet1!$AC$3`.
 - Kéo `Main Position` vào **Rows**; kéo 5 độ đo `Avg Height Cm`, `Max Height Cm`, `Min Height Cm`, `Goals`, `Yellow Cards` vào **Values**.
-- Bỏ tích `Missing` trên `Row Labels` và sắp xếp giảm dần theo `Goals`.
+- Bỏ tích `Missing` và `Unknown` trên `Row Labels` và sắp xếp giảm dần theo `Goals`.
 
 ### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- Các độ đo `Avg/Max/Min Height Cm` đã định nghĩa trong tab `Calculations` dùng `EXISTING CrossJoin([Player ID], [Height In Cm])` nên luôn tính trung bình theo **từng cầu thủ duy nhất**, không bị nhân bản theo số lần ra sân và tự động bỏ qua `NULL/Unknown`.
-- Loại trừ thành viên `Missing` trên `Main Position` và sắp xếp giảm dần theo `Goals`.
+- Ba độ đo chiều cao dùng `EXISTING` và `CROSSJOIN` ở cấp cầu thủ duy nhất. Chỉ tính cầu thủ có lượt ra sân và chiều cao hợp lệ.
+- Loại `Missing` và thành viên `UNKNOWNMEMBER` của `Main Position` rồi sắp theo bàn thắng.
 
 ```mdx
 SELECT
@@ -82,7 +82,8 @@ SELECT
     ORDER(
         EXCEPT(
             [DIM Player].[Main Position].[Main Position].MEMBERS,
-            { [DIM Player].[Main Position].&[Missing] }
+            { [DIM Player].[Main Position].&[Missing],
+              [DIM Player].[Main Position].UNKNOWNMEMBER }
         ),
         [Measures].[Goals],
         BDESC

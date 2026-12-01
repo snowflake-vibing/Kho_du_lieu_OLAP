@@ -36,14 +36,11 @@ Bấm chuột phải vào bảng tương ứng trên sơ đồ DSV $\rightarrow$
 YEAR([Date]) * 10000 + MONTH([Date]) * 100 + DAY([Date])
 
 -- Total_Match_Goals (INT) - tổng bàn thắng chính thức của trận (Câu 14):
-ISNULL([Home_Club_Goals], 0) + ISNULL([Away_Club_Goals], 0)
-
--- Season_Label (VARCHAR(9)) - nhãn hiển thị mùa giải (2022/2023, 2023/2024):
-CAST([Season] AS VARCHAR(4)) + '/' + CAST([Season] + 1 AS VARCHAR(4))
+[Home_Club_Goals] + [Away_Club_Goals]
 
 -- 2) Trên bảng DIM_Player:
 -- Is_Youth_2004 (INT) - đánh dấu cầu thủ sinh từ 01/01/2004 (Câu 15):
-CASE WHEN [Date_Of_Birth] >= '2004-01-01' THEN 1 ELSE 0 END
+CASE WHEN [Date_Of_Birth] >= CONVERT(date, '20040101', 112) THEN 1 ELSE 0 END
 
 -- 3) Trên bảng DIM_Time:
 -- Year_Quarter_Key (INT) - khóa phân biệt quý theo từng năm (Câu 10):
@@ -72,6 +69,7 @@ SELECT
     f.Game_ID,
     f.Time_ID,
     f.Minutes_Played,
+    CASE WHEN f.Minutes_Played IS NULL THEN 0 ELSE 1 END AS Minutes_Recorded,
     f.Goals,
     f.Assists,
     f.Yellow_Cards,
@@ -145,7 +143,7 @@ Bấm phải thư mục **Dimensions** $\rightarrow$ **New Dimension...** $\righ
 
 ### 3. `DIM_Game` (`DIM_Game.dim`)
 - **Main table**: `DIM_Game` | **Key column**: `Game_ID` | **Name column**: `Game_ID`
-- **Attributes**: `Game ID`, `Competition ID`, `Season` (`KeyColumns = Season`, `NameColumn = Season_Label`), `Round`, `Date`, `Home Club ID`, `Away Club ID`, `Home Club Goals`, `Away Club Goals`, `Total Match Goals`, `Stadium`, `Home Club Manager Name`, `Away Club Manager Name`.
+- **Attributes**: `Game ID`, `Competition ID`, `Season` (khóa chuỗi theo nhãn mùa), `Round`, `Stadium`, tỷ số và tên HLV hai đội. Khóa đội nhà và đội khách nối với hai vai trò của `DIM Club`. `Total Match Goals` là độ đo trong nhóm cấp trận.
 
 ### 4. `DIM_Player` (`DIM_Player.dim`)
 - **Main table**: `DIM_Player` | **Key column**: `Player_ID` | **Name column**: `Player_Name`
@@ -164,6 +162,6 @@ Bấm phải thư mục **Dimensions** $\rightarrow$ **New Dimension...** $\righ
 ---
 
 ## 4. CHECKLIST KIỂM TRA THÀNH CÔNG
-- [x] DSV `DW_Football_Transfermarkt.dsv` chứa đủ 6 bảng gốc + 6 Named Calculations + `FACT_Club_Match_Official`.
+- [x] DSV `DW_Football_Transfermarkt.dsv` chứa đủ 6 bảng gốc + 5 Named Calculations + `FACT_Club_Match_Official`.
 - [x] Đã tạo đủ 6 tệp `.dim` khớp chính xác cột của `schema_warehouse.sql` và Chương 1.
 - [x] Thuộc tính khóa `Player ID` của `DIM_Player` dùng `NameColumn = Player_Name` chống gộp cầu thủ trùng tên.

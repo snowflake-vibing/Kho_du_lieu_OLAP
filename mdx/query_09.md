@@ -50,8 +50,8 @@ ORDER BY Total_Goals DESC, c.Club_ID ASC, f.Is_Home_Game DESC;
 - Sắp xếp CLB giảm dần theo tổng bàn thắng cuối tuần.
 
 ### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- Trục `COLUMNS`: tích `CrossJoin` giữa 5 thước đo (`Goals`, `Yellow Cards`, `Covered Match Count`, `Goals Per Match`, `Yellow Cards Per Match`) và `{Is Home Game = 1, Is Home Game = 0}`.
-- Trục `ROWS`: lọc các CLB có lượt ra sân cuối tuần qua `NONEMPTY`, sắp xếp giảm dần bằng `ORDER(..., BDESC)`.
+- `CROSSJOIN` đặt năm độ đo cạnh hai vai trò sân nhà và sân khách. `WHERE` cắt dữ liệu cuối tuần.
+- Đếm trận theo từng cặp `Club_ID` và vai trò dựa trên mã trận phân biệt có lượt ra sân. So sánh mỗi nửa của hàng MDX với một dòng SQL tương ứng.
 
 ```mdx
 SELECT
@@ -72,13 +72,13 @@ SELECT
         NONEMPTY(
             EXCEPT(
                 [DIM Club].[Club ID].[Club ID].MEMBERS,
-                { [DIM Club].[Club ID].[Unknown] }
+                { [DIM Club].[Club ID].UNKNOWNMEMBER }
             ),
             ( [Measures].[Appearance Count], [DIM Time].[Is Weekend].&[1] )
         ),
         [Measures].[Goals],
         BDESC
-    ) ON ROWS
+    ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0 ON ROWS
 FROM [DW Football Transfermarkt]
 WHERE ( [DIM Time].[Is Weekend].&[1] );
 ```

@@ -70,9 +70,8 @@ TOPCOUNT(
 - Tại `Row Labels` → **Value Filters → Top 10…** → `Top 10 Items by Assists`, sắp xếp giảm dần.
 
 ### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- Trục `COLUMNS`: xuất `[Measures].[Assists]`.
-- Trục `ROWS`: dùng `TOPCOUNT(..., 10, [Measures].[Assists])` trên tập tiền vệ có kiến tạo tại các giải VĐQG.
-- Mệnh đề `WHERE`: cắt lát đồng thời theo `Midfield` và `domestic_league`.
+- `TOPCOUNT` lấy 10 cầu thủ theo `Assists` trong ngữ cảnh `Midfield` và `domestic_league`. Trục hàng xuất cả tên lẫn khóa cầu thủ, kể cả khi các cầu thủ trùng tên.
+- So sánh kết quả theo khóa `Player_ID`. T-SQL khai báo khóa là tiêu chí phụ khi đồng hạng.
 
 ```mdx
 SELECT
@@ -88,7 +87,7 @@ SELECT
         ),
         10,
         [Measures].[Assists]
-    ) ON ROWS
+    ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0 ON ROWS
 FROM [DW Football Transfermarkt]
 WHERE (
     [DIM Player].[Main Position].&[Midfield],

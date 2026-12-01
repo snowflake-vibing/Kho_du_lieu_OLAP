@@ -65,8 +65,8 @@ ORDER BY Official_Team_Goals DESC, Year_Quarter_Key ASC, opp.Club_ID ASC;
 - Chỉnh **Report Layout → Show in Tabular Form** và sắp xếp giảm dần theo `Official Team Goals`.
 
 ### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- Truy vấn trực tiếp trên Measure Group `FACT Club Match Official` để không bị trùng theo lượt ra sân và dùng đúng tỷ số sau thời gian thi đấu (kể cả hiệp phụ, loại bàn luân lưu).
-- Dùng `NONEMPTY(CrossJoin([Year Quarter Key], [DIM Opponent Club]), ...)` kết hợp `WHERE ([DIM Club].[Club ID].&[418])`.
+- Lát cắt cố định Real Madrid (`Club_ID = 418`). Trục hàng kết hợp `Year Quarter Key` với chiều vai trò đối thủ và giữ mã đối thủ bằng `KEY0`.
+- Số bàn lấy từ tỷ số chính thức đã nạp vào kho. Nhóm độ đo cấp đội–trận đếm một lần cho mỗi trận của Real Madrid.
 
 ```mdx
 SELECT
@@ -80,7 +80,7 @@ SELECT
                 [DIM Time].[Year Quarter Key].[Year Quarter Key].MEMBERS,
                 EXCEPT(
                     [DIM Opponent Club].[Club ID].[Club ID].MEMBERS,
-                    { [DIM Opponent Club].[Club ID].[Unknown] }
+                    { [DIM Opponent Club].[Club ID].UNKNOWNMEMBER }
                 )
             ),
             (
@@ -90,7 +90,7 @@ SELECT
         ),
         [Measures].[Official Team Goals],
         BDESC
-    ) ON ROWS
+    ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0 ON ROWS
 FROM [DW Football Transfermarkt]
 WHERE ( [DIM Club].[Club ID].&[418] );
 ```

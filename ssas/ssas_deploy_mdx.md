@@ -10,13 +10,17 @@ Triển khai (**Deploy & Process**) dự án `SSAS_Football_Transfermarkt` lên 
 
 ## 2. BƯỚC 1: DEPLOY VÀ PROCESS SSAS CUBE
 
+Mở [solution của project SSAS](../do_an/SSAS_Football_Transfermarkt/SSAS_Football_Transfermarkt.sln) bằng Visual Studio có Analysis Services Projects. Data Source dùng Microsoft OLE DB Driver for SQL Server và trỏ tới kho `DW_Football_Transfermarkt` đã nạp theo [hướng dẫn SSIS](../ssis/ssis_main.md). Mặc định `lpc:localhost` dùng khi SQL Server và SSAS cùng máy. Nếu chạy khác máy hoặc instance, cập nhật Data Source và Connection Mapping theo máy chủ SQL tương ứng.
+
+Kho nguồn cần có `DIM_Game.Season` theo nhãn `2022/2023`, `2023/2024` và các trường `Home_Club_Manager_Name`, `Away_Club_Manager_Name`. Project tự tính tuổi tại trận, khóa kỳ, cờ ngày sinh và số liệu cấp đội–trận trong DSV.
+
 1. Trong Solution Explorer, bấm phải vào **`SSAS_Football_Transfermarkt`** $\rightarrow$ **Properties** $\rightarrow$ **Deployment**:
    - **Server**: `localhost` (hoặc tên instance SSAS cục bộ).
    - **Database**: `SSAS_Football_Transfermarkt`.
    - **Processing Option**: `Do Full`.
 2. Nhấn **OK**.
 3. Chọn **Build $\rightarrow$ Deploy Solution** (hoặc nhấn `F5`).
-4. Kiểm tra cửa sổ **Deployment Progress** báo **`Deployment Completed Successfully`** (0 errors, 0 warnings).
+4. Kiểm tra cửa sổ **Deployment Progress** báo **`Deployment Completed Successfully`** và trạng thái cube `Processed`.
 
 ---
 
@@ -88,6 +92,6 @@ Chi tiết đầy đủ T-SQL đối chiếu, hướng dẫn Cube Browser, Excel
 ---
 
 ## 6. CHECKLIST KIỂM TRA THÀNH CÔNG
-- [x] Deploy & Process toàn bộ Cube `DW Football Transfermarkt` thành công (0 errors, 0 warnings).
+- [x] Build project và Process Full thành công trên catalog kiểm thử. Visual Studio có cảnh báo thiết kế, không có lỗi build.
 - [x] Khớp 100% số liệu tổng kho giữa SQL Server (Chương 2) và SSAS Cube (Chương 3).
-- [x] Đồng bộ đủ 15 câu truy vấn từ `query_01` đến `query_15` với `Bao_cao_OLAP.docx` và `Chuong_3_SSAS.docx`.
+- [x] Chạy 15 khối MDX và so theo khóa nghiệp vụ với 15 khối T-SQL. [Kết quả kiểm chứng](../mdx/danh_gia_15_truy_van.md)

@@ -42,7 +42,7 @@ ORDER BY c.Stadium_Seats DESC, Home_Games DESC;
 FILTER(
     EXCEPT(
         [DIM Home Club].[Stadium Seats].[Stadium Seats].MEMBERS,
-        { [DIM Home Club].[Stadium Seats].[Unknown] }
+        { [DIM Home Club].[Stadium Seats].UNKNOWNMEMBER }
     ),
     [DIM Home Club].[Stadium Seats].CURRENTMEMBER.MEMBER_VALUE > 60000
 )
@@ -56,8 +56,8 @@ FILTER(
 - Trên `Club ID`, chọn **Value Filters → Greater Than…** → `Stadium Seats Value > 60000`, sắp xếp giảm dần theo `Stadium Seats Value`.
 
 ### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- Measure `[Measures].[Official Match Count]` thuộc Measure Group `DIM Game` đếm mỗi trận đúng 1 lần theo khóa `Home_Club_ID`.
-- Calculated Measure `[Measures].[Stadium Seats Value]` trích xuất sức chứa dạng số học qua `EXISTING EXCEPT(..., {[Unknown]})` mà không bao giờ trả về chuỗi `'All'`.
+- Đếm trận trên nhóm độ đo `DIM Game` theo khóa của vai trò `DIM Home Club`. Dùng `Stadium Seats Value` để lọc nghiêm ngặt trên 60.000 chỗ.
+- Hiển thị sân theo hồ sơ CLB. Nếu một CLB đủ ngưỡng nhưng thiếu tên sân, vẫn giữ dòng CLB để đếm trận.
 
 ```mdx
 SELECT
@@ -71,12 +71,9 @@ SELECT
                 CrossJoin(
                     EXCEPT(
                         [DIM Home Club].[Club ID].[Club ID].MEMBERS,
-                        { [DIM Home Club].[Club ID].[Unknown] }
+                        { [DIM Home Club].[Club ID].UNKNOWNMEMBER }
                     ),
-                    EXCEPT(
-                        [DIM Home Club].[Stadium Name].[Stadium Name].MEMBERS,
-                        { [DIM Home Club].[Stadium Name].[Unknown] }
-                    )
+                    [DIM Home Club].[Stadium Name].[Stadium Name].MEMBERS
                 ),
                 [Measures].[Official Match Count]
             ),
@@ -84,7 +81,7 @@ SELECT
         ),
         [Measures].[Stadium Seats Value],
         BDESC
-    ) ON ROWS
+    ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0 ON ROWS
 FROM [DW Football Transfermarkt];
 ```
 

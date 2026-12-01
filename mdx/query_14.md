@@ -58,37 +58,38 @@ FILTER(
 - Trên `Game ID`, chọn **Value Filters → Greater Than Or Equal To…** → `Total Match Goals >= 5`, sắp xếp giảm dần.
 
 ### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- Lọc trước tập `Game ID` thỏa `Total Match Goals >= 5` từ Measure Group `DIM Game` (giảm từ 7.280 xuống còn 1.196 trận sau khi loại bàn luân lưu).
-- Bọc `NONEMPTY(..., [Measures].[Official Match Count])` quanh phép nhân thuộc tính `*` giúp SSAS chỉ giữ duy nhất 1 tổ hợp thuộc tính thực của mỗi trận.
+- Lọc mã trận theo tổng tỷ số chính thức từ 5 bàn trở lên.
+- `NONEMPTY` giữ các tổ hợp có trận thực lần lượt khi gắn vòng, sân, đội nhà rồi đội khách. Trục hàng xuất khóa trận và khóa của hai đội để đối chiếu.
 
 ```mdx
-SELECT
-    {
-        [Measures].[Home Club Goals],
-        [Measures].[Away Club Goals],
-        [Measures].[Total Match Goals]
-    } ON COLUMNS,
-    ORDER(
+WITH
+    SET [QualifiedGames] AS
+        FILTER(
+            [DIM Game].[Game ID].[Game ID].MEMBERS,
+            [Measures].[Total Match Goals] >= 5
+        )
+    SET [GamesWithVenues] AS
         NONEMPTY(
-            FILTER(
-                [DIM Game].[Game ID].[Game ID].MEMBERS,
-                [Measures].[Total Match Goals] >= 5
-            )
+            [QualifiedGames]
             * [DIM Game].[Round].[Round].MEMBERS
-            * [DIM Game].[Stadium].[Stadium].MEMBERS
-            * EXCEPT(
-                [DIM Home Club].[Club ID].[Club ID].MEMBERS,
-                { [DIM Home Club].[Club ID].[Unknown] }
-              )
-            * EXCEPT(
-                [DIM Away Club].[Club ID].[Club ID].MEMBERS,
-                { [DIM Away Club].[Club ID].[Unknown] }
-              ),
+            * [DIM Game].[Stadium].[Stadium].MEMBERS,
             [Measures].[Official Match Count]
-        ),
-        [Measures].[Total Match Goals],
-        BDESC
-    ) ON ROWS
+        )
+    SET [GamesWithHomeClub] AS
+        NONEMPTY(
+            [GamesWithVenues] * [DIM Home Club].[Club ID].[Club ID].MEMBERS,
+            [Measures].[Official Match Count]
+        )
+    SET [GamesWithBothClubs] AS
+        NONEMPTY(
+            [GamesWithHomeClub] * [DIM Away Club].[Club ID].[Club ID].MEMBERS,
+            [Measures].[Official Match Count]
+        )
+SELECT
+    { [Measures].[Home Club Goals], [Measures].[Away Club Goals],
+      [Measures].[Total Match Goals] } ON COLUMNS,
+    ORDER([GamesWithBothClubs], [Measures].[Total Match Goals], BDESC)
+        DIMENSION PROPERTIES MEMBER_CAPTION, KEY0 ON ROWS
 FROM [DW Football Transfermarkt];
 ```
 
@@ -116,4 +117,4 @@ FROM [DW Football Transfermarkt];
 ## 4. Đánh giá hiệu năng & Độ phức tạp thuật toán
 
 * **Tối ưu tránh bùng nổ tích Descartes:** `FILTER` thu hẹp trước tập `Game ID` từ $7.280$ xuống $M = 1.196$ trận trước khi kết hợp `NONEMPTY` với `Official Match Count`.
-* **Độ phức tạp thời gian:** $O(N_{\text{games}} + M \log M)$ với $N_{\text{games}} = 7.280$.
+* Các bước `NONEMPTY` thu gọn tập sau mỗi lần gắn chiều. Chi phí phụ thuộc số thành viên phải kết hợp, số trận còn lại và cách SSAS lập kế hoạch thực thi.

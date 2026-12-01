@@ -48,8 +48,8 @@ ORDER BY Total_Goals DESC;
 - Lọc cột `Foot` giữ `left`, `right`, `both`; lọc `Sub Position` bỏ `Unknown`, sắp xếp giảm dần theo Grand Total.
 
 ### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- Trục `COLUMNS`: liệt kê ba thành viên chân thuận `{left, right, both}`.
-- Trục `ROWS`: giữ toàn bộ 13 vị trí chi tiết hợp lệ (loại `[Unknown]`) và sắp xếp giảm dần theo tổng bàn thắng.
+- Lát cắt chọn rõ `[Measures].[Goals]`. Trục cột là ba nhóm chân thuận `left`, `right` và `both`.
+- Trục hàng loại thành viên chưa có vị trí chi tiết và xếp theo tổng bàn của đúng ba nhóm chân thuận. Ô không có lượt ra sân có thể hiện trống trong MDX, tương ứng 0 trong bảng SQL.
 
 ```mdx
 SELECT
@@ -61,12 +61,20 @@ SELECT
     NON EMPTY ORDER(
         EXCEPT(
             [DIM Player].[Sub Position].[Sub Position].MEMBERS,
-            { [DIM Player].[Sub Position].[Unknown] }
+            { [DIM Player].[Sub Position].UNKNOWNMEMBER }
         ),
-        ( [Measures].[Goals], [DIM Player].[Foot].[All] ),
+        SUM(
+            {
+                [DIM Player].[Foot].&[left],
+                [DIM Player].[Foot].&[right],
+                [DIM Player].[Foot].&[both]
+            },
+            [Measures].[Goals]
+        ),
         BDESC
     ) ON ROWS
-FROM [DW Football Transfermarkt];
+FROM [DW Football Transfermarkt]
+WHERE ([Measures].[Goals]);
 ```
 
 ---
@@ -90,7 +98,7 @@ FROM [DW Football Transfermarkt];
 | Goalkeeper | 0 | 2 | 0 | 2 |
 | **Tổng hợp hợp lệ** | **4.747** | **13.738** | **645** | **19.130** |
 
-> **Nhận xét đối chiếu:** Đủ 13 vị trí chi tiết cho tổng 19.130 bàn thắng hợp lệ (còn 43 bàn trên 824 lượt ra sân thiếu thông tin `Foot`). Nổi bật tính nghịch chân chiến thuật: `Left Winger` ghi chủ yếu bằng chân phải (2.015 bàn), còn `Right Winger` ghi phần lớn bằng chân trái (1.207 bàn).
+> **Nhận xét đối chiếu:** Đủ 13 vị trí chi tiết cho tổng 19.130 bàn thắng hợp lệ (còn 43 bàn trên 824 lượt ra sân thiếu thông tin `Foot`). Ở vị trí `Left Winger`, cầu thủ thuận chân phải ghi 2.015 bàn. Ở vị trí `Right Winger`, cầu thủ thuận chân trái ghi 1.207 bàn. Cột `Foot` ghi chân thuận của cầu thủ.
 
 ---
 

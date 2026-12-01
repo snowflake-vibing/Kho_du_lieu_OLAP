@@ -1,34 +1,112 @@
-<Dimension xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="09f5a685-3663-40a6-9632-3b99de355b65" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
+<Dimension xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
   <ID>DIM Game</ID>
   <Name>DIM Game</Name>
-  <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
-  <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
   <Annotations>
     <Annotation>
       <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramLayout</Name>
       <Value>
         <dds xmlns="">
-          <diagram fontclsid="{0BE35203-8F91-11CE-9DE3-00AA004BB851}" mouseiconclsid="{0BE35204-8F91-11CE-9DE3-00AA004BB851}" defaultlayout="MSDDS.Rectilinear" defaultlineroute="MSDDS.Rectilinear" version="7" nextobject="2" scale="100" pagebreakanchorx="0" pagebreakanchory="0" pagebreaksizex="0" pagebreaksizey="0" scrollleft="-2213" scrolltop="-3842" gridx="150" gridy="150" marginx="5000" marginy="5000" zoom="100" x="8043" y="11070" backcolor="2039583" defaultpersistence="2" PrintPageNumbersMode="3" PrintMarginTop="0" PrintMarginBottom="635" PrintMarginLeft="0" PrintMarginRight="0" marqueeselectionmode="0" mousepointer="0" snaptogrid="0" autotypeannotation="1" showscrollbars="0" viewpagebreaks="0" donotforceconnectorsbehindshapes="1" backpictureclsid="{00000000-0000-0000-0000-000000000000}">
+          <diagram fontclsid="{0BE35203-8F91-11CE-9DE3-00AA004BB851}" mouseiconclsid="{0BE35204-8F91-11CE-9DE3-00AA004BB851}" defaultlayout="MSDDS.Rectilinear" defaultlineroute="MSDDS.Rectilinear" version="7" nextobject="7" scale="100" pagebreakanchorx="0" pagebreakanchory="0" pagebreaksizex="0" pagebreaksizey="0" scrollleft="233" scrolltop="-5000" gridx="150" gridy="150" marginx="5000" marginy="5000" zoom="75" x="7959" y="8573" backcolor="2039583" defaultpersistence="2" PrintPageNumbersMode="3" PrintMarginTop="0" PrintMarginBottom="635" PrintMarginLeft="0" PrintMarginRight="0" marqueeselectionmode="0" mousepointer="0" snaptogrid="0" autotypeannotation="1" showscrollbars="1" viewpagebreaks="0" donotforceconnectorsbehindshapes="1" backpictureclsid="{00000000-0000-0000-0000-000000000000}">
             <font>
-              <ddsxmlobjectstreamwrapper binary="010000009001b0300100065461686f6d61" />
+              <ddsxmlobjectstreamwrapper binary="010000009001b0300100065461686f6d61"/>
             </font>
             <mouseicon>
-              <ddsxmlobjectstreamwrapper binary="6c74000000000000" />
+              <ddsxmlobjectstreamwrapper binary="6c74000000000000"/>
             </mouseicon>
           </diagram>
           <layoutmanager>
-            <ddsxmlobj />
+            <ddsxmlobj/>
           </layoutmanager>
-          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="DIM_Game" left="20" top="0" logicalid="1" controlid="1" masterid="0" hint1="0" hint2="0" width="3577" height="3387" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="DIM_Club" left="7352" top="1166" logicalid="1" controlid="1" masterid="0" hint1="0" hint2="0" width="3112" height="2667" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
             <control>
-              <ddsxmlobjectstreaminitwrapper binary="000e0000f90d00003b0d0000" />
+              <ddsxmlobjectstreaminitwrapper binary="000e0000280c00006b0a0000"/>
             </control>
             <layoutobject>
               <ddsxmlobj>
-                <property name="LogicalObject" value="dbo_DIM_Game" vartype="8" />
+                <property name="LogicalObject" value="dbo_DIM_Club" vartype="8"/>
               </ddsxmlobj>
             </layoutobject>
-            <shape groupshapeid="0" groupnode="0" />
+            <shape groupshapeid="0" groupnode="0"/>
+          </ddscontrol>
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="DIM_Competition" left="687" top="7400" logicalid="2" controlid="2" masterid="0" hint1="0" hint2="0" width="3598" height="2307" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobjectstreaminitwrapper binary="000e00000e0e000003090000"/>
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dbo_DIM_Competition" vartype="8"/>
+              </ddsxmlobj>
+            </layoutobject>
+            <shape groupshapeid="0" groupnode="0"/>
+          </ddscontrol>
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="DIM_Game" left="20" top="0" logicalid="3" controlid="3" masterid="0" hint1="0" hint2="0" width="4932" height="5000" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobjectstreaminitwrapper binary="000e00004413000088130000"/>
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dbo_DIM_Game" vartype="8"/>
+              </ddsxmlobj>
+            </layoutobject>
+            <shape groupshapeid="0" groupnode="0"/>
+          </ddscontrol>
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="4652" top="1550" logicalid="4" controlid="4" masterid="0" hint1="0" hint2="0" width="3000" height="799" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobj>
+                <polyline endtypedst="6" endtypesrc="3" usercolor="16448250" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1"/>
+              </ddsxmlobj>
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dataSet.Relations[FK_DIM_Game_Home_Club_ID]" vartype="8"/>
+                <property name="Virtual" value="0" vartype="11"/>
+                <property name="VisibleAP" value="0" vartype="3"/>
+              </ddsxmlobj>
+            </layoutobject>
+            <connector lineroutestyle="MSDDS.Rectilinear" sourceid="1" destid="3" sourceattachpoint="12" destattachpoint="25" segmenteditmode="0" bendpointeditmode="0" bendpointvisibility="0" relatedid="0" virtual="0">
+              <point x="7352" y="1949"/>
+              <point x="6152" y="1949"/>
+              <point x="6152" y="1950"/>
+              <point x="4952" y="1950"/>
+            </connector>
+          </ddscontrol>
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="4652" top="2650" logicalid="5" controlid="5" masterid="0" hint1="0" hint2="0" width="3000" height="799" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobj>
+                <polyline endtypedst="6" endtypesrc="3" usercolor="16448250" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1"/>
+              </ddsxmlobj>
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dataSet.Relations[FK_DIM_Game_Away_Club_ID]" vartype="8"/>
+                <property name="Virtual" value="0" vartype="11"/>
+                <property name="VisibleAP" value="0" vartype="3"/>
+              </ddsxmlobj>
+            </layoutobject>
+            <connector lineroutestyle="MSDDS.Rectilinear" sourceid="1" destid="3" sourceattachpoint="16" destattachpoint="29" segmenteditmode="0" bendpointeditmode="0" bendpointvisibility="0" relatedid="0" virtual="0">
+              <point x="7352" y="3049"/>
+              <point x="6152" y="3049"/>
+              <point x="6152" y="3050"/>
+              <point x="4952" y="3050"/>
+            </connector>
+          </ddscontrol>
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="2087" top="4700" logicalid="6" controlid="6" masterid="0" hint1="0" hint2="0" width="799" height="3200" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobj>
+                <polyline endtypedst="6" endtypesrc="3" usercolor="16448250" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1"/>
+              </ddsxmlobj>
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dataSet.Relations[FK_DIM_Game_Competition_ID]" vartype="8"/>
+                <property name="Virtual" value="0" vartype="11"/>
+                <property name="VisibleAP" value="0" vartype="3"/>
+              </ddsxmlobj>
+            </layoutobject>
+            <connector lineroutestyle="MSDDS.Rectilinear" sourceid="2" destid="3" sourceattachpoint="6" destattachpoint="9" segmenteditmode="0" bendpointeditmode="0" bendpointvisibility="0" relatedid="0" virtual="0">
+              <point x="2486" y="7400"/>
+              <point x="2486" y="5000"/>
+            </connector>
           </ddscontrol>
         </dds>
       </Value>
@@ -47,11 +125,11 @@
     </Annotation>
     <Annotation>
       <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramViewPortLeft</Name>
-      <Value>-2213</Value>
+      <Value>233</Value>
     </Annotation>
     <Annotation>
       <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramViewPortTop</Name>
-      <Value>-3842</Value>
+      <Value>-5000</Value>
     </Annotation>
     <Annotation>
       <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramBoundingLeft</Name>
@@ -63,175 +141,274 @@
     </Annotation>
     <Annotation>
       <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramZoom</Name>
-      <Value>100</Value>
+      <Value>75</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:ARDiagramLayout</Name>
+      <Value>
+        <DiagramLayout xmlns="" ZoomPercent="100" ViewPortX="0" ViewPortY="0">
+          <Shapes NodeWidth="218">
+            <Shape Id="Game ID" Expanded="false">
+              <Attributes>
+                <Attribute Id="Game ID"/>
+                <Attribute Id="Away Club Goals"/>
+                <Attribute Id="Away Club Manager Name"/>
+                <Attribute Id="Club ID"/>
+                <Attribute Id="Competition ID"/>
+                <Attribute Id="Home Club Goals"/>
+                <Attribute Id="Home Club Manager Name"/>
+                <Attribute Id="Stadium"/>
+              </Attributes>
+              <Position x="20" y="20"/>
+            </Shape>
+            <Shape Id="Round" Expanded="false">
+              <Attributes>
+                <Attribute Id="Round"/>
+              </Attributes>
+              <Position x="297" y="20"/>
+            </Shape>
+            <Shape Id="Season" Expanded="false">
+              <Attributes>
+                <Attribute Id="Season"/>
+              </Attributes>
+              <Position x="575" y="20"/>
+            </Shape>
+          </Shapes>
+        </DiagramLayout>
+      </Value>
     </Annotation>
   </Annotations>
-  <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
-  <State>Unprocessed</State>
-  <Source xsi:type="DataSourceViewBinding" dwd:design-time-name="29fda263-eb2f-42ec-8de2-3dc372dd5829">
+  <Source xsi:type="DataSourceViewBinding">
     <DataSourceViewID>DW Football Transfermarkt</DataSourceViewID>
   </Source>
-  <ErrorConfiguration dwd:design-time-name="8f51ca00-3f35-4313-9cde-13265bbedbd4">
-    <KeyNotFound>IgnoreError</KeyNotFound>
-    <KeyDuplicate>IgnoreError</KeyDuplicate>
-    <NullKeyConvertedToUnknown>IgnoreError</NullKeyConvertedToUnknown>
-    <NullKeyNotAllowed>IgnoreError</NullKeyNotAllowed>
+  <UnknownMember>Visible</UnknownMember>
+  <ErrorConfiguration>
+    <KeyNotFound>ReportAndStop</KeyNotFound>
+    <KeyDuplicate>ReportAndStop</KeyDuplicate>
+    <NullKeyNotAllowed>ReportAndStop</NullKeyNotAllowed>
   </ErrorConfiguration>
-  <CurrentStorageMode>Molap</CurrentStorageMode>
   <Attributes>
-    <Attribute dwd:design-time-name="9d6a49ff-73ba-4fbf-9e11-c5ac7225569f">
+    <Attribute>
       <ID>Game ID</ID>
       <Name>Game ID</Name>
       <Usage>Key</Usage>
       <KeyColumns>
-        <KeyColumn dwd:design-time-name="a7faeb1c-0aca-4f19-bc5b-117e379f2b1e">
+        <KeyColumn>
           <DataType>Integer</DataType>
-          <Source xsi:type="ColumnBinding" dwd:design-time-name="15ebfefd-6b8c-4656-b96e-230eaeb403b5">
+          <Source xsi:type="ColumnBinding">
             <TableID>dbo_DIM_Game</TableID>
             <ColumnID>Game_ID</ColumnID>
           </Source>
         </KeyColumn>
       </KeyColumns>
       <AttributeRelationships>
-        <AttributeRelationship dwd:design-time-name="9bdaab72-4d18-41f5-b6cc-b4ed8eef33e1">
+        <AttributeRelationship>
           <AttributeID>Round</AttributeID>
           <Name>Round</Name>
         </AttributeRelationship>
-        <AttributeRelationship dwd:design-time-name="a84c0445-dbcb-44ff-982f-3950018583b3">
-          <AttributeID>Home Club ID</AttributeID>
-          <Name>Home Club ID</Name>
-        </AttributeRelationship>
-        <AttributeRelationship dwd:design-time-name="3f71fabe-bb2a-48e5-8e38-50d9a2e165d4">
-          <AttributeID>Away Club ID</AttributeID>
-          <Name>Away Club ID</Name>
-        </AttributeRelationship>
-        <AttributeRelationship dwd:design-time-name="3c6c178e-40b2-46c3-857d-2bb08535cca9">
+        <AttributeRelationship>
           <AttributeID>Home Club Goals</AttributeID>
           <Name>Home Club Goals</Name>
         </AttributeRelationship>
-        <AttributeRelationship dwd:design-time-name="aaa1ae5e-95d6-4a0b-8f2c-61e77a3b88c6">
+        <AttributeRelationship>
           <AttributeID>Away Club Goals</AttributeID>
           <Name>Away Club Goals</Name>
         </AttributeRelationship>
-        <AttributeRelationship dwd:design-time-name="7fc85096-9be9-4699-a6d3-3f944e74524a">
+        <AttributeRelationship>
           <AttributeID>Stadium</AttributeID>
           <Name>Stadium</Name>
         </AttributeRelationship>
+        <AttributeRelationship>
+          <AttributeID>Home Club Manager Name</AttributeID>
+          <Name>Home Club Manager Name</Name>
+        </AttributeRelationship>
+        <AttributeRelationship>
+          <AttributeID>Away Club Manager Name</AttributeID>
+          <Name>Away Club Manager Name</Name>
+        </AttributeRelationship>
+        <AttributeRelationship>
+          <AttributeID>Club ID</AttributeID>
+          <Name>Club ID</Name>
+        </AttributeRelationship>
+        <AttributeRelationship>
+          <AttributeID>Competition ID</AttributeID>
+          <Name>Competition ID</Name>
+        </AttributeRelationship>
       </AttributeRelationships>
       <OrderBy>Key</OrderBy>
-      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
-      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
-    <Attribute dwd:design-time-name="f679c076-c884-47fd-a6c9-c46924ea1091">
+    <Attribute>
+      <ID>Season</ID>
+      <Name>Season</Name>
+      <KeyColumns>
+        <KeyColumn>
+          <DataType>WChar</DataType>
+          <DataSize>9</DataSize>
+          <Source xsi:type="ColumnBinding">
+            <TableID>dbo_DIM_Game</TableID>
+            <ColumnID>Season</ColumnID>
+          </Source>
+        </KeyColumn>
+      </KeyColumns>
+      <OrderBy>Key</OrderBy>
+    </Attribute>
+    <Attribute>
       <ID>Round</ID>
       <Name>Round</Name>
       <KeyColumns>
-        <KeyColumn dwd:design-time-name="236faf17-30a4-4030-b751-d195edfccaf8">
+        <KeyColumn>
+          <DataType>WChar</DataType>
+          <DataSize>9</DataSize>
+          <Source xsi:type="ColumnBinding">
+            <TableID>dbo_DIM_Game</TableID>
+            <ColumnID>Season</ColumnID>
+          </Source>
+        </KeyColumn>
+        <KeyColumn>
           <DataType>WChar</DataType>
           <DataSize>100</DataSize>
-          <Source xsi:type="ColumnBinding" dwd:design-time-name="a9b6440d-bc35-4caf-bb75-643244c46565">
+          <Source xsi:type="ColumnBinding">
             <TableID>dbo_DIM_Game</TableID>
             <ColumnID>Round</ColumnID>
           </Source>
         </KeyColumn>
       </KeyColumns>
+      <NameColumn>
+        <DataType>WChar</DataType>
+        <DataSize>100</DataSize>
+        <Source xsi:type="ColumnBinding">
+          <TableID>dbo_DIM_Game</TableID>
+          <ColumnID>Round</ColumnID>
+        </Source>
+      </NameColumn>
+      <AttributeRelationships>
+        <AttributeRelationship>
+          <AttributeID>Season</AttributeID>
+          <Name>Season</Name>
+        </AttributeRelationship>
+      </AttributeRelationships>
       <OrderBy>Key</OrderBy>
-      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
-      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
-    <Attribute dwd:design-time-name="7a3f4fd0-66c5-442f-8f09-68da4895a10c">
-      <ID>Home Club ID</ID>
-      <Name>Home Club ID</Name>
-      <KeyColumns>
-        <KeyColumn dwd:design-time-name="4d9485f4-d4b8-4ccd-b2de-2e4e8b260769">
-          <DataType>Integer</DataType>
-          <Source xsi:type="ColumnBinding" dwd:design-time-name="dd11281d-b0dd-409f-9a8d-e29940abb196">
-            <TableID>dbo_DIM_Game</TableID>
-            <ColumnID>Home_Club_ID</ColumnID>
-          </Source>
-        </KeyColumn>
-      </KeyColumns>
-      <OrderBy>Key</OrderBy>
-      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
-      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
-    </Attribute>
-    <Attribute dwd:design-time-name="9736f6cd-b127-4f35-82ee-7fcde401787b">
-      <ID>Away Club ID</ID>
-      <Name>Away Club ID</Name>
-      <KeyColumns>
-        <KeyColumn dwd:design-time-name="cb03edea-af87-4bd4-abb6-412f5c92a5f5">
-          <DataType>Integer</DataType>
-          <Source xsi:type="ColumnBinding" dwd:design-time-name="8797a481-63a8-4dfa-b75e-cd4012d7b2df">
-            <TableID>dbo_DIM_Game</TableID>
-            <ColumnID>Away_Club_ID</ColumnID>
-          </Source>
-        </KeyColumn>
-      </KeyColumns>
-      <OrderBy>Key</OrderBy>
-      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
-      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
-    </Attribute>
-    <Attribute dwd:design-time-name="f187b299-a03b-472e-9dc9-f07566956b6b">
+    <Attribute>
       <ID>Home Club Goals</ID>
       <Name>Home Club Goals</Name>
       <KeyColumns>
-        <KeyColumn dwd:design-time-name="f8dd0c43-ba3b-4c24-b420-90816cb0e744">
+        <KeyColumn>
           <DataType>Integer</DataType>
-          <Source xsi:type="ColumnBinding" dwd:design-time-name="c97f9912-0aa1-4624-825f-0ef578d8c67f">
+          <Source xsi:type="ColumnBinding">
             <TableID>dbo_DIM_Game</TableID>
             <ColumnID>Home_Club_Goals</ColumnID>
           </Source>
         </KeyColumn>
       </KeyColumns>
       <OrderBy>Key</OrderBy>
-      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
-      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
-    <Attribute dwd:design-time-name="e9312a02-af2b-4a18-85c1-df1011307506">
+    <Attribute>
       <ID>Away Club Goals</ID>
       <Name>Away Club Goals</Name>
       <KeyColumns>
-        <KeyColumn dwd:design-time-name="5e2e72b8-790e-4261-ae6d-51f4746aa8b5">
+        <KeyColumn>
           <DataType>Integer</DataType>
-          <Source xsi:type="ColumnBinding" dwd:design-time-name="44ce5898-8364-4511-9809-ace3313d47b5">
+          <Source xsi:type="ColumnBinding">
             <TableID>dbo_DIM_Game</TableID>
             <ColumnID>Away_Club_Goals</ColumnID>
           </Source>
         </KeyColumn>
       </KeyColumns>
       <OrderBy>Key</OrderBy>
-      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
-      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
-    <Attribute dwd:design-time-name="b4a7f52d-6031-47df-b34f-845aa6c9a37c">
+    <Attribute>
       <ID>Stadium</ID>
       <Name>Stadium</Name>
       <KeyColumns>
-        <KeyColumn dwd:design-time-name="aa84f969-05c0-4e60-bc27-c6c5eddf77a5">
+        <KeyColumn>
           <DataType>WChar</DataType>
           <DataSize>200</DataSize>
-          <Source xsi:type="ColumnBinding" dwd:design-time-name="e14189ee-6ba7-4468-9ecb-5d5bdd5aa8ee">
+          <Source xsi:type="ColumnBinding">
             <TableID>dbo_DIM_Game</TableID>
             <ColumnID>Stadium</ColumnID>
           </Source>
         </KeyColumn>
       </KeyColumns>
       <OrderBy>Key</OrderBy>
-      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
-      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
+    </Attribute>
+    <Attribute>
+      <ID>Home Club Manager Name</ID>
+      <Name>Home Club Manager Name</Name>
+      <KeyColumns>
+        <KeyColumn>
+          <DataType>WChar</DataType>
+          <DataSize>200</DataSize>
+          <Source xsi:type="ColumnBinding">
+            <TableID>dbo_DIM_Game</TableID>
+            <ColumnID>Home_Club_Manager_Name</ColumnID>
+          </Source>
+        </KeyColumn>
+      </KeyColumns>
+      <OrderBy>Key</OrderBy>
+    </Attribute>
+    <Attribute>
+      <ID>Away Club Manager Name</ID>
+      <Name>Away Club Manager Name</Name>
+      <KeyColumns>
+        <KeyColumn>
+          <DataType>WChar</DataType>
+          <DataSize>200</DataSize>
+          <Source xsi:type="ColumnBinding">
+            <TableID>dbo_DIM_Game</TableID>
+            <ColumnID>Away_Club_Manager_Name</ColumnID>
+          </Source>
+        </KeyColumn>
+      </KeyColumns>
+      <OrderBy>Key</OrderBy>
+    </Attribute>
+    <Attribute>
+      <ID>Club ID</ID>
+      <Name>Club ID</Name>
+      <KeyColumns>
+        <KeyColumn>
+          <DataType>Integer</DataType>
+          <NullProcessing>UnknownMember</NullProcessing>
+          <Source xsi:type="ColumnBinding">
+            <TableID>dbo_DIM_Club</TableID>
+            <ColumnID>Club_ID</ColumnID>
+          </Source>
+        </KeyColumn>
+      </KeyColumns>
+      <OrderBy>Key</OrderBy>
+    </Attribute>
+    <Attribute>
+      <ID>Competition ID</ID>
+      <Name>Competition ID</Name>
+      <KeyColumns>
+        <KeyColumn>
+          <DataType>WChar</DataType>
+          <DataSize>100</DataSize>
+          <Source xsi:type="ColumnBinding">
+            <TableID>dbo_DIM_Competition</TableID>
+            <ColumnID>Competition_ID</ColumnID>
+          </Source>
+        </KeyColumn>
+      </KeyColumns>
+      <OrderBy>Key</OrderBy>
     </Attribute>
   </Attributes>
   <Hierarchies>
-    <Hierarchy dwd:design-time-name="662cabad-9cda-4d63-81c3-a58285061831">
+    <Hierarchy>
       <ID>Hierarchy</ID>
       <Name>Hierarchy</Name>
       <Levels>
-        <Level dwd:design-time-name="be529aad-55ac-4e2a-9069-d769d654f2f5">
+        <Level>
+          <ID>Season</ID>
+          <Name>Season</Name>
+          <SourceAttributeID>Season</SourceAttributeID>
+        </Level>
+        <Level>
           <ID>Round</ID>
           <Name>Round</Name>
           <SourceAttributeID>Round</SourceAttributeID>
         </Level>
-        <Level dwd:design-time-name="14eaeb0b-e2eb-435f-b3aa-43a64d3bb5ae">
+        <Level>
           <ID>Game ID</ID>
           <Name>Game ID</Name>
           <SourceAttributeID>Game ID</SourceAttributeID>
@@ -239,5 +416,4 @@
       </Levels>
     </Hierarchy>
   </Hierarchies>
-  <ddl300:ProcessingState>Unprocessed</ddl300:ProcessingState>
 </Dimension>

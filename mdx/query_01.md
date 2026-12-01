@@ -28,7 +28,7 @@ JOIN dbo.DIM_Player      AS p ON f.Player_ID      = p.Player_ID
 JOIN dbo.DIM_Competition AS c ON f.Competition_ID = c.Competition_ID
 JOIN dbo.DIM_Game        AS g ON f.Game_ID        = g.Game_ID
 WHERE c.Competition_ID = N'GB1'
-  AND g.Season = 2023
+  AND g.Season = N'2023/2024'
 GROUP BY p.Player_ID, p.Player_Name, c.Competition_ID, c.Competition_Name, g.Season
 ORDER BY Total_Goals DESC, p.Player_ID ASC;
 ```
@@ -51,14 +51,14 @@ TOPCOUNT(
         (
             [Measures].[Goals],
             [DIM Competition].[Competition ID].&[GB1],
-            [DIM Game].[Season].&[2023]
+            [DIM Game].[Season].&[2023/2024]
         )
     ),
     10,
     (
         [Measures].[Goals],
         [DIM Competition].[Competition ID].&[GB1],
-        [DIM Game].[Season].&[2023]
+        [DIM Game].[Season].&[2023/2024]
     )
 )
 ```
@@ -72,29 +72,33 @@ TOPCOUNT(
 - Tại `Row Labels` → **Value Filters → Top 10…** → `Top 10 Items by Goals`, sắp xếp giảm dần theo `Goals` (dùng **Create Set Using MDX…** nếu cần cắt đúng 10 dòng khi có đồng hạng).
 
 ### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- Trục `COLUMNS`: xuất độ đo `[Measures].[Goals]`.
-- Trục `ROWS`: dùng `TOPCOUNT` trên tập cầu thủ có phát sinh bàn thắng đã lọc trước bằng `NONEMPTY`.
-- Mệnh đề `WHERE`: cắt lát theo giải `GB1` và mùa `Season = 2023` trên `DIM Game`.
+- Lát cắt dùng đúng khóa giải `GB1` và khóa mùa chuỗi `2023/2024` trong `DIM Game`.
+- `TOPCOUNT` xếp theo bàn thắng. Trục hàng trả tên và khóa cầu thủ qua `MEMBER_CAPTION` và `KEY0`. `EXISTS` xác định tên giải từ mã `GB1`.
 
 ```mdx
+WITH MEMBER [Measures].[Competition Name] AS
+    EXISTS(
+        [DIM Competition].[Competition Name].[Competition Name].MEMBERS,
+        { [DIM Competition].[Competition ID].&[GB1] }
+    ).ITEM(0).ITEM(0).NAME
 SELECT
-    { [Measures].[Goals] } ON COLUMNS,
+    { [Measures].[Goals], [Measures].[Competition Name] } ON COLUMNS,
     TOPCOUNT(
         NONEMPTY(
             [DIM Player].[Player ID].[Player ID].MEMBERS,
             (
                 [Measures].[Goals],
                 [DIM Competition].[Competition ID].&[GB1],
-                [DIM Game].[Season].&[2023]
+                [DIM Game].[Season].&[2023/2024]
             )
         ),
         10,
         [Measures].[Goals]
-    ) ON ROWS
+    ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0 ON ROWS
 FROM [DW Football Transfermarkt]
 WHERE (
     [DIM Competition].[Competition ID].&[GB1],
-    [DIM Game].[Season].&[2023]
+    [DIM Game].[Season].&[2023/2024]
 );
 ```
 
@@ -115,7 +119,7 @@ WHERE (
 | 9 | 314875 | Jarrod Bowen | 16 |
 | 10 | 420002 | Jean-Philippe Mateta | 16 |
 
-> **Nhận xét đối chiếu:** Kết quả MDX và Cube Browser trả về đúng 10 dòng, dẫn đầu là **Erling Haaland** (27 bàn), **Cole Palmer** (22 bàn), **Alexander Isak** (21 bàn). Do có 3 cầu thủ đồng hạng 16 bàn (Bukayo Saka, Jean-Philippe Mateta, Jarrod Bowen), Excel Top 10 mặc định hiển thị 11 dòng giữ đồng hạng còn `TOPCOUNT` cắt đúng 10 dòng.
+> **Nhận xét đối chiếu:** MDX và T-SQL khớp 10 cầu thủ, dẫn đầu là **Erling Haaland** (27 bàn), **Cole Palmer** (22 bàn), **Alexander Isak** (21 bàn). Do có 3 cầu thủ đồng hạng 16 bàn (Bukayo Saka, Jean-Philippe Mateta, Jarrod Bowen), Excel Top 10 mặc định hiển thị 11 dòng giữ đồng hạng còn `TOPCOUNT` cắt đúng 10 dòng.
 
 ---
 
@@ -123,4 +127,4 @@ WHERE (
 
 * **Không gian lý thuyết:** $7.069 \text{ cầu thủ} \times 13 \text{ giải} \times 2 \text{ mùa} = 183.794 \text{ cells}$.
 * **Sau tối ưu `NONEMPTY`:** Storage Engine quét Bitmap Index co hẹp xuống $M \approx 260$ cầu thủ ghi bàn ở GB1 mùa 2023/2024; bộ nhớ kết quả $O(10)$.
-* **Độ phức tạp thời gian:** $O(M \log 10)$ nhờ Min-Heap của `TOPCOUNT`, nhanh hơn sắp xếp toàn phần $O(M \log M)$.
+* `TOPCOUNT` lấy 10 thành viên từ tập đã lọc. Thời gian thực tế phụ thuộc số cầu thủ còn lại và kế hoạch của SSAS.
