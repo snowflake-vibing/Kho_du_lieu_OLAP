@@ -41,16 +41,9 @@ YEAR([Date]) * 10000 + MONTH([Date]) * 100 + DAY([Date])
 -- 2) Trên bảng DIM_Player:
 -- Is_Youth_2004 (INT) - đánh dấu cầu thủ sinh từ 01/01/2004 (Câu 15):
 CASE WHEN [Date_Of_Birth] >= CONVERT(date, '20040101', 112) THEN 1 ELSE 0 END
-
--- 3) Trên bảng DIM_Time:
--- Year_Quarter_Key (INT) - khóa phân biệt quý theo từng năm (Câu 10):
-[Year] * 10 + [Quarter]
-
--- Year_Month_Key (INT) - khóa phân biệt tháng theo từng năm (Câu 12):
-[Year] * 100 + [Month]
 ```
 
-Hai thuộc tính `Year_Quarter_Key` và `Year_Month_Key` được tính trong DSV để phục vụ phân cấp lịch (`Calendar Hierarchy`) và các câu truy vấn 10, 12.
+Q10 và Q12 dùng các cột `Year`, `Quarter` và `Month` có sẵn của `DIM_Time`. Các cấp lịch dùng khóa ghép từ cột nguồn.
 
 Sau khi tạo `DIM_Game.Time_ID`, kéo thả cột `DIM_Game.Time_ID` sang `DIM_Time.Time_ID` để thiết lập **Logical Relationship** giữa cấp trận đấu và chiều thời gian.
 
@@ -152,7 +145,7 @@ Bấm phải thư mục **Dimensions** $\rightarrow$ **New Dimension...** $\righ
 
 ### 5. `DIM_Time` (`DIM_Time.dim`)
 - **Main table**: `DIM_Time` | **Key column**: `Time_ID` | **Name column**: `Full_Date`
-- **Attributes**: `Time ID`, `Full Date`, `Year`, `Quarter`, `Year Quarter Key`, `Month`, `Year Month Key`, `Day`, `Day Of Week`, `Is Weekend`.
+- **Attributes**: `Time ID`, `Full Date`, `Year`, `Quarter`, `Month`, `Day`, `Day Of Week`, `Is Weekend`.
 - **Lưu ý**: Không còn thuộc tính `Season` (đã chuyển sang `DIM_Game`).
 
 ### 6. `DIM_Appearance_Context` (`DIM_Appearance_Context.dim` — Fact Dimension)
@@ -162,6 +155,6 @@ Bấm phải thư mục **Dimensions** $\rightarrow$ **New Dimension...** $\righ
 ---
 
 ## 4. CHECKLIST KIỂM TRA THÀNH CÔNG
-- [x] DSV `DW_Football_Transfermarkt.dsv` chứa đủ 6 bảng gốc + 5 Named Calculations + `FACT_Club_Match_Official`.
+- [x] DSV `DW_Football_Transfermarkt.dsv` chứa đủ 6 bảng gốc + 3 Named Calculations + `FACT_Club_Match_Official`.
 - [x] Đã tạo đủ 6 tệp `.dim` khớp chính xác cột của `schema_warehouse.sql` và Chương 1.
 - [x] Thuộc tính khóa `Player ID` của `DIM_Player` dùng `NameColumn = Player_Name` chống gộp cầu thủ trùng tên.

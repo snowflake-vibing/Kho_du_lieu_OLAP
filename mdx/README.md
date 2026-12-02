@@ -19,23 +19,23 @@ Cả 15 câu truy vấn (gồm cả 5 câu trước đây từng nằm ở `arch
 
 | STT | Hướng dẫn chi tiết | Measure Group (Grain) | Thao tác OLAP | Hàm / Kỹ thuật MDX cốt lõi |
 | :---: | :--- | :--- | :---: | :--- |
-| **01** | [query_01.md](./query_01.md) | `FACT Player Match Perf` | Slice & Top-N | `TOPCOUNT`, `NONEMPTY`, `EXISTS`, `Player ID` |
-| **02** | [query_02.md](./query_02.md) | `FACT Player Match Perf` | Slice & Top-N | `TOPCOUNT`, `NONEMPTY`, `.MEMBERS` |
-| **03** | [query_03.md](./query_03.md) | `FACT Player Match Perf` | Slice & Filter | `FILTER`, `ORDER (BDESC)`, `Goal Contributions` |
-| **04** | [query_04.md](./query_04.md) | `FACT Player Match Perf` + `Context` | Slice & Avg | `WITH SET`, `EXCEPT`, `ORDER (BASC)`, `Avg Minutes Played` |
-| **05** | [query_05.md](./query_05.md) | `FACT Player Match Perf` | Dice & Pivot | `EXCEPT`, `NON EMPTY`, `SUM`, `ORDER (BDESC)` |
-| **06** | [query_06.md](./query_06.md) | `FACT Player Match Perf` | Aggregate | `AVG`, `MAX`, `MIN`, `EXISTING`, `CrossJoin` |
-| **07** | [query_07.md](./query_07.md) | `FACT Player Match Perf` | Slice & Pareto | `ORDER`, `RANK`, `HEAD`, `SUM`. `TOPPERCENT` tùy chọn trong Browser |
-| **08** | [query_08.md](./query_08.md) | `FACT Player Match Perf` | Threshold & Top-N | `TOPCOUNT`, `FILTER`, `Goals Per 90` |
-| **09** | [query_09.md](./query_09.md) | `FACT Player Match Perf` + `Context` | Slice & Pivot | `CrossJoin`, `NONEMPTY`, `Covered Match Count`, `Goals/Yellow Per Match` |
-| **10** | [query_10.md](./query_10.md) | `FACT Club Match Official` | Role-Playing & Slice | `CrossJoin`, `NONEMPTY`, `Year Quarter Key`, `DIM Opponent Club` |
-| **11** | [query_11.md](./query_11.md) | `DIM Game` + `DIM Home Club` | Match Aggregation | `FILTER`, `EXISTING`, `Stadium Seats Value` |
-| **12** | [query_12.md](./query_12.md) | `FACT Player Match Perf` + `Context` | Multi-Dim Slice | `WITH SET`, `CrossJoin`, `Covered Match Count`, `Year Month Key` |
-| **13** | [query_13.md](./query_13.md) | `FACT Player Match Perf` + `Distinct` | Distinct Count | `DistinctCount(Player_ID)`, `CrossJoin`, `NONEMPTY` |
-| **14** | [query_14.md](./query_14.md) | `DIM Game` + `Home/Away Club` | Match Filter | `FILTER`, `*`, `NONEMPTY`, `Total Match Goals` |
-| **15** | [query_15.md](./query_15.md) | `FACT Player Match Perf` | Date-Range Slice | `Is Youth 2004`, `WHERE`, `NONEMPTY`, `ORDER` |
+| **01** | [query_01.md](./query_01.md) | `FACT Player Match Perf` | Roll-up, Dice | `TOPCOUNT`, `NONEMPTY`, `EXISTS`, `Player ID` |
+| **02** | [query_02.md](./query_02.md) | `FACT Player Match Perf` | Roll-up, Dice | `TOPCOUNT`, `NONEMPTY`, `.MEMBERS` |
+| **03** | [query_03.md](./query_03.md) | `FACT Player Match Perf` | Roll-up, Slice | `FILTER`, `ORDER (BDESC)`, `Goal Contributions` |
+| **04** | [query_04.md](./query_04.md) | `FACT Player Match Perf` + `Context` | Roll-up, Slice | `WITH SET`, `EXCEPT`, `ORDER (BASC)`, `Avg Minutes Played` |
+| **05** | [query_05.md](./query_05.md) | `FACT Player Match Perf` | Roll-up, Pivot | `EXCEPT`, `NON EMPTY`, `SUM`, `ORDER (BDESC)` |
+| **06** | [query_06.md](./query_06.md) | `FACT Player Match Perf` | Roll-up | `AVG`, `MAX`, `MIN`, `EXISTING`, `CrossJoin` |
+| **07** | [query_07.md](./query_07.md) | `FACT Player Match Perf` | Roll-up, Slice | `ORDER`, `RANK`, `HEAD`, `SUM`. `TOPPERCENT` tùy chọn trong Browser |
+| **08** | [query_08.md](./query_08.md) | `FACT Player Match Perf` | Roll-up, Slice | `TOPCOUNT`, `FILTER`, `Goals Per 90` |
+| **09** | [query_09.md](./query_09.md) | `FACT Player Match Perf` + `Context` | Roll-up, Slice, Pivot | `CrossJoin`, `NONEMPTY`, `Covered Match Count`, `Goals/Yellow Per Match` |
+| **10** | [query_10.md](./query_10.md) | `FACT Club Match Official` | Roll-up, Slice | `CrossJoin`, `NONEMPTY`, `Year`, `Quarter`, `DIM Opponent Club` |
+| **11** | [query_11.md](./query_11.md) | `DIM Game` + `DIM Home Club` | Roll-up | `FILTER`, `EXISTING`, `Stadium Seats Value` |
+| **12** | [query_12.md](./query_12.md) | `FACT Player Match Perf` + `Context` | Roll-up | `WITH SET`, `CrossJoin`, `Covered Match Count`, `Year`, `Month` |
+| **13** | [query_13.md](./query_13.md) | `FACT Player Match Perf` + `Distinct` | Roll-up | `DistinctCount(Player_ID)`, `CrossJoin`, `NONEMPTY` |
+| **14** | [query_14.md](./query_14.md) | `DIM Game` + `Home/Away Club` | Xem chi tiết trận | `FILTER`, `*`, `NONEMPTY`, `Total Match Goals` |
+| **15** | [query_15.md](./query_15.md) | `FACT Player Match Perf` | Roll-up, Slice | `Is Youth 2004`, `WHERE`, `NONEMPTY`, `ORDER` |
 
-> **Lưu ý lược đồ DSV & Calculated Measures mới nhất:** Hai thuộc tính kỳ (`Year_Quarter_Key`, `Year_Month_Key`) trên `DIM_Time` được tạo bằng **Named Calculations trong SSAS DSV** (`[Year] * 10 + [Quarter]` và `[Year] * 100 + [Month]`) thay vì cột vật lý trong SQL Server; khi chạy T-SQL đối chiếu cho Câu 10 và Câu 12 cần tính inline trong `SELECT`/`GROUP BY`. Cube đồng thời định nghĩa sẵn `Covered Match Count`, `Goals Per Match`, `Yellow Cards Per Match` và `Red Cards Per Match` phục vụ Câu 09 và Câu 12.
+> Q10 dùng `Year` và `Quarter`. Q12 dùng `Year` và `Month`. Cube định nghĩa sẵn các độ đo số trận có lượt ra sân và bàn hoặc thẻ mỗi trận cho Q09 và Q12.
 >
 > Các tài liệu nháp cũ của phiên bản lược đồ trước đã được chuyển vào [`archive/legacy_v1/`](./archive/legacy_v1/) để lưu vết lịch sử.
 

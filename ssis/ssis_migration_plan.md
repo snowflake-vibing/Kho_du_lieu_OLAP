@@ -19,7 +19,7 @@
 | **`DIM_Player`** | 9 cột (`Age`, `Date_Of_Birth NVARCHAR(100)`), loại dòng thiếu ngày sinh/chiều cao | 8 cột (bỏ `Age`, `Date_Of_Birth DATE`), chỉ kiểm tra `player_id > 0` và `height_in_cm > 0` (hoặc `NULL`) | Đổi biểu thức `Derived Column` sang `Birth_Date`, nới `Valid_Player` $\rightarrow$ **7.069 cầu thủ** |
 | **`DIM_Competition`** | Loại bỏ dòng có `country_name` rỗng, bảng đích gõ nhầm `DIM_Competiton` | Chỉ kiểm tra `competition_id` không rỗng, giữ `NULL` cho giải quốc tế | Sửa `Valid_Competition`, sửa tên bảng đích `[dbo].[DIM_Competition]` $\rightarrow$ **13 giải** |
 | **`DIM_Game`** | 7 cột, không có FK, không Lookup | 12 cột (thêm `Competition_ID`, `Season`, `Date`, `Home/Away_Club_Manager_Name`), 3 `Lookup` xác nhận FK | Cấu hình lại `FF_Game` (14 cột), thêm 3 `Lookup`, map 12 cột $\rightarrow$ **7.280 trận** |
-| **`DIM_Time`** | Dùng `FF_Game`, có `Season`, `Day_Of_Week` chuỗi, `Sort` đặt cuối luồng | Dùng `FF_Time` (`cleaned_time.csv`), bỏ `Season`, `Sort` trước `Derived Column`, 2 `Derived Column` (`Year_Quarter_Key`, `Year_Month_Key`, `Day_Of_Week INT`) | Đổi tên CM, đổi thứ tự khối, thay 1 khối thành 2 khối `Derived Column` $\rightarrow$ **488 ngày** |
+| **`DIM_Time`** | Dùng `FF_Game`, có `Season`, `Day_Of_Week` chuỗi, `Sort` đặt cuối luồng | Dùng `FF_Time` (`cleaned_time.csv`), bỏ `Season`, `Sort` trước `Derived Column`, 2 `Derived Column` (`Day_Of_Week INT`, `Is_Weekend`) | Đổi tên CM, đổi thứ tự khối, thay 1 khối thành 2 khối `Derived Column` $\rightarrow$ **488 ngày** |
 | **`FACT_Player_Match_Perf`** | `Appearance_ID NVARCHAR(100)` PK, 4 Lookup `Ignore failure` (bước Competition nối nhầm `dc_player_club_id`), tính `Time_ID`/`Goal_Contributions`/`Is_Starter` | `Appearance_ID INT IDENTITY` + `Source_Appearance_ID VARCHAR(100) UNIQUE`, thêm `Sort`+`Script`, 5 Lookup (`Redirect rows`), thêm `Lookup Time` + nhánh đối chiếu `DIM_Game`, bỏ `Goal_Contributions`/`Is_Starter`/`Market_Value_In_EUR` | Cập nhật DDL, sửa chuỗi 5 Lookup, thêm đối chiếu, sửa `Derived Column` và Destination $\rightarrow$ **210.747 lượt** |
 
 ---
@@ -71,7 +71,7 @@ DROP TABLE IF EXISTS dbo.DIM_Time;
 
 - Kiểm tra **Precedence Constraint** từ `Drop All Tables` đến `Create All Tables`: `Evaluation operation = Constraint`, `Value = Success`.
 - Chọn **Connection** = `CM_DW_Football`, **ResultSet** = `None`, **SQLSourceType** = `Direct input`.
-- **Xóa sạch SQLStatement cũ** (bỏ `USE`, bỏ mọi lệnh `GO`, bỏ khối `DROP TABLE` lặp lại ở đầu) và thay bằng DDL 6 bảng trong một transaction duy nhất (chi tiết các thay đổi lược đồ: `DIM_Club` bỏ `Coach_Name`; `DIM_Player` bỏ `Age` và đổi `Date_Of_Birth` thành `DATE`; `DIM_Game` mở rộng lên 12 cột + 3 FK; `DIM_Time` bỏ `Season`, đổi `Full_Date` sang `DATE UNIQUE`, `Day_Of_Week` sang `INT`, thêm `Year_Quarter_Key`, `Year_Month_Key`; `FACT_Player_Match_Perf` đổi `Appearance_ID` sang `INT IDENTITY(1,1) PK`, thêm `Source_Appearance_ID VARCHAR(100) UNIQUE`, các FK thành `NOT NULL` trừ `Opponent_Club_ID`, bỏ `Goal_Contributions`, `Market_Value_In_EUR`, `Is_Starter` và bỏ `DEFAULT 0`):
+- **Xóa sạch SQLStatement cũ** (bỏ `USE`, bỏ mọi lệnh `GO`, bỏ khối `DROP TABLE` lặp lại ở đầu) và thay bằng DDL 6 bảng trong một transaction duy nhất (chi tiết các thay đổi lược đồ: `DIM_Club` bỏ `Coach_Name`; `DIM_Player` bỏ `Age` và đổi `Date_Of_Birth` thành `DATE`; `DIM_Game` mở rộng lên 12 cột + 3 FK; `DIM_Time` bỏ `Season`, đổi `Full_Date` sang `DATE UNIQUE`, `Day_Of_Week` sang `INT`, giữ cột `Year`, `Quarter` và `Month`; `FACT_Player_Match_Perf` đổi `Appearance_ID` sang `INT IDENTITY(1,1) PK`, thêm `Source_Appearance_ID VARCHAR(100) UNIQUE`, các FK thành `NOT NULL` trừ `Opponent_Club_ID`, bỏ `Goal_Contributions`, `Market_Value_In_EUR`, `Is_Starter` và bỏ `DEFAULT 0`):
 
 ```sql
 SET XACT_ABORT ON;
@@ -127,9 +127,7 @@ CREATE TABLE dbo.DIM_Time (
     Full_Date DATE NOT NULL CONSTRAINT UQ_DIM_Time_Full_Date UNIQUE,
     [Year] INT NOT NULL,
     [Quarter] INT NOT NULL,
-    Year_Quarter_Key INT NOT NULL,
     [Month] INT NOT NULL,
-    Year_Month_Key INT NOT NULL,
     [Day] INT NOT NULL,
     Day_Of_Week INT NOT NULL,
     Is_Weekend INT NOT NULL
@@ -297,10 +295,8 @@ Thực hiện nhất quán 4 thao tác chung này khi vào từng tab Data Flow:
      - `Day`: `DAY([date])`
      - `Day_Of_Week`: `((DATEDIFF("dd", (DT_DBDATE)"1900-01-01", [date]) % 7 + 7) % 7) + 1` *(kiểu số `1..7`, Thứ Hai = 1)*
    - **Khối `Derived Column 2`** (nối sau `Derived Column 1`):
-     - `Year_Quarter_Key`: `[Year] * 10 + [Quarter]`
-     - `Year_Month_Key`: `[Year] * 100 + [Month]`
      - `Is_Weekend`: `[Day_Of_Week] >= 6 ? 1 : 0`
-5. **Sửa `OLE DB Destination` (`[dbo].[DIM_Time]`)**: ánh xạ 10 cột (`date → Full_Date` cùng 9 cột vừa tạo ở hai khối `Derived Column`, bỏ `Season`).
+5. **Sửa `OLE DB Destination` (`[dbo].[DIM_Time]`)**: ánh xạ 8 cột (`date → Full_Date` cùng 7 cột vừa tạo ở hai khối `Derived Column`, bỏ `Season`).
 
 ### 6.6. `FACT_Player_Match_Perf`
 

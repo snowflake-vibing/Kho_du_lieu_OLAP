@@ -31,12 +31,12 @@ Trong tab **Dimension Usage** của Cube `DW Football Transfermarkt.cube`, từ 
 
 ## 3. XÂY DỰNG PHÂN CẤP & ATTRIBUTE RELATIONSHIPS
 
-### 1. `DIM_Time.dim` — `Calendar Hierarchy`
+### 1. `DIM Time.dim` — phân cấp lịch `Hierarchy`
 - **Các cấp độ**: `Year` $\rightarrow$ `Quarter` $\rightarrow$ `Month` $\rightarrow$ `Day` (không chứa `Season`).
-- **Khóa kỳ tính trong DSV, phân biệt quý và tháng giữa các năm (2022–2024)**:
-  - `Quarter`: `KeyColumns = Year_Quarter_Key (Integer)`, `NameColumn = Quarter (WChar)`, `OrderBy = Key`.
-  - `Month`: `KeyColumns = Year_Month_Key (Integer)`, `NameColumn = Month (WChar)`, `OrderBy = Key`.
-  - `Day`: `KeyColumns = Time_ID (Integer)`, `NameColumn = Day (WChar)`, `OrderBy = Key`.
+- **Khóa ghép dùng các cột sẵn có của chiều thời gian**:
+  - `Quarter`: `KeyColumns = (Year, Quarter)` và `NameColumn = Quarter`.
+  - `Month`: `KeyColumns = (Year, Quarter, Month)` và `NameColumn = Month`.
+  - `Day`: `KeyColumns = (Year, Quarter, Month, Day)` và `NameColumn = Day`.
 - **Attribute Relationships** (`RelationshipType = Rigid`):
   `Time ID` $\rightarrow$ `Day` $\rightarrow$ `Month` $\rightarrow$ `Quarter` $\rightarrow$ `Year`; đồng thời `Time ID` $\rightarrow$ `Full Date` và `Time ID` $\rightarrow$ `Day Of Week` $\rightarrow$ `Is Weekend`.
 

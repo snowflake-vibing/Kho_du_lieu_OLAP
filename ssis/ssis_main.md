@@ -164,9 +164,7 @@ CREATE TABLE dbo.DIM_Time (
     Full_Date DATE NOT NULL CONSTRAINT UQ_DIM_Time_Full_Date UNIQUE,
     [Year] INT NOT NULL,
     [Quarter] INT NOT NULL,
-    Year_Quarter_Key INT NOT NULL,
     [Month] INT NOT NULL,
-    Year_Month_Key INT NOT NULL,
     [Day] INT NOT NULL,
     Day_Of_Week INT NOT NULL,
     Is_Weekend INT NOT NULL

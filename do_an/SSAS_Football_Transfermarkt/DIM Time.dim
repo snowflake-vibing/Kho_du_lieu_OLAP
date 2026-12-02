@@ -145,15 +145,7 @@
           <AttributeID>Is Weekend</AttributeID>
           <Name>Is Weekend</Name>
         </AttributeRelationship>
-        <AttributeRelationship>
-          <AttributeID>Year Quarter Key</AttributeID>
-          <Name>Year Quarter Key</Name>
-        </AttributeRelationship>
-        <AttributeRelationship>
-          <AttributeID>Year Month Key</AttributeID>
-          <Name>Year Month Key</Name>
-        </AttributeRelationship>
-      </AttributeRelationships>
+        </AttributeRelationships>
       <OrderBy>Key</OrderBy>
     </Attribute>
     <Attribute>
@@ -336,33 +328,7 @@
       </KeyColumns>
       <OrderBy>Key</OrderBy>
     </Attribute>
-    <Attribute>
-      <ID>Year Quarter Key</ID>
-      <Name>Year Quarter Key</Name>
-      <KeyColumns>
-        <KeyColumn>
-          <DataType>Integer</DataType>
-          <Source xsi:type="ColumnBinding">
-            <TableID>dbo_DIM_Time</TableID>
-            <ColumnID>Year_Quarter_Key</ColumnID>
-          </Source>
-        </KeyColumn>
-      </KeyColumns>
-    </Attribute>
-    <Attribute>
-      <ID>Year Month Key</ID>
-      <Name>Year Month Key</Name>
-      <KeyColumns>
-        <KeyColumn>
-          <DataType>Integer</DataType>
-          <Source xsi:type="ColumnBinding">
-            <TableID>dbo_DIM_Time</TableID>
-            <ColumnID>Year_Month_Key</ColumnID>
-          </Source>
-        </KeyColumn>
-      </KeyColumns>
-    </Attribute>
-  </Attributes>
+    </Attributes>
   <Hierarchies>
     <Hierarchy>
       <ID>Hierarchy</ID>

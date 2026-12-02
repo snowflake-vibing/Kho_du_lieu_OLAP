@@ -3,7 +3,7 @@
 > **Bảng đích:** `[dbo].[DIM_Time]`  
 > **Tệp dữ liệu nguồn:** `cleaned_time.csv` (7.280 dòng, 1 cột `date`)  
 > **Cơ sở dữ liệu:** `DW_Football_Transfermarkt` (`CM_DW_Football`)  
-> **Thay đổi cốt lõi:** Bỏ khối `Data Conversion`, bỏ cột `Season` (chuyển sang `DIM_Game`), đọc `date` kiểu `DT_DBDATE`, dùng `Sort` gom 7.280 dòng thành **488** ngày duy nhất và dùng **2 khối `Derived Column`** tính các khóa phụ `Year_Quarter_Key`, `Year_Month_Key`, `Day_Of_Week` (`INT`, Thứ Hai = 1 .. Chủ nhật = 7) và `Is_Weekend`.
+> **Thay đổi cốt lõi:** Bỏ khối `Data Conversion`, bỏ cột `Season` (chuyển sang `DIM_Game`), đọc `date` kiểu `DT_DBDATE`, dùng `Sort` gom 7.280 dòng thành **488** ngày duy nhất và dùng **2 khối `Derived Column`** tính các thuộc tính lịch, `Day_Of_Week` (`INT`, Thứ Hai = 1 .. Chủ nhật = 7) và `Is_Weekend`.
 
 ---
 
@@ -22,7 +22,7 @@
 [4. Derived Column 1 (Time_ID, Year, Quarter, Month, Day, Day_Of_Week)]
         │
         ▼
-[5. Derived Column 2 (Year_Quarter_Key, Year_Month_Key, Is_Weekend)]
+[5. Derived Column 2 (Is_Weekend)]
         │
         ▼
 [6. OLE DB Destination (dbo.DIM_Time - Fast Load, Keep nulls, Check constraints)] ──► [Ghi lỗi đích]
@@ -86,14 +86,12 @@ Kéo **Derived Column** nối sau `Sort`, chọn **`<add as new column>`** cho t
 
 *(Công thức `Day_Of_Week` lấy thứ Hai làm ngày `1` và Chủ nhật là ngày `7`, độc lập với thiết lập `DATEFIRST` của SQL Server).*
 
-### Bước 7: Tính khóa sắp xếp và cờ cuối tuần bằng `Derived Column` thứ hai
+### Bước 7: Tính cờ cuối tuần bằng `Derived Column` thứ hai
 
-Kéo **Derived Column** thứ hai nối sau `Derived Column` thứ nhất, sử dụng các cột `Year`, `Quarter`, `Month` và `Day_Of_Week` vừa tạo ở chế độ **`<add as new column>`**:
+Kéo **Derived Column** thứ hai nối sau `Derived Column` thứ nhất, sử dụng cột `Day_Of_Week` vừa tạo ở chế độ **`<add as new column>`**:
 
 | Cột mới | Expression |
 | :--- | :--- |
-| `Year_Quarter_Key` | `[Year] * 10 + [Quarter]` |
-| `Year_Month_Key` | `[Year] * 100 + [Month]` |
 | `Is_Weekend` | `[Day_Of_Week] >= 6 ? 1 : 0` |
 
 ### Bước 8: Kết nối `OLE DB Destination` và ánh xạ (`[dbo].[DIM_Time]`)
@@ -102,14 +100,12 @@ Kéo **Derived Column** thứ hai nối sau `Derived Column` thứ nhất, sử 
 - **Connection Manager**: `CM_DW_Football`.
 - **Data access mode**: `Table or view - fast load`, chọn bảng **`[dbo].[DIM_Time]`**.
 - Bật **Keep nulls** và **Check constraints**.
-- **Mappings (10 cột)**:
+- **Mappings (8 cột)**:
   - `date` $\rightarrow$ `Full_Date` (`DATE`)
   - `Time_ID` $\rightarrow$ `Time_ID` (`INT`)
   - `Year` $\rightarrow$ `Year` (`INT`)
   - `Quarter` $\rightarrow$ `Quarter` (`INT`)
-  - `Year_Quarter_Key` $\rightarrow$ `Year_Quarter_Key` (`INT`)
   - `Month` $\rightarrow$ `Month` (`INT`)
-  - `Year_Month_Key` $\rightarrow$ `Year_Month_Key` (`INT`)
   - `Day` $\rightarrow$ `Day` (`INT`)
   - `Day_Of_Week` $\rightarrow$ `Day_Of_Week` (`INT`)
   - `Is_Weekend` $\rightarrow$ `Is_Weekend` (`INT`)

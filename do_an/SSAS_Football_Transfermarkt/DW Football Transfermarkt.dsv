@@ -229,8 +229,6 @@
                   <xsd:element name="Day" msprop:FriendlyName="Day" msprop:DbColumnName="Day" msprop:design-time-name="6af4c05c-3276-4c03-a89d-96243582fc31" type="xsd:int"/>
                   <xsd:element name="Day_Of_Week" msprop:FriendlyName="Day_Of_Week" msprop:DbColumnName="Day_Of_Week" msprop:design-time-name="da7b75ac-320f-4c73-a82b-ada9c0e5c978" type="xsd:int"/>
                   <xsd:element name="Is_Weekend" msprop:FriendlyName="Is_Weekend" msprop:DbColumnName="Is_Weekend" msprop:design-time-name="fd43ccd6-a02f-4858-abf3-185795b166c4" type="xsd:int"/>
-                  <xsd:element name="Year_Quarter_Key" msprop:FriendlyName="Year_Quarter_Key" msprop:ComputedColumnExpression="[Year] * 10 + [Quarter]" type="xsd:int"/>
-                  <xsd:element name="Year_Month_Key" msprop:FriendlyName="Year_Month_Key" msprop:ComputedColumnExpression="[Year] * 100 + [Month]" type="xsd:int"/>
                 </xsd:sequence>
               </xsd:complexType>
             </xsd:element>
