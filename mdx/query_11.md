@@ -1,112 +1,110 @@
-# MDX Query 11: Đếm số trận sân nhà của các CLB có sức chứa sân nhà trên 60.000 chỗ
-## (Truy vấn cấp trận trên `DIM Game` kết hợp Role-Playing `DIM Home Club`)
+# MDX Query 11 — Số trận và tổng bàn chính thức tại sân từ 60.000 chỗ
 
----
+## 1. Nội dung truy vấn
 
-## 1. Nội dung truy vấn & Bối cảnh nghiệp vụ
+Lọc theo sân thực tế ghi trong hồ sơ trận. Ghép tên sân với tên trong hồ sơ CLB để lấy sức chứa. Nếu nhiều hồ sơ ghi sức chứa cho cùng tên sân, lấy giá trị lớn nhất. Chỉ đưa vào sân ghép được tên và có ít nhất 60.000 chỗ. Trình bày theo sân và CLB chủ nhà, đếm mỗi mã trận một lần và cộng tỷ số chính thức của hai đội.
 
-* **Nội dung truy vấn (Mục 1.3 Chương 1):** 11. Đếm số trận sân nhà của các CLB có sức chứa sân nhà theo hồ sơ CLB trên 60.000 chỗ.
-  *[Thuộc tính: Game_ID, Home_Club_ID, Club_ID, Club_Name, Stadium_Name, Stadium_Seats]*
-* **Cấp độ dữ liệu (Grain):** `DIM Game` Measure Group (Trận đấu: 7.280 dòng)
-* **Đối tượng phân tích:** Trận đấu (`DIM_Game` Measure Group), CLB chủ nhà (`DIM_Home_Club`).
-* **Thuộc tính & Thước đo trong Cube:** `[DIM Home Club].[Club ID]`, `[DIM Home Club].[Stadium Name]`, `[DIM Home Club].[Stadium Seats]`, `[Measures].[Stadium Seats Value]`, `[Measures].[Official Match Count]`.
+*[Thuộc tính: Game_ID, Home_Club_ID, Club_ID, Club_Name, Stadium, Stadium_Name, Stadium_Seats, Home_Club_Goals, Away_Club_Goals]*
 
-### Truy vấn T-SQL đối chiếu trên `DW_Football_Transfermarkt`
+**Cấp độ dữ liệu** là một trận, tổng hợp theo sân thực tế và CLB chủ nhà.
+
+### Truy vấn T-SQL đối chiếu trên DW_Football_Transfermarkt
+
 ```sql
 USE DW_Football_Transfermarkt;
 GO
 
-SELECT
-    c.Club_ID,
-    c.Club_Name,
-    c.Stadium_Name,
-    c.Stadium_Seats,
-    COUNT(g.Game_ID) AS Home_Games
-FROM dbo.DIM_Club AS c
-JOIN dbo.DIM_Game AS g ON g.Home_Club_ID = c.Club_ID
-WHERE c.Stadium_Seats > 60000
-GROUP BY c.Club_ID, c.Club_Name, c.Stadium_Name, c.Stadium_Seats
-ORDER BY c.Stadium_Seats DESC, Home_Games DESC;
-```
-
----
-
-## 2. Hướng dẫn thực thi đồng quy trên 3 công cụ
-
-### 2.1. Sử dụng Cube Browser (Visual Studio / SSDT)
-- Mở tab **Browser** ở chế độ **Design Mode**.
-- Filter Pane: `DIM Home Club → Stadium Seats`, Operator = `Custom` (không dùng toán tử không tồn tại trong SSDT), dán biểu thức `FILTER` `> 60000` bên dưới.
-- Kéo `DIM Home Club → Club ID` và `Stadium Name` vào **Rows**; kéo `Stadium Seats Value` và `Official Match Count` vào **Values** → bấm **Click to execute the query**.
-
-```mdx
-FILTER(
-    EXCEPT(
-        [DIM Home Club].[Stadium Seats].[Stadium Seats].MEMBERS,
-        { [DIM Home Club].[Stadium Seats].UNKNOWNMEMBER }
-    ),
-    [DIM Home Club].[Stadium Seats].CURRENTMEMBER.MEMBER_VALUE > 60000
+WITH LargeVenues AS (
+    SELECT Stadium_Name, MAX(Stadium_Seats) AS Stadium_Seats
+    FROM dbo.DIM_Club
+    WHERE Stadium_Name IS NOT NULL AND Stadium_Seats >= 60000
+    GROUP BY Stadium_Name
 )
+SELECT g.Stadium, c.Club_ID, c.Club_Name, v.Stadium_Seats,
+       COUNT(DISTINCT g.Game_ID) AS Matches,
+       SUM(g.Home_Club_Goals + g.Away_Club_Goals) AS Total_Match_Goals
+FROM dbo.DIM_Game AS g
+JOIN LargeVenues AS v ON v.Stadium_Name = g.Stadium
+JOIN dbo.DIM_Club AS c ON c.Club_ID = g.Home_Club_ID
+GROUP BY g.Stadium, c.Club_ID, c.Club_Name, v.Stadium_Seats
+ORDER BY v.Stadium_Seats DESC, g.Stadium, c.Club_ID;
 ```
 
-### 2.2. Sử dụng PivotTable trong Microsoft Excel
-> **Kết nối chuẩn:** Vào **Data $\rightarrow$ Get Data $\rightarrow$ From Database $\rightarrow$ From Analysis Services**, chọn server `localhost`, database `SSAS_Football_Transfermarkt`, Cube `DW Football Transfermarkt`.
+## 2. Thực thi trên SSAS
 
-- Đặt PivotTable tại `Sheet1!$BB$3`.
-- Kéo `DIM Home Club → Club ID` và `Stadium Name` vào **Rows**; kéo `Stadium Seats Value` và `Official Match Count` vào **Values**.
-- Trên `Club ID`, chọn **Value Filters → Greater Than…** → `Stadium Seats Value > 60000`, sắp xếp giảm dần theo `Stadium Seats Value`.
+### 2.1. Cube Browser trong SSDT
 
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- Đếm trận trên nhóm độ đo `DIM Game` theo khóa của vai trò `DIM Home Club`. Dùng `Stadium Seats Value` để lọc nghiêm ngặt trên 60.000 chỗ.
-- Hiển thị sân theo hồ sơ CLB. Nếu một CLB đủ ngưỡng nhưng thiếu tên sân, vẫn giữ dòng CLB để đếm trận.
+Đặt `DIM Game → Stadium` và `DIM Home Club → Club ID` trên hàng. Thêm `Official Match Count` và `Total Match Goals` để kiểm tra số trận và bàn.
+
+### 2.2. PivotTable trong Excel
+
+Dùng kết quả SSMS làm nguồn cho PivotTable để giữ đúng cặp tên sân và sức chứa. Nếu tổng hợp theo sân, dùng `MAX` cho sức chứa và `SUM` cho số trận hoặc bàn.
+
+### 2.3. Truy vấn MDX trong SSMS
 
 ```mdx
-SELECT
-    {
-        [Measures].[Stadium Seats Value],
-        [Measures].[Official Match Count]
-    } ON COLUMNS,
-    ORDER(
-        FILTER(
-            NONEMPTY(
-                CrossJoin(
-                    EXCEPT(
-                        [DIM Home Club].[Club ID].[Club ID].MEMBERS,
-                        { [DIM Home Club].[Club ID].UNKNOWNMEMBER }
-                    ),
-                    [DIM Home Club].[Stadium Name].[Stadium Name].MEMBERS
-                ),
-                [Measures].[Official Match Count]
+WITH
+    SET [LargeVenueProfiles] AS
+        CROSSJOIN(
+            EXCEPT(
+                [DIM Club].[Stadium Name].[Stadium Name].MEMBERS,
+                { [DIM Club].[Stadium Name].UNKNOWNMEMBER }
             ),
-            [Measures].[Stadium Seats Value] > 60000
+            FILTER(
+                EXCEPT(
+                    [DIM Club].[Stadium Seats].[Stadium Seats].MEMBERS,
+                    { [DIM Club].[Stadium Seats].UNKNOWNMEMBER }
+                ),
+                [DIM Club].[Stadium Seats].CURRENTMEMBER.MEMBER_VALUE >= 60000
+            )
+        )
+    MEMBER [Measures].[Venue Stadium Seats] AS
+        MAX(
+            FILTER(
+                [LargeVenueProfiles],
+                [DIM Club].[Stadium Name].CURRENTMEMBER.NAME
+                    = [DIM Game].[Stadium].CURRENTMEMBER.NAME
+            ),
+            [DIM Club].[Stadium Seats].CURRENTMEMBER.MEMBER_VALUE
         ),
-        [Measures].[Stadium Seats Value],
+        FORMAT_STRING = '#,##0'
+    SET [KnownLargeGameVenues] AS
+        FILTER(
+            [DIM Game].[Stadium].[Stadium].MEMBERS,
+            [Measures].[Venue Stadium Seats] >= 60000
+        )
+SELECT
+    { [Measures].[Venue Stadium Seats], [Measures].[Official Match Count],
+      [Measures].[Total Match Goals] } ON COLUMNS,
+    ORDER(
+        NONEMPTY(
+            CROSSJOIN(
+                [KnownLargeGameVenues],
+                EXCEPT(
+                    [DIM Home Club].[Club ID].[Club ID].MEMBERS,
+                    { [DIM Home Club].[Club ID].UNKNOWNMEMBER }
+                )
+            ),
+            [Measures].[Official Match Count]
+        ),
+        [Measures].[Venue Stadium Seats],
         BDESC
     ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0 ON ROWS
 FROM [DW Football Transfermarkt];
 ```
 
----
+## 3. Kết quả đối chiếu
 
-## 3. Bảng số liệu đối chiếu thực tế & Nhận xét
+| Sân | CLB chủ nhà | Sức chứa | Trận | Tổng bàn hai đội |
+| --- | --- | ---: | ---: | ---: |
+| Santiago Bernabéu | Real Madrid | 83.186 | 50 | 154 |
+| SIGNAL IDUNA PARK | Borussia Dortmund | 81.365 | 44 | 150 |
+| Atatürk Olimpiyat | Manchester City | 77.563 | 1 | 1 |
 
-| STT | Club_ID | Club_Name | Stadium_Name | Stadium_Seats | Official_Match_Count |
-| :---: | ---: | :--- | :--- | ---: | ---: |
-| 1 | 418 | Real Madrid | Santiago Bernabéu | 83.186 | 50 |
-| 2 | 16 | Borussia Dortmund | SIGNAL IDUNA PARK | 81.365 | 45 |
-| 3 | 6646 | Fatih Karagümrük | Atatürk Olimpiyat | 77.563 | 37 |
-| 4 | 5 | AC Milan | Giuseppe Meazza | 75.923 | 50 |
-| 5 | 46 | Inter Milan | Giuseppe Meazza | 75.923 | 48 |
-| 6 | 27 | Bayern Munich | Allianz Arena | 75.000 | 45 |
-| 7 | 985 | Manchester United | Old Trafford | 74.879 | 47 |
-| 8 | 44 | Hertha BSC | Olympiastadion Berlin | 74.667 | 17 |
-| 9 | 150 | Real Betis Balompié | La Cartuja | 71.374 | 46 |
-| 10 | 12 | Associazione Sportiva Roma | Olimpico di Roma | 70.634 | 52 |
+Có 20 sân, 27 tổ hợp sân–CLB chủ nhà, 904 trận và 2.830 bàn chính thức. Tên sân khác nhau do đổi tên hoặc do nguồn ghi khác sẽ chỉ được tính nếu tên sân thực tế có bản ghi sức chứa tương ứng.
 
-> **Nhận xét đối chiếu:** Có đúng **23 CLB** có sân nhà `> 60.000` chỗ với tổng **993 trận sân nhà** (Real Madrid dẫn đầu sức chứa 83.186 chỗ; AS Roma nhiều trận sân nhà nhất: 52 trận). Dùng `DIM Home Club` đảm bảo tách đúng các CLB dùng chung sân như AC Milan/Inter Milan hay AS Roma/Lazio.
+## 4. Kỹ thuật MDX
 
----
+`CROSSJOIN` ghép tên sân với sức chứa trong chiều hồ sơ CLB. `FILTER` và `MAX` tra sức chứa theo tên sân thực tế. `NONEMPTY` chỉ giữ các cặp sân–đội chủ nhà có trận.
 
-## 4. Đánh giá hiệu năng & Độ phức tạp thuật toán
-
-* **Không gian sau lọc:** $272 \text{ CLB} \rightarrow M = 23$ CLB đạt ngưỡng `> 60.000` chỗ.
-* **Độ phức tạp thời gian:** $O(N_{\text{clubs}} + M \log M)$ trên `DIM Game` Measure Group; bộ nhớ kết quả $O(23)$.
+Xem phân loại OLAP và độ khó của câu này trong [bảng đối chiếu 15 câu](danh_gia_15_truy_van.md).

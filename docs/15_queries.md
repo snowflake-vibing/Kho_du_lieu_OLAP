@@ -1,5 +1,7 @@
 # 15 CÂU TRUY VẤN NGHIỆP VỤ OLAP (SQL QUERIES)
 
+> Danh sách SQL dưới đây thuộc phiên bản `DW_Football_Analytics`. Xem [bộ 15 câu hiện hành và T-SQL đối chiếu](../mdx/README.md) cho `DW_Football_Transfermarkt`.
+
 Dưới đây là danh sách **15 câu truy vấn nghiệp vụ đa chiều (OLAP Queries)** được thiết kế trên hệ cơ sở dữ liệu Kho dữ liệu bóng đá **`DW_Football_Analytics`**. Các câu truy vấn này khai thác tối đa mô hình hình sao (Star Schema) gồm 1 bảng Sự kiện (`FACT_Player_Match_Perf`) và 5 bảng Chiều (`DIM_Player`, `DIM_Club`, `DIM_Competition`, `DIM_Game`, `DIM_Time`).
 
 ---

@@ -1,57 +1,34 @@
-# BỘ CÂU TRUY VẤN NGHIỆP VỤ ĐA CHIỀU MDX (MULTIDIMENSIONAL EXPRESSIONS)
+# 15 truy vấn MDX trên kho dữ liệu Transfermarkt
 
-Tài liệu này tổng hợp đầy đủ **15 câu truy vấn nghiệp vụ đa chiều (MDX Queries)** được chuẩn hóa đồng bộ với Chương 1 ([Bao_cao_OLAP.docx](../bao-cao-olap/Bao_cao_OLAP.docx)) và Chương 3 ([Chuong_3_SSAS.docx](../bao-cao-olap/Chuong_3_SSAS.docx)), triển khai trên **Cube `[DW Football Transfermarkt]`** thuộc SSAS Database **`SSAS_Football_Transfermarkt`** (nguồn SQL Server **`DW_Football_Transfermarkt`**).
+Bộ truy vấn chạy trên cube `[DW Football Transfermarkt]`, thuộc project SSAS `SSAS_Football_Transfermarkt` và lấy dữ liệu từ SQL Server `DW_Football_Transfermarkt`.
 
-Cả 15 câu truy vấn (gồm cả 5 câu trước đây từng nằm ở `archive/`) hiện được đặt tập trung trực tiếp trong thư mục `mdx/`, mỗi câu gồm đầy đủ tệp hướng dẫn `.md` (T-SQL đối chiếu, Cube Browser, Excel PivotTable, mã MDX, bảng kết quả thực tế từ `football/cleaned_data/new_version/`, độ phức tạp).
+- [Bảng đối chiếu 15 câu](danh_gia_15_truy_van.md) ghi mức sửa đổi so với file cũ và GitHub, độ khó, nhóm OLAP, hàm MDX, mốc kiểm chứng và độ phủ `Results.csv`.
+- [Checklist kiểm định](checklist.md) nêu các tiêu chí kiểm tra cấp dữ liệu, khóa, mẫu số và nhóm OLAP.
+- [Giáo trình MDX](tutorial/README.md) hướng dẫn lý thuyết và thao tác truy vấn.
+- [Kho phiên bản cũ](archive/README.md) lưu các bản nháp trước đây.
 
----
+## Truy vấn và mã thực thi
 
-## 📚 TÀI LIỆU LIÊN QUAN
+| Câu | Nội dung |
+| --- | --- |
+| [Q01](query_01.md) | Top 10 ghi bàn Ngoại Hạng Anh mùa 2023/2024 |
+| [Q02](query_02.md) | Top 10 CLB năm 2023 và tăng trưởng theo quý |
+| [Q03](query_03.md) | Cầu thủ có hơn 20 lần góp công vào bàn thắng |
+| [Q04](query_04.md) | Bàn, kiến tạo và phút theo nhóm tuổi năm 2023 |
+| [Q05](query_05.md) | Bàn thắng theo chân thuận và năm vị trí tấn công |
+| [Q06](query_06.md) | Chiều cao, bàn và thẻ vàng theo tuyến |
+| [Q07](query_07.md) | Pareto 80% bàn thắng theo quốc tịch tại Anh |
+| [Q08](query_08.md) | Top 10 bàn/90 phút, tối thiểu 900 phút |
+| [Q09](query_09.md) | Giao Top 30 CLB ngày thường và cuối tuần |
+| [Q10](query_10.md) | Bàn chính thức Real Madrid theo quý và đối thủ |
+| [Q11](query_11.md) | Số trận và bàn tại sân từ 60.000 chỗ |
+| [Q12](query_12.md) | Tháng nhiều thẻ vàng nhất theo CLB, HLV và năm |
+| [Q13](query_13.md) | Lượt ra sân và cầu thủ duy nhất theo quy mô đội hình |
+| [Q14](query_14.md) | Chi tiết các trận có ít nhất 5 bàn |
+| [Q15](query_15.md) | Bàn và thẻ theo ngày của nhóm cầu thủ sinh từ 01/01/2004 |
 
-- 👉 **[tutorial/README.md](./tutorial/README.md)**: Giáo trình Lý thuyết & Thực hành Truy vấn Đa chiều MDX.
-- 👉 **[checklist.md](./checklist.md)**: Bảng đối chiếu, độ phủ hàm và kiểm định chất lượng 15 câu truy vấn MDX.
-- 👉 **[../ssas/ssas_overview.md](../ssas/ssas_overview.md)**: Bộ hướng dẫn dựng SSAS Project `SSAS_Football_Transfermarkt` từ Data Source, DSV, Dimensions đến Cube & Deploy.
-- 👉 **[../ssas/ke_hoach_chinh_sua_ssas_mdx.md](../ssas/ke_hoach_chinh_sua_ssas_mdx.md)**: Kế hoạch chỉnh sửa chi tiết SSAS & MDX từ bản cũ sang bản mới (10 câu cũ $\rightarrow$ 15 câu mới).
+## Chạy MDX trong SSMS
 
----
-
-## 🌟 BẢNG TỔNG HỢP 15 CÂU TRUY VẤN MDX CHÍNH THỨC
-
-| STT | Hướng dẫn chi tiết | Measure Group (Grain) | Thao tác OLAP | Hàm / Kỹ thuật MDX cốt lõi |
-| :---: | :--- | :--- | :---: | :--- |
-| **01** | [query_01.md](./query_01.md) | `FACT Player Match Perf` | Roll-up, Dice | `TOPCOUNT`, `NONEMPTY`, `EXISTS`, `Player ID` |
-| **02** | [query_02.md](./query_02.md) | `FACT Player Match Perf` | Roll-up, Dice | `TOPCOUNT`, `NONEMPTY`, `.MEMBERS` |
-| **03** | [query_03.md](./query_03.md) | `FACT Player Match Perf` | Roll-up, Slice | `FILTER`, `ORDER (BDESC)`, `Goal Contributions` |
-| **04** | [query_04.md](./query_04.md) | `FACT Player Match Perf` + `Context` | Roll-up, Slice | `WITH SET`, `EXCEPT`, `ORDER (BASC)`, `Avg Minutes Played` |
-| **05** | [query_05.md](./query_05.md) | `FACT Player Match Perf` | Roll-up, Pivot | `EXCEPT`, `NON EMPTY`, `SUM`, `ORDER (BDESC)` |
-| **06** | [query_06.md](./query_06.md) | `FACT Player Match Perf` | Roll-up | `AVG`, `MAX`, `MIN`, `EXISTING`, `CrossJoin` |
-| **07** | [query_07.md](./query_07.md) | `FACT Player Match Perf` | Roll-up, Slice | `ORDER`, `RANK`, `HEAD`, `SUM`. `TOPPERCENT` tùy chọn trong Browser |
-| **08** | [query_08.md](./query_08.md) | `FACT Player Match Perf` | Roll-up, Slice | `TOPCOUNT`, `FILTER`, `Goals Per 90` |
-| **09** | [query_09.md](./query_09.md) | `FACT Player Match Perf` + `Context` | Roll-up, Slice, Pivot | `CrossJoin`, `NONEMPTY`, `Covered Match Count`, `Goals/Yellow Per Match` |
-| **10** | [query_10.md](./query_10.md) | `FACT Club Match Official` | Roll-up, Slice | `CrossJoin`, `NONEMPTY`, `Year`, `Quarter`, `DIM Opponent Club` |
-| **11** | [query_11.md](./query_11.md) | `DIM Game` + `DIM Home Club` | Roll-up | `FILTER`, `EXISTING`, `Stadium Seats Value` |
-| **12** | [query_12.md](./query_12.md) | `FACT Player Match Perf` + `Context` | Roll-up | `WITH SET`, `CrossJoin`, `Covered Match Count`, `Year`, `Month` |
-| **13** | [query_13.md](./query_13.md) | `FACT Player Match Perf` + `Distinct` | Roll-up | `DistinctCount(Player_ID)`, `CrossJoin`, `NONEMPTY` |
-| **14** | [query_14.md](./query_14.md) | `DIM Game` + `Home/Away Club` | Xem chi tiết trận | `FILTER`, `*`, `NONEMPTY`, `Total Match Goals` |
-| **15** | [query_15.md](./query_15.md) | `FACT Player Match Perf` | Roll-up, Slice | `Is Youth 2004`, `WHERE`, `NONEMPTY`, `ORDER` |
-
-> Q10 dùng `Year` và `Quarter`. Q12 dùng `Year` và `Month`. Cube định nghĩa sẵn các độ đo số trận có lượt ra sân và bàn hoặc thẻ mỗi trận cho Q09 và Q12.
->
-> Các tài liệu nháp cũ của phiên bản lược đồ trước đã được chuyển vào [`archive/legacy_v1/`](./archive/legacy_v1/) để lưu vết lịch sử.
-
----
-
-## HƯỚNG DẪN THỰC THI TRÊN SQL SERVER ANALYSIS SERVICES (SSAS)
-
-Build, deploy và process [project SSAS](../do_an/SSAS_Football_Transfermarkt/SSAS_Football_Transfermarkt.sln) theo [hướng dẫn](../ssas/ssas_deploy_mdx.md). Đối chiếu 15 khối MDX với T-SQL đã được thực hiện trên project này kết nối kho `DW_Football_Transfermarkt`. [Kết quả kiểm chứng](danh_gia_15_truy_van.md)
-
-1. **Khởi động SQL Server Management Studio (SSMS):**
-   - Server Type: **Analysis Services**
-   - Server Name: `localhost` (hoặc tên instance SSAS cục bộ)
-   - Authentication: **Windows Authentication**
-2. **Chọn Database & Cube:**
-   - Mở rộng `Databases` $\rightarrow$ chọn **`SSAS_Football_Transfermarkt`**.
-   - Mở rộng `Cubes` $\rightarrow$ bấm chuột phải vào **`DW Football Transfermarkt`** $\rightarrow$ **New Query** $\rightarrow$ **MDX**.
-3. **Thực thi truy vấn:**
-   - Mở trực tiếp tệp `query_01.md` đến `query_15.md` và sao chép khối mã MDX ở Mục 2.3.
-   - Dán vào cửa sổ MDX Query Editor và nhấn **Execute (`F5`)**.
+1. Build, deploy và process [project SSAS](../do_an/SSAS_Football_Transfermarkt/SSAS_Football_Transfermarkt.sln) theo [hướng dẫn](../ssas/ssas_deploy_mdx.md).
+2. Kết nối SSMS với **Analysis Services** và chọn cube `DW Football Transfermarkt`.
+3. Mở tệp cần chạy và sao chép khối MDX ở mục **2.3**. Khối T-SQL đối chiếu nằm ở mục **1** và chạy trên SQL Server Database Engine.

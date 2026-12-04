@@ -1,5 +1,7 @@
 # KẾ HOẠCH CHỈNH SỬA SSAS & MDX TRONG VISUAL STUDIO / SSMS (TỪ BẢN CŨ SANG BẢN MỚI)
 
+> Tài liệu này lưu kế hoạch của lần chuyển đổi trước. Xem [bảng đối chiếu](../mdx/danh_gia_15_truy_van.md) để biết nội dung và mốc kiểm chứng của bộ MDX đang dùng trên kho Transfermarkt.
+
 > **Tài liệu đối chiếu:**
 > - **Bản cũ (`Bài tập (1).docx` — Chương 3 cũ):** Xây dựng **5 Database Dimensions** từ các bảng gốc (vẫn dùng cột tĩnh `DIM_Club.Coach_Name`, `DIM_Player.Age`, `DIM_Time.Season`), **1 Measure Group** duy nhất (`FACT_Player_Match_Perf`), truy vấn theo `[DIM Player].[Player Name]` (dễ gộp nhầm cầu thủ trùng tên), còn sót tên DB mẫu `TMDB_Movie_DataWareHouse` ở Mục 3.2 và lỗi copy-paste mô tả ở Mục 3.4.2–3.4.4, chỉ có **10 câu truy vấn** với một số câu lệch yêu cầu Chương 1 mới.
 > - **Bản mới (`Chuong_3_SSAS.docx`):** Chuẩn hóa theo Chương 1 mới (`Bao_cao_OLAP.docx`) và lược đồ `DW_Football_Transfermarkt` (Chương 2 mới) với **6 Dimensions** (thêm Fact Dimension `DIM_Appearance_Context`), **4 Measure Groups** (**13 Base Measures**), **9 Cube Dimensions** (4 vai trò Role-Playing cho `DIM_Club`), **13 Calculated Measures**, **3 Named Calculations** trong DSV, **Named Query** `FACT_Player_Match_Perf` & `FACT_Club_Match_Official`, cùng đầy đủ **15 câu truy vấn** chuẩn hóa trên **3 công cụ** (Cube Browser, Excel PivotTable, MDX).

@@ -1,131 +1,119 @@
-# MDX Query 04: Hiệu suất ghi bàn, kiến tạo và phút thi đấu trung bình theo độ tuổi năm 2023
-## (Thuộc tính tuổi động `Player Age At Match` và `Avg Minutes Played`)
+# MDX Query 04 — Bàn thắng, kiến tạo và phút thi đấu theo nhóm tuổi năm 2023
 
----
+## 1. Nội dung truy vấn
 
-## 1. Nội dung truy vấn & Bối cảnh nghiệp vụ
+Tính tuổi tại ngày thi đấu. Tổng hợp theo ba nhóm ≤21, 22–29 và ≥30, đồng thời hiển thị từng tuổi trong nhóm. Phút trung bình tính trên các lượt ra sân có dữ liệu phút. Bỏ lượt không xác định tuổi hoặc tuổi không dương.
 
-* **Nội dung truy vấn (Mục 1.3 Chương 1):** 4. Thống kê tổng số bàn thắng (Goals), số đường kiến tạo (Assists) và tổng số phút thi đấu trung bình (Minutes_Played) của các cầu thủ phân theo từng độ tuổi (Age) trong năm 2023 (Year).
-  *[Thuộc tính: Age, Goals, Assists, Minutes_Played, Year]*
-* **Cấp độ dữ liệu (Grain):** `FACT Player Match Perf` + `DIM Appearance Context`
-* **Đối tượng phân tích:** Ngữ cảnh ra sân (`DIM_Appearance_Context.Player_Age_At_Match`), Thời gian (`DIM_Time.Year`), Lượt ra sân (`FACT_Player_Match_Perf`).
-* **Thuộc tính & Thước đo trong Cube:** `[DIM Appearance Context].[Player Age At Match]`, `[DIM Time].[Year]`, `[Measures].[Goals]`, `[Measures].[Assists]`, `[Measures].[Avg Minutes Played]`.
+*[Thuộc tính: Player_ID, Date_Of_Birth, Game_ID, Date, Time_ID, Year, Goals, Assists, Minutes_Played]*
 
-### Truy vấn T-SQL đối chiếu trên `DW_Football_Transfermarkt`
+**Cấp độ dữ liệu** là một lượt ra sân, tổng hợp theo tuổi tại trận.
+
+### Truy vấn T-SQL đối chiếu trên DW_Football_Transfermarkt
+
 ```sql
 USE DW_Football_Transfermarkt;
 GO
 
-WITH Perf_Age AS (
-    SELECT
-        f.Goals,
-        f.Assists,
-        f.Minutes_Played,
-        DATEDIFF(YEAR, p.Date_Of_Birth, g.[Date])
-        - CASE
-              WHEN MONTH(p.Date_Of_Birth) > MONTH(g.[Date])
-                OR (MONTH(p.Date_Of_Birth) = MONTH(g.[Date])
-                    AND DAY(p.Date_Of_Birth) > DAY(g.[Date]))
-              THEN 1 ELSE 0
-          END AS Age_At_Match
+WITH PerfAge AS (
+    SELECT f.Goals, f.Assists, f.Minutes_Played,
+           DATEDIFF(YEAR, p.Date_Of_Birth, g.[Date])
+           - CASE WHEN MONTH(p.Date_Of_Birth) > MONTH(g.[Date])
+                  OR (MONTH(p.Date_Of_Birth) = MONTH(g.[Date])
+                      AND DAY(p.Date_Of_Birth) > DAY(g.[Date]))
+                  THEN 1 ELSE 0 END AS Age_At_Match
     FROM dbo.FACT_Player_Match_Perf AS f
     JOIN dbo.DIM_Player AS p ON f.Player_ID = p.Player_ID
-    JOIN dbo.DIM_Game   AS g ON f.Game_ID   = g.Game_ID
-    JOIN dbo.DIM_Time   AS t ON f.Time_ID   = t.Time_ID
-    WHERE t.[Year] = 2023
-      AND p.Date_Of_Birth IS NOT NULL
+    JOIN dbo.DIM_Game AS g ON f.Game_ID = g.Game_ID
+    JOIN dbo.DIM_Time AS t ON f.Time_ID = t.Time_ID
+    WHERE t.[Year] = 2023 AND p.Date_Of_Birth IS NOT NULL
+),
+AgeBands AS (
+    SELECT *, CASE WHEN Age_At_Match <= 21 THEN N'≤21'
+                   WHEN Age_At_Match <= 29 THEN N'22–29'
+                   ELSE N'≥30' END AS Age_Band
+    FROM PerfAge
+    WHERE Age_At_Match > 0
 )
-SELECT
-    Age_At_Match,
-    COUNT(*)                         AS Appearances,
-    SUM(Goals)                       AS Total_Goals,
-    SUM(Assists)                     AS Total_Assists,
-    AVG(CAST(Minutes_Played AS FLOAT)) AS Avg_Minutes_Played
-FROM Perf_Age
-WHERE Age_At_Match > 0
-GROUP BY Age_At_Match
-ORDER BY Age_At_Match ASC;
+SELECT Age_Band, Age_At_Match, SUM(Goals) AS Goals, SUM(Assists) AS Assists,
+       AVG(CAST(Minutes_Played AS FLOAT)) AS Avg_Minutes_Played,
+       COUNT(*) AS Appearances
+FROM AgeBands
+GROUP BY GROUPING SETS ((Age_Band), (Age_Band, Age_At_Match))
+ORDER BY MIN(Age_At_Match), GROUPING(Age_At_Match) DESC;
 ```
 
----
+## 2. Thực thi trên SSAS
 
-## 2. Hướng dẫn thực thi đồng quy trên 3 công cụ
+### 2.1. Cube Browser trong SSDT
 
-### 2.1. Sử dụng Cube Browser (Visual Studio / SSDT)
-- Mở tab **Browser** ở chế độ **Design Mode**.
-- Dòng 1 Filter Pane: `DIM Time → Year`, Operator = `Equal`, chọn `2023`.
-- Dòng 2 Filter Pane: `DIM Appearance Context → Player Age At Match`, Operator = `Not Equal`, chọn `Unknown` (loại 33 lượt ra sân thiếu `Date_Of_Birth`).
-- Kéo `DIM Appearance Context → Player Age At Match` vào **Rows**; kéo `Goals`, `Assists`, `Avg Minutes Played`, `Appearance Count` vào **Values** → bấm **Click to execute the query**.
+Lọc `DIM Time → Year = 2023`. Đặt `Player Age At Match` trên hàng, thêm `Goals`, `Assists`, `Avg Minutes Played` và `Appearance Count` vào Values để xem từng tuổi.
 
-### 2.2. Sử dụng PivotTable trong Microsoft Excel
-> **Kết nối chuẩn:** Vào **Data $\rightarrow$ Get Data $\rightarrow$ From Database $\rightarrow$ From Analysis Services**, chọn server `localhost`, database `SSAS_Football_Transfermarkt`, Cube `DW Football Transfermarkt`.
+### 2.2. PivotTable trong Excel
 
-- Đặt PivotTable tại `Sheet1!$S$3`.
-- Kéo `DIM Time → Year` vào **Filters** (`2023`); kéo `DIM Appearance Context → Player Age At Match` vào **Rows**; kéo `Goals`, `Assists`, `Avg Minutes Played`, `Appearance Count` vào **Values**.
-- Tại `Row Labels`, bỏ tích `Unknown` và sắp xếp **Sort Smallest to Largest** theo độ tuổi.
+Dùng `Player Age At Match` làm hàng để kiểm tra chi tiết. Dùng kết quả SSMS nếu cần cả dòng tổng nhóm. Các dòng tổng nhóm tính trung bình bằng tổng số phút chia số lượt có ghi nhận phút.
 
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- `ValidAgeMembers` loại thành viên thiếu tuổi. Truy vấn giữ tuổi lớn hơn 0 và có lượt ra sân trong năm dương lịch 2023.
-- `Avg Minutes Played` chia số phút cho số lượt có phút được ghi nhận, tương ứng `AVG` trong SQL. `Appearance Count` đếm toàn bộ lượt trong mỗi nhóm tuổi.
+### 2.3. Truy vấn MDX trong SSMS
 
 ```mdx
-WITH SET [ValidAgeMembers] AS
-    EXCEPT(
-        [DIM Appearance Context].[Player Age At Match]
-            .[Player Age At Match].MEMBERS,
-        { [DIM Appearance Context].[Player Age At Match].UNKNOWNMEMBER }
-    )
-SELECT
-    {
-        [Measures].[Goals],
-        [Measures].[Assists],
-        [Measures].[Avg Minutes Played],
-        [Measures].[Appearance Count]
-    } ON COLUMNS,
-    ORDER(
+WITH
+    SET [ValidAges] AS
         FILTER(
             NONEMPTY(
-                [ValidAgeMembers],
-                ( [Measures].[Appearance Count], [DIM Time].[Year].&[2023] )
+                EXCEPT(
+                    [DIM Appearance Context].[Player Age At Match].[Player Age At Match].MEMBERS,
+                    { [DIM Appearance Context].[Player Age At Match].UNKNOWNMEMBER }
+                ),
+                [Measures].[Appearance Count]
             ),
-            NOT ISEMPTY(
-                [DIM Appearance Context].[Player Age At Match]
-                    .CURRENTMEMBER.MEMBER_VALUE
-            )
-            AND [DIM Appearance Context].[Player Age At Match]
-                    .CURRENTMEMBER.MEMBER_VALUE > 0
+            [DIM Appearance Context].[Player Age At Match].CURRENTMEMBER.MEMBER_VALUE > 0
+        )
+    SET [YoungAges] AS
+        FILTER([ValidAges], [DIM Appearance Context].[Player Age At Match].CURRENTMEMBER.MEMBER_VALUE <= 21)
+    SET [PrimeAges] AS
+        FILTER(
+            [ValidAges],
+            [DIM Appearance Context].[Player Age At Match].CURRENTMEMBER.MEMBER_VALUE >= 22
+            AND [DIM Appearance Context].[Player Age At Match].CURRENTMEMBER.MEMBER_VALUE <= 29
+        )
+    SET [SeniorAges] AS
+        FILTER([ValidAges], [DIM Appearance Context].[Player Age At Match].CURRENTMEMBER.MEMBER_VALUE >= 30)
+    MEMBER [DIM Appearance Context].[Player Age At Match].[≤21] AS SUM([YoungAges])
+    MEMBER [DIM Appearance Context].[Player Age At Match].[22–29] AS SUM([PrimeAges])
+    MEMBER [DIM Appearance Context].[Player Age At Match].[≥30] AS SUM([SeniorAges])
+    MEMBER [Measures].[Minutes per Recorded Appearance] AS
+        IIF(
+            [Measures].[Minutes Recorded] = 0,
+            NULL,
+            [Measures].[Minutes Played] / [Measures].[Minutes Recorded]
         ),
-        [DIM Appearance Context].[Player Age At Match]
-            .CURRENTMEMBER.MEMBER_VALUE,
-        BASC
+        SOLVE_ORDER = 10,
+        FORMAT_STRING = '0.00'
+SELECT
+    { [Measures].[Goals], [Measures].[Assists],
+      [Measures].[Minutes per Recorded Appearance], [Measures].[Appearance Count] } ON COLUMNS,
+    UNION(
+        UNION(
+            UNION({ [DIM Appearance Context].[Player Age At Match].[≤21] }, [YoungAges]),
+            UNION({ [DIM Appearance Context].[Player Age At Match].[22–29] }, [PrimeAges])
+        ),
+        UNION({ [DIM Appearance Context].[Player Age At Match].[≥30] }, [SeniorAges])
     ) ON ROWS
 FROM [DW Football Transfermarkt]
 WHERE ( [DIM Time].[Year].&[2023] );
 ```
 
----
+## 3. Kết quả đối chiếu
 
-## 3. Bảng số liệu đối chiếu thực tế & Nhận xét
+| Nhóm tuổi | Bàn | Kiến tạo | Phút TB/lượt | Lượt ra sân |
+| --- | ---: | ---: | ---: | ---: |
+| ≤21 | 1.222 | 1.060 | 53,68 | 16.015 |
+| 22–29 | 6.525 | 4.982 | 65,42 | 69.903 |
+| ≥30 | 2.218 | 1.587 | 68,46 | 25.222 |
 
-| Độ tuổi | Lượt ra sân | Goals | Assists | Avg Minutes Played |
-| ---: | ---: | ---: | ---: | ---: |
-| 21 | 6.569 | 560 | 465 | 59,34 |
-| 22 | 8.272 | 740 | 637 | 60,95 |
-| 23 | 9.405 | 872 | 679 | 62,68 |
-| 24 | 9.699 | 992 | 713 | 64,98 |
-| 25 | 10.222 | 961 | 715 | 66,58 |
-| 26 | 9.581 | 857 | 676 | 66,10 |
-| 27 | 7.813 | 754 | 530 | 66,24 |
-| 28 | 7.914 | 693 | 548 | 67,08 |
-| 29 | 6.997 | 656 | 484 | 69,58 |
-| 30 | 6.783 | 632 | 480 | 69,21 |
+Kết quả gồm ba dòng tổng nhóm và 28 dòng độ tuổi từ 15 đến 42. Cùng một cầu thủ có thể xuất hiện ở hai độ tuổi trong năm nếu có trận đấu trước và sau sinh nhật.
 
-> **Nhận xét đối chiếu:** Năm 2023 ghi nhận đúng **28 độ tuổi hợp lệ** từ 15 đến 42 tuổi (loại 33 lượt ra sân của 2 cầu thủ thiếu ngày sinh). Nhóm tuổi 24–25 ghi nhiều bàn thắng và kiến tạo nhất, trong khi số phút trung bình mỗi trận tăng ổn định ở nhóm cầu thủ chín muồi 25–35 tuổi.
+## 4. Kỹ thuật MDX
 
----
+`NONEMPTY` giới hạn tập tuổi có lượt ra sân. `FILTER` tạo ba tập tuổi và `UNION` ghép mỗi dòng tổng với các dòng chi tiết. Độ đo phút trung bình dùng `Minutes Recorded` làm mẫu số.
 
-## 4. Đánh giá hiệu năng & Độ phức tạp thuật toán
-
-* **Không gian lý thuyết:** ~30 mức tuổi $\times$ 3 năm = 90 cells.
-* **Sau lọc:** $M = 28$ độ tuổi hợp lệ; bộ nhớ kết quả $O(28)$.
-* **Độ phức tạp thời gian:** $O(M \log M)$ sau khi Storage Engine gom nhóm theo tuổi tại trận ở năm 2023.
+Xem phân loại OLAP và độ khó của câu này trong [bảng đối chiếu 15 câu](danh_gia_15_truy_van.md).

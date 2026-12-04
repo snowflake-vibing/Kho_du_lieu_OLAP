@@ -1,106 +1,105 @@
-# MDX Query 09: So sánh bàn thắng, thẻ vàng, số trận và trung bình mỗi trận Sân nhà vs Sân khách cuối tuần
-## (Cắt lát `Is_Weekend = 1` với `Covered Match Count`, `Goals Per Match` và `Yellow Cards Per Match`)
+# MDX Query 09 — Giao hai Top 30 CLB ghi bàn ngày thường và cuối tuần
 
----
+## 1. Nội dung truy vấn
 
-## 1. Nội dung truy vấn & Bối cảnh nghiệp vụ
+Xếp hạng CLB riêng cho ngày thường và cuối tuần theo tổng bàn từ lượt ra sân. Giữ các CLB xuất hiện trong cả hai Top 30. So sánh bàn, thẻ vàng, thẻ đỏ, số trận có dữ liệu lượt ra sân và chỉ số mỗi trận theo hai nhóm ngày.
 
-* **Nội dung truy vấn (Mục 1.3 Chương 1):** 9. So sánh bàn thắng và thẻ vàng của từng CLB giữa sân nhà và sân khách vào cuối tuần. Hiển thị tổng số, số trận có dữ liệu lượt ra sân và số bàn, số thẻ vàng trung bình mỗi trận theo từng vai trò.
-  *[Thuộc tính: Game_ID, Club_ID, Club_Name, Is_Home_Game, Goals, Yellow_Cards, Is_Weekend]*
-* **Cấp độ dữ liệu (Grain):** `FACT Player Match Perf` + `DIM Appearance Context`
-* **Đối tượng phân tích:** CLB (`DIM_Club`), Trận đấu (`DIM_Game`), Ngữ cảnh sân nhà/khách (`DIM_Appearance_Context.Is_Home_Game`), Thời gian (`DIM_Time.Is_Weekend`), Lượt ra sân (`FACT_Player_Match_Perf`).
-* **Thuộc tính & Thước đo trong Cube:** `[DIM Club].[Club ID]`, `[DIM Appearance Context].[Is Home Game]`, `[DIM Time].[Is Weekend]`, `[Measures].[Goals]`, `[Measures].[Yellow Cards]`, `[Measures].[Covered Match Count]`, `[Measures].[Goals Per Match]`, `[Measures].[Yellow Cards Per Match]`.
+*[Thuộc tính: Club_ID, Club_Name, Game_ID, Time_ID, Is_Weekend, Goals, Yellow_Cards, Red_Cards]*
 
-### Truy vấn T-SQL đối chiếu trên `DW_Football_Transfermarkt`
+**Cấp độ dữ liệu** là một lượt ra sân, tổng hợp theo CLB và loại ngày.
+
+### Truy vấn T-SQL đối chiếu trên DW_Football_Transfermarkt
+
 ```sql
 USE DW_Football_Transfermarkt;
 GO
 
-SELECT
-    c.Club_ID,
-    c.Club_Name,
-    f.Is_Home_Game,
-    COUNT(DISTINCT f.Game_ID) AS Covered_Match_Count,
-    SUM(f.Goals)              AS Total_Goals,
-    SUM(f.Yellow_Cards)       AS Total_Yellow_Cards,
-    CAST(1.0 * SUM(f.Goals) / NULLIF(COUNT(DISTINCT f.Game_ID), 0) AS DECIMAL(6,2))        AS Goals_Per_Match,
-    CAST(1.0 * SUM(f.Yellow_Cards) / NULLIF(COUNT(DISTINCT f.Game_ID), 0) AS DECIMAL(6,2)) AS Yellow_Cards_Per_Match
-FROM dbo.FACT_Player_Match_Perf AS f
-JOIN dbo.DIM_Club AS c ON f.Club_ID = c.Club_ID
-JOIN dbo.DIM_Time AS t ON f.Time_ID = t.Time_ID
-WHERE t.Is_Weekend = 1
-GROUP BY c.Club_ID, c.Club_Name, f.Is_Home_Game
-ORDER BY Total_Goals DESC, c.Club_ID ASC, f.Is_Home_Game DESC;
+WITH ClubPeriods AS (
+    SELECT f.Club_ID, t.Is_Weekend, COUNT(DISTINCT f.Game_ID) AS Covered_Games,
+           SUM(f.Goals) AS Goals, SUM(f.Yellow_Cards) AS Yellow_Cards, SUM(f.Red_Cards) AS Red_Cards
+    FROM dbo.FACT_Player_Match_Perf AS f
+    JOIN dbo.DIM_Time AS t ON t.Time_ID = f.Time_ID
+    WHERE t.Is_Weekend IN (0, 1)
+    GROUP BY f.Club_ID, t.Is_Weekend
+),
+Ranked AS (
+    SELECT *, ROW_NUMBER() OVER (PARTITION BY Is_Weekend ORDER BY Goals DESC, Club_ID) AS Goal_Rank
+    FROM ClubPeriods
+),
+CommonClubs AS (
+    SELECT Club_ID FROM Ranked WHERE Is_Weekend = 0 AND Goal_Rank <= 30
+    INTERSECT
+    SELECT Club_ID FROM Ranked WHERE Is_Weekend = 1 AND Goal_Rank <= 30
+)
+SELECT r.Club_ID, c.Club_Name, r.Is_Weekend, r.Goals, r.Yellow_Cards, r.Red_Cards, r.Covered_Games,
+       CAST(1.0 * r.Goals / NULLIF(r.Covered_Games, 0) AS DECIMAL(18,8)) AS Goals_Per_Match,
+       CAST(1.0 * r.Yellow_Cards / NULLIF(r.Covered_Games, 0) AS DECIMAL(18,8)) AS Yellows_Per_Match,
+       CAST(1.0 * r.Red_Cards / NULLIF(r.Covered_Games, 0) AS DECIMAL(18,8)) AS Reds_Per_Match
+FROM Ranked AS r
+JOIN CommonClubs AS cc ON cc.Club_ID = r.Club_ID
+JOIN dbo.DIM_Club AS c ON c.Club_ID = r.Club_ID
+ORDER BY r.Club_ID, r.Is_Weekend;
 ```
 
----
+## 2. Thực thi trên SSAS
 
-## 2. Hướng dẫn thực thi đồng quy trên 3 công cụ
+### 2.1. Cube Browser trong SSDT
 
-### 2.1. Sử dụng Cube Browser (Visual Studio / SSDT)
-- Mở tab **Browser** ở chế độ **Design Mode**.
-- Filter Pane: `DIM Time → Is Weekend`, Operator = `Equal`, tích chọn `1`.
-- Kéo `DIM Club → Club ID` vào **Rows**, `DIM Appearance Context → Is Home Game` vào **Columns**; kéo `Goals`, `Yellow Cards`, `Covered Match Count`, `Goals Per Match` và `Yellow Cards Per Match` vào **Values** → bấm **Click to execute the query**.
+Đặt `Club ID` trên hàng, `Is Weekend` trên cột, rồi thêm các độ đo tổng và độ đo mỗi trận. Dùng tập giao từ MDX để giới hạn hàng vào các CLB có mặt trong cả hai Top 30.
 
-### 2.2. Sử dụng PivotTable trong Microsoft Excel
-> **Kết nối chuẩn:** Vào **Data $\rightarrow$ Get Data $\rightarrow$ From Database $\rightarrow$ From Analysis Services**, chọn server `localhost`, database `SSAS_Football_Transfermarkt`, Cube `DW Football Transfermarkt`.
+### 2.2. PivotTable trong Excel
 
-- Đặt PivotTable tại `Sheet1!$AR$3`.
-- Kéo `DIM Time → Is Weekend` vào **Filters** (`1`); `DIM Club → Club ID` vào **Rows**; `Is Home Game` vào **Columns**; kéo 5 độ đo `Goals`, `Yellow Cards`, `Covered Match Count`, `Goals Per Match` và `Yellow Cards Per Match` vào **Values**.
-- Sắp xếp CLB giảm dần theo tổng bàn thắng cuối tuần.
+Đưa `Is Weekend` lên Columns với 0 là ngày thường và 1 là cuối tuần. Dùng danh sách CLB từ truy vấn MDX để bộ lọc hàng phản ánh chính xác phép giao hai Top 30.
 
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- `CROSSJOIN` đặt năm độ đo cạnh hai vai trò sân nhà và sân khách. `WHERE` cắt dữ liệu cuối tuần.
-- Đếm trận theo từng cặp `Club_ID` và vai trò dựa trên mã trận phân biệt có lượt ra sân. So sánh mỗi nửa của hàng MDX với một dòng SQL tương ứng.
+### 2.3. Truy vấn MDX trong SSMS
 
 ```mdx
+WITH
+    SET [KnownClubs] AS
+        EXCEPT(
+            [DIM Club].[Club ID].[Club ID].MEMBERS,
+            { [DIM Club].[Club ID].UNKNOWNMEMBER }
+        )
+    MEMBER [Measures].[Club Goal Rank Score] AS
+        [Measures].[Goals] + 1.0 / ( 1 + [DIM Club].[Club ID].CURRENTMEMBER.PROPERTIES('KEY0', TYPED) )
+    SET [WeekdayTop] AS
+        TOPCOUNT(
+            NONEMPTY([KnownClubs], ( [Measures].[Appearance Count], [DIM Time].[Is Weekend].&[0] )),
+            30,
+            ( [Measures].[Club Goal Rank Score], [DIM Time].[Is Weekend].&[0] )
+        )
+    SET [WeekendTop] AS
+        TOPCOUNT(
+            NONEMPTY([KnownClubs], ( [Measures].[Appearance Count], [DIM Time].[Is Weekend].&[1] )),
+            30,
+            ( [Measures].[Club Goal Rank Score], [DIM Time].[Is Weekend].&[1] )
+        )
 SELECT
-    CrossJoin(
-        {
-            [Measures].[Goals],
-            [Measures].[Yellow Cards],
-            [Measures].[Covered Match Count],
-            [Measures].[Goals Per Match],
-            [Measures].[Yellow Cards Per Match]
-        },
-        {
-            [DIM Appearance Context].[Is Home Game].&[1],
-            [DIM Appearance Context].[Is Home Game].&[0]
-        }
+    CROSSJOIN(
+        { [DIM Time].[Is Weekend].&[0], [DIM Time].[Is Weekend].&[1] },
+        { [Measures].[Goals], [Measures].[Yellow Cards], [Measures].[Red Cards],
+          [Measures].[Covered Match Count], [Measures].[Goals Per Match],
+          [Measures].[Yellow Cards Per Match], [Measures].[Red Cards Per Match] }
     ) ON COLUMNS,
     ORDER(
-        NONEMPTY(
-            EXCEPT(
-                [DIM Club].[Club ID].[Club ID].MEMBERS,
-                { [DIM Club].[Club ID].UNKNOWNMEMBER }
-            ),
-            ( [Measures].[Appearance Count], [DIM Time].[Is Weekend].&[1] )
-        ),
-        [Measures].[Goals],
-        BDESC
+        INTERSECT([WeekdayTop], [WeekendTop]),
+        [DIM Club].[Club ID].CURRENTMEMBER.PROPERTIES('KEY0', TYPED),
+        BASC
     ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0 ON ROWS
-FROM [DW Football Transfermarkt]
-WHERE ( [DIM Time].[Is Weekend].&[1] );
+FROM [DW Football Transfermarkt];
 ```
 
----
+## 3. Kết quả đối chiếu
 
-## 3. Bảng số liệu đối chiếu thực tế & Nhận xét
+| CLB | Nhóm ngày | Bàn | Vàng | Đỏ | Số trận | Bàn/trận | Vàng/trận | Đỏ/trận |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Arsenal FC | Ngày thường | 65 | 52 | 0 | 34 | 1,91 | 1,53 | 0,00 |
+| Arsenal FC | Cuối tuần | 134 | 93 | 1 | 60 | 2,23 | 1,55 | 0,02 |
 
-| CLB | Sân | Số trận | Bàn | Thẻ vàng | Bàn/trận | Thẻ vàng/trận |
-| :--- | :---: | ---: | ---: | ---: | ---: | ---: |
-| PSV Eindhoven | Nhà | 30 | 92 | 26 | 3,07 | 0,87 |
-| PSV Eindhoven | Khách | 30 | 79 | 44 | 2,63 | 1,47 |
-| Manchester City | Nhà | 32 | 84 | 36 | 2,63 | 1,13 |
-| Manchester City | Khách | 28 | 55 | 40 | 1,96 | 1,43 |
-| Real Madrid | Nhà | 31 | 71 | 52 | 2,29 | 1,68 |
-| Real Madrid | Khách | 30 | 57 | 56 | 1,90 | 1,87 |
+Có 16 CLB trong cả hai Top 30. Xếp hạng trong từng nhóm ngày theo tổng bàn, ưu tiên mã CLB nhỏ hơn khi bằng bàn. Mẫu số là số trận phân biệt có lượt ra sân của CLB trong nhóm ngày tương ứng.
 
-> **Nhận xét đối chiếu:** Có **207 CLB** với dữ liệu lượt ra sân cuối tuần (`Is_Weekend = 1`). Số trận (`Covered Match Count`) đếm theo mã trận duy nhất của từng CLB và vai trò; tổng bàn thắng sân nhà đạt 7.592 bàn so với 6.048 bàn sân khách (thẻ vàng sân nhà: 9.523 vs sân khách: 10.791). **PSV Eindhoven** dẫn đầu về tổng bàn cuối tuần với 171 bàn (3,07 bàn/trận sân nhà và 2,63 bàn/trận sân khách).
+## 4. Kỹ thuật MDX
 
----
+Hai lần `TOPCOUNT` ở hai ngữ cảnh `Is Weekend` tạo hai tập 30 CLB. `INTERSECT` giữ CLB chung và `CROSSJOIN` đặt bộ độ đo dưới hai nhóm cột.
 
-## 4. Đánh giá hiệu năng & Độ phức tạp thuật toán
-
-* **Không gian ma trận:** $272 \text{ CLB} \times 2 \text{ trạng thái} \times 5 \text{ độ đo} = 2.720 \text{ cells}$, co hẹp xuống $M = 207$ CLB thực tế.
-* **Độ phức tạp thời gian:** $O(M \log M)$ với $M = 207$; `Covered Match Count` dùng `EXISTING` trên `DIM Game.Game ID` nên đếm nhanh theo từng CLB và vai trò.
+Xem phân loại OLAP và độ khó của câu này trong [bảng đối chiếu 15 câu](danh_gia_15_truy_van.md).

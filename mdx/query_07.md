@@ -1,77 +1,54 @@
-# MDX Query 07: Bàn thắng theo quốc tịch cầu thủ tại các giải đấu nước Anh (và phân tích Pareto 80/20)
-## (Cắt lát quốc gia giải đấu `England`, hàm `ORDER`, `TOPPERCENT`)
+# MDX Query 07 — Pareto 80% số bàn thắng theo quốc tịch tại các giải đấu ở Anh
 
----
+## 1. Nội dung truy vấn
 
-## 1. Nội dung truy vấn & Bối cảnh nghiệp vụ
+Tìm số ít quốc tịch đứng đầu đủ đạt ngưỡng 80% bàn thắng của các cầu thủ đã biết quốc tịch ở các giải đấu tại Anh. Hiện số bàn, tỷ trọng riêng và tỷ trọng tích lũy, bao gồm quốc tịch đưa tổng tích lũy qua ngưỡng.
 
-* **Nội dung truy vấn (Mục 1.3 Chương 1):** 7. Thống kê tổng số bàn thắng (Goals) của các cầu thủ theo từng quốc tịch (Country_Of_Citizenship) khi thi đấu tại các giải đấu có quốc gia đăng cai là nước Anh (Country_Name = 'England').
-  *[Thuộc tính: Country_Of_Citizenship, Country_Name, Goals]*
-* **Cấp độ dữ liệu (Grain):** `FACT Player Match Perf` (Lượt ra sân)
-* **Đối tượng phân tích:** Cầu thủ (`DIM_Player.Country_Of_Citizenship`), Giải đấu (`DIM_Competition.Country_Name`), Lượt ra sân (`FACT_Player_Match_Perf`).
-* **Thuộc tính & Thước đo trong Cube:** `[DIM Player].[Country Of Citizenship]`, `[DIM Competition].[Country Name]`, `[Measures].[Goals]`, `[Measures].[Pct Of Country Goals]`.
+*[Thuộc tính: Player_ID, Competition_ID, Country_Of_Citizenship, Country_Name, Goals]*
 
-### Truy vấn T-SQL đối chiếu trên `DW_Football_Transfermarkt`
+**Cấp độ dữ liệu** là một lượt ra sân, tổng hợp theo quốc tịch.
+
+### Truy vấn T-SQL đối chiếu trên DW_Football_Transfermarkt
+
 ```sql
 USE DW_Football_Transfermarkt;
 GO
 
-WITH Eng_Goals AS (
-    SELECT
-        p.Country_Of_Citizenship,
-        SUM(f.Goals) AS Total_Goals
+WITH EnglandGoals AS (
+    SELECT p.Country_Of_Citizenship, SUM(f.Goals) AS Goals
     FROM dbo.FACT_Player_Match_Perf AS f
-    JOIN dbo.DIM_Player      AS p ON f.Player_ID      = p.Player_ID
+    JOIN dbo.DIM_Player AS p ON f.Player_ID = p.Player_ID
     JOIN dbo.DIM_Competition AS c ON f.Competition_ID = c.Competition_ID
-    WHERE c.Country_Name = N'England'
-      AND p.Country_Of_Citizenship IS NOT NULL
+    WHERE c.Country_Name = N'England' AND p.Country_Of_Citizenship IS NOT NULL
     GROUP BY p.Country_Of_Citizenship
+),
+Shares AS (
+    SELECT Country_Of_Citizenship, Goals,
+           SUM(Goals) OVER () AS All_Known_Goals,
+           SUM(Goals) OVER (
+               ORDER BY Goals DESC, Country_Of_Citizenship ASC ROWS UNBOUNDED PRECEDING
+           ) AS Running_Goals
+    FROM EnglandGoals
 )
-SELECT
-    Country_Of_Citizenship,
-    Total_Goals,
-    CAST(Total_Goals * 100.0 / SUM(Total_Goals) OVER () AS DECIMAL(5,2)) AS Pct_Share,
-    CAST(SUM(Total_Goals) OVER (ORDER BY Total_Goals DESC, Country_Of_Citizenship ASC)
-         * 100.0 / SUM(Total_Goals) OVER () AS DECIMAL(5,2)) AS Cum_Pct
-FROM Eng_Goals
-ORDER BY Total_Goals DESC, Country_Of_Citizenship ASC;
+SELECT Country_Of_Citizenship, Goals,
+       CAST(1.0 * Goals / NULLIF(All_Known_Goals, 0) AS DECIMAL(18,8)) AS Goal_Share,
+       CAST(1.0 * Running_Goals / NULLIF(All_Known_Goals, 0) AS DECIMAL(18,8)) AS Cumulative_Goal_Share
+FROM Shares
+WHERE 5 * (Running_Goals - Goals) < 4 * All_Known_Goals
+ORDER BY Goals DESC, Country_Of_Citizenship ASC;
 ```
 
----
+## 2. Thực thi trên SSAS
 
-## 2. Hướng dẫn thực thi đồng quy trên 3 công cụ
+### 2.1. Cube Browser trong SSDT
 
-### 2.1. Sử dụng Cube Browser (Visual Studio / SSDT)
-- Mở tab **Browser** ở chế độ **Design Mode**.
-- Dòng 1 Filter Pane: `DIM Competition → Country Name`, Operator = `Equal`, chọn `England`.
-- Dòng 2 Filter Pane: `DIM Player → Country Of Citizenship`, Operator = `Not Equal`, chọn `Unknown` (hoặc chọn `Custom` dùng `TOPPERCENT(..., 80, ...)` nếu muốn xem riêng nhóm Pareto 80%).
-- Kéo `Country Of Citizenship` vào **Rows**; kéo `Goals` và `Pct Of Country Goals` vào **Values** → bấm **Click to execute the query**.
+Lọc `DIM Competition → Country Name = England`. Đặt `Country Of Citizenship` ở hàng, bỏ Unknown, thêm `Goals` và `Pct Of Country Goals`. Kết quả SSMS có thêm tỷ trọng tích lũy.
 
-```mdx
--- Tùy chọn Custom Filter lọc nhóm Pareto 80%:
-TOPPERCENT(
-    NONEMPTY(
-        EXCEPT(
-            [DIM Player].[Country Of Citizenship].[Country Of Citizenship].MEMBERS,
-            { [DIM Player].[Country Of Citizenship].UNKNOWNMEMBER }
-        ),
-        ( [Measures].[Goals], [DIM Competition].[Country Name].&[England] )
-    ),
-    80,
-    [Measures].[Goals]
-)
-```
+### 2.2. PivotTable trong Excel
 
-### 2.2. Sử dụng PivotTable trong Microsoft Excel
-> **Kết nối chuẩn:** Vào **Data $\rightarrow$ Get Data $\rightarrow$ From Database $\rightarrow$ From Analysis Services**, chọn server `localhost`, database `SSAS_Football_Transfermarkt`, Cube `DW Football Transfermarkt`.
+Chọn cùng lát cắt England và bỏ Unknown. Xếp quốc tịch giảm dần theo bàn. Tính tỷ trọng tích lũy trên tổng toàn bộ quốc tịch hợp lệ trước khi lấy nhóm đạt 80%, hoặc nhập kết quả MDX đã tính sẵn.
 
-- Đặt PivotTable tại `Sheet1!$AH$3`.
-- Kéo `DIM Competition → Country Name` vào **Filters** (`England`); `Country Of Citizenship` vào **Rows** (bỏ `Unknown`); kéo `Goals` và `Pct Of Country Goals` vào **Values**.
-- Sắp xếp giảm dần theo `Goals` (hoặc dùng **Value Filters → Top 10… → Top 80 Percent** để lọc nhóm Pareto 80%).
-
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- `KnownNationalities` là tập có dữ liệu tại các giải ở Anh, đã loại quốc tịch thiếu và xếp theo số bàn.
-- `Pct Of Country Goals` dùng mẫu số 2.233 bàn của các quốc tịch hợp lệ trong dữ liệu đối chiếu. `RANK`, `HEAD` và `SUM` tính tỷ trọng tích lũy theo thứ tự hàng. Mốc Pareto là hàng đầu tiên đạt ít nhất 80%.
+### 2.3. Truy vấn MDX trong SSMS
 
 ```mdx
 WITH
@@ -82,11 +59,12 @@ WITH
                     [DIM Player].[Country Of Citizenship].[Country Of Citizenship].MEMBERS,
                     { [DIM Player].[Country Of Citizenship].UNKNOWNMEMBER }
                 ),
-                ( [Measures].[Goals], [DIM Competition].[Country Name].&[England] )
+                [Measures].[Goals]
             ),
             [Measures].[Goals],
             BDESC
         )
+    SET [ParetoNationalities] AS TOPPERCENT([KnownNationalities], 80, [Measures].[Goals])
     MEMBER [Measures].[Cumulative Goal Share] AS
         IIF(
             SUM([KnownNationalities], [Measures].[Goals]) = 0,
@@ -94,45 +72,31 @@ WITH
             SUM(
                 HEAD(
                     [KnownNationalities],
-                    RANK(
-                        [DIM Player].[Country Of Citizenship].CURRENTMEMBER,
-                        [KnownNationalities]
-                    )
+                    RANK([DIM Player].[Country Of Citizenship].CURRENTMEMBER, [KnownNationalities])
                 ),
                 [Measures].[Goals]
             ) / SUM([KnownNationalities], [Measures].[Goals])
         ),
         FORMAT_STRING = '0.00%'
 SELECT
-    { [Measures].[Goals], [Measures].[Pct Of Country Goals],
-      [Measures].[Cumulative Goal Share] } ON COLUMNS,
-    [KnownNationalities] ON ROWS
+    { [Measures].[Goals], [Measures].[Pct Of Country Goals], [Measures].[Cumulative Goal Share] } ON COLUMNS,
+    [ParetoNationalities] ON ROWS
 FROM [DW Football Transfermarkt]
 WHERE ( [DIM Competition].[Country Name].&[England] );
 ```
 
----
+## 3. Kết quả đối chiếu
 
-## 3. Bảng số liệu đối chiếu thực tế & Nhận xét
-
-| STT | Country_Of_Citizenship | Goals | Tỷ trọng (%) | Tích lũy (%) |
-| :---: | :--- | ---: | ---: | ---: |
+| Hạng | Quốc tịch | Bàn | Tỷ trọng | Tích lũy |
+| ---: | --- | ---: | ---: | ---: |
 | 1 | England | 714 | 31,97% | 31,97% |
-| 2 | Brazil | 194 | 8,69% | 40,66% |
-| 3 | Norway | 91 | 4,08% | 44,74% |
-| 4 | France | 89 | 3,99% | 48,72% |
-| 5 | Portugal | 86 | 3,85% | 52,58% |
-| 6 | Argentina | 79 | 3,54% | 56,11% |
-| 7 | Germany | 54 | 2,42% | 58,53% |
-| 8 | Belgium | 53 | 2,37% | 60,90% |
-| 9 | Netherlands | 52 | 2,33% | 63,23% |
-| 10 | Denmark | 51 | 2,28% | 65,52% |
+| 17 | Nigeria | 37 | 1,66% | 78,86% |
+| 18 | Ghana | 35 | 1,57% | 80,43% |
 
-> **Nhận xét đối chiếu:** Các giải ở Anh ghi nhận tổng 2.236 bàn, gồm 2.233 bàn trên 75 quốc tịch hợp lệ (và 3 bàn thiếu quốc tịch). Anh dẫn đầu (714 bàn; 31,97%), Brazil thứ hai (194 bàn). Theo Pareto 80/20, chỉ 18 quốc tịch đầu đã chiếm 80,43% tổng bàn thắng.
+18 quốc tịch đầu đóng góp 1.796 trong 2.233 bàn có quốc tịch hợp lệ. Toàn bộ lát cắt England có 2.236 bàn. Để xem bảng xếp hạng đầy đủ 75 quốc tịch, đổi tập hàng trong MDX thành `[KnownNationalities]`.
 
----
+## 4. Kỹ thuật MDX
 
-## 4. Đánh giá hiệu năng & Độ phức tạp thuật toán
+`TOPPERCENT` lấy nhóm đến ngưỡng. `RANK` và `HEAD` chọn phần đầu bảng xếp hạng để `SUM` số bàn tích lũy trên cùng mẫu số.
 
-* **Không gian sau lọc:** $M = 75$ quốc tịch ghi bàn tại Anh (trên tổng ~140 quốc tịch của `DIM_Player`).
-* Sau bước sắp xếp, độ đo tích lũy cộng tiền tố của tập quốc tịch. Độ dài tiền tố tăng theo hạng của mỗi dòng.
+Xem phân loại OLAP và độ khó của câu này trong [bảng đối chiếu 15 câu](danh_gia_15_truy_van.md).

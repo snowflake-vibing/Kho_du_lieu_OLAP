@@ -1,134 +1,122 @@
-# MDX Query 12: Thống kê thẻ vàng, thẻ đỏ, số trận và trung bình mỗi trận của từng CLB theo HLV tại trận và tháng
-## (Kết hợp `DIM Club`, `Club Manager Name`, `Year`, `Month` và `Covered Match Count`)
+# MDX Query 12 — Tháng có nhiều thẻ vàng nhất của từng HLV theo CLB và năm
 
----
+## 1. Nội dung truy vấn
 
-## 1. Nội dung truy vấn & Bối cảnh nghiệp vụ
+Với mỗi tổ hợp CLB – HLV tại trận – năm dương lịch, chọn tháng có tổng thẻ vàng nhiều nhất. Nếu bằng nhau, chọn tháng sớm hơn. Hiện thêm thẻ đỏ, số trận có dữ liệu và tỷ lệ thẻ mỗi trận. Một HLV đổi CLB có nhóm riêng cho mỗi CLB. Bỏ lượt chưa xác định HLV.
 
-* **Nội dung truy vấn (Mục 1.3 Chương 1):** 12. Thống kê tổng số thẻ vàng và thẻ đỏ của từng CLB theo HLV phụ trách tại trận và theo tháng của từng năm. Hiển thị số trận có dữ liệu lượt ra sân và tên HLV, cùng số thẻ vàng và thẻ đỏ trung bình mỗi trận.
-  *[Thuộc tính: Game_ID, Club_ID, Club_Name, Home_Club_ID, Away_Club_ID, Home_Club_Manager_Name, Away_Club_Manager_Name, Time_ID, Year, Month, Yellow_Cards, Red_Cards]*
-* **Cấp độ dữ liệu (Grain):** `FACT Player Match Perf` + `DIM Appearance Context`
-* **Đối tượng phân tích:** CLB (`DIM_Club`), Ngữ cảnh HLV tại trận (`DIM_Appearance_Context.Club_Manager_Name`), Thời gian (`DIM_Time.Year`, `DIM_Time.Month`), Lượt ra sân (`FACT_Player_Match_Perf`).
-* **Thuộc tính & Thước đo trong Cube:** `[DIM Club].[Club ID]`, `[DIM Appearance Context].[Club Manager Name]`, `[DIM Time].[Year]`, `[DIM Time].[Month]`, `[Measures].[Yellow Cards]`, `[Measures].[Red Cards]`, `[Measures].[Covered Match Count]`, `[Measures].[Yellow Cards Per Match]`, `[Measures].[Red Cards Per Match]`.
+*[Thuộc tính: Game_ID, Club_ID, Club_Name, Home_Club_ID, Away_Club_ID, Home_Club_Manager_Name, Away_Club_Manager_Name, Time_ID, Year, Month, Yellow_Cards, Red_Cards]*
 
-### Truy vấn T-SQL đối chiếu trên `DW_Football_Transfermarkt`
+**Cấp độ dữ liệu** là một lượt ra sân, tổng hợp theo CLB, HLV và tháng của năm.
+
+### Truy vấn T-SQL đối chiếu trên DW_Football_Transfermarkt
+
 ```sql
 USE DW_Football_Transfermarkt;
 GO
 
-SELECT
-    c.Club_ID,
-    c.Club_Name,
-    CASE
-        WHEN f.Club_ID = g.Home_Club_ID THEN g.Home_Club_Manager_Name
-        WHEN f.Club_ID = g.Away_Club_ID THEN g.Away_Club_Manager_Name
-    END AS Club_Manager_Name,
-    t.[Year],
-    t.[Month],
-    COUNT(DISTINCT f.Game_ID)  AS Covered_Match_Count,
-    SUM(f.Yellow_Cards)        AS Total_Yellow_Cards,
-    SUM(f.Red_Cards)           AS Total_Red_Cards,
-    CAST(1.0 * SUM(f.Yellow_Cards) / NULLIF(COUNT(DISTINCT f.Game_ID), 0) AS DECIMAL(6,2)) AS Yellow_Cards_Per_Match,
-    CAST(1.0 * SUM(f.Red_Cards) / NULLIF(COUNT(DISTINCT f.Game_ID), 0) AS DECIMAL(6,2))    AS Red_Cards_Per_Match
-FROM dbo.FACT_Player_Match_Perf AS f
-JOIN dbo.DIM_Club AS c ON f.Club_ID = c.Club_ID
-JOIN dbo.DIM_Game AS g ON f.Game_ID = g.Game_ID
-JOIN dbo.DIM_Time AS t ON f.Time_ID = t.Time_ID
-WHERE (CASE
-           WHEN f.Club_ID = g.Home_Club_ID THEN g.Home_Club_Manager_Name
-           WHEN f.Club_ID = g.Away_Club_ID THEN g.Away_Club_Manager_Name
-       END) IS NOT NULL
-GROUP BY
-    c.Club_ID,
-    c.Club_Name,
-    CASE
-        WHEN f.Club_ID = g.Home_Club_ID THEN g.Home_Club_Manager_Name
-        WHEN f.Club_ID = g.Away_Club_ID THEN g.Away_Club_Manager_Name
-    END,
-    t.[Year], t.[Month]
-ORDER BY Total_Yellow_Cards DESC, Total_Red_Cards DESC, t.[Year] ASC, t.[Month] ASC, c.Club_ID ASC;
+WITH MatchContext AS (
+    SELECT f.Club_ID, f.Game_ID, t.[Year], t.[Month], f.Yellow_Cards, f.Red_Cards,
+           CASE WHEN f.Club_ID = g.Home_Club_ID THEN g.Home_Club_Manager_Name
+                WHEN f.Club_ID = g.Away_Club_ID THEN g.Away_Club_Manager_Name
+           END AS Manager_Name
+    FROM dbo.FACT_Player_Match_Perf AS f
+    JOIN dbo.DIM_Game AS g ON f.Game_ID = g.Game_ID
+    JOIN dbo.DIM_Time AS t ON f.Time_ID = t.Time_ID
+),
+Monthly AS (
+    SELECT Club_ID, Manager_Name, [Year], [Month],
+           SUM(Yellow_Cards) AS Yellow_Cards, SUM(Red_Cards) AS Red_Cards,
+           COUNT(DISTINCT Game_ID) AS Covered_Games
+    FROM MatchContext
+    WHERE Manager_Name IS NOT NULL
+    GROUP BY Club_ID, Manager_Name, [Year], [Month]
+),
+Ranked AS (
+    SELECT *, ROW_NUMBER() OVER (
+        PARTITION BY Club_ID, Manager_Name, [Year] ORDER BY Yellow_Cards DESC, [Month]
+    ) AS Month_Rank
+    FROM Monthly
+)
+SELECT r.Club_ID, c.Club_Name, r.Manager_Name, r.[Year], r.[Month],
+       r.Yellow_Cards, r.Red_Cards, r.Covered_Games,
+       CAST(1.0 * r.Yellow_Cards / NULLIF(r.Covered_Games, 0) AS DECIMAL(18,8)) AS Yellows_Per_Match,
+       CAST(1.0 * r.Red_Cards / NULLIF(r.Covered_Games, 0) AS DECIMAL(18,8)) AS Reds_Per_Match
+FROM Ranked AS r
+JOIN dbo.DIM_Club AS c ON c.Club_ID = r.Club_ID
+WHERE r.Month_Rank = 1
+ORDER BY r.Yellow_Cards DESC, r.Club_ID, r.Manager_Name, r.[Year];
 ```
 
----
+## 2. Thực thi trên SSAS
 
-## 2. Hướng dẫn thực thi đồng quy trên 3 công cụ
+### 2.1. Cube Browser trong SSDT
 
-### 2.1. Sử dụng Cube Browser (Visual Studio / SSDT)
-- Mở tab **Browser** ở chế độ **Design Mode**.
-- Filter Pane: `DIM Appearance Context → Club Manager Name`, Operator = `Not Equal`, chọn `Unknown` (loại 58 lượt ra sân của 2 trận thiếu tên HLV).
-- Kéo `DIM Club → Club ID`, `DIM Appearance Context → Club Manager Name` cùng `DIM Time → Year` và `DIM Time → Month` vào **Rows**; kéo `Yellow Cards`, `Red Cards`, `Covered Match Count`, `Yellow Cards Per Match` và `Red Cards Per Match` vào **Values** → bấm **Click to execute the query**.
+Đặt `Club ID`, `Club Manager Name`, `Year` và `Month` trên hàng, bỏ Unknown, rồi thêm các độ đo thẻ và số trận.
 
-### 2.2. Sử dụng PivotTable trong Microsoft Excel
-> **Kết nối chuẩn:** Vào **Data $\rightarrow$ Get Data $\rightarrow$ From Database $\rightarrow$ From Analysis Services**, chọn server `localhost`, database `SSAS_Football_Transfermarkt`, Cube `DW Football Transfermarkt`.
+### 2.2. PivotTable trong Excel
 
-- Đặt PivotTable tại `Sheet1!$BG$3`.
-- Kéo `DIM Club → Club ID`, `Club Manager Name` cùng `Year` và `Month` vào **Rows**; kéo `Yellow Cards`, `Red Cards`, `Covered Match Count`, `Yellow Cards Per Match` và `Red Cards Per Match` vào **Values**.
-- Bỏ tích `Unknown` ở `Club Manager Name`, bật Tabular Form và sắp xếp giảm dần theo `Yellow Cards`.
+Dùng các trường giống Cube Browser để xem dữ liệu từng tháng. Dùng kết quả SSMS để giữ đúng một tháng cao điểm trong từng tổ hợp CLB–HLV–năm, gồm cả quy tắc hòa chọn tháng sớm hơn.
 
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- `ValidManagers` loại thành viên thiếu tên HLV. Trục hàng kết hợp CLB, HLV phụ trách tại trận cùng `Year` và `Month` của chiều thời gian.
-- Các giá trị mỗi trận dùng số mã trận phân biệt có lượt ra sân trong cùng tổ hợp. `KEY0` xuất mã CLB. Năm và tháng hiển thị ở hai cột riêng.
+### 2.3. Truy vấn MDX trong SSMS
 
 ```mdx
-WITH SET [ValidManagers] AS
-    EXCEPT(
-        [DIM Appearance Context].[Club Manager Name]
-            .[Club Manager Name].MEMBERS,
-        { [DIM Appearance Context].[Club Manager Name].UNKNOWNMEMBER }
-    )
-SELECT
-    {
-        [Measures].[Yellow Cards],
-        [Measures].[Red Cards],
-        [Measures].[Covered Match Count],
-        [Measures].[Yellow Cards Per Match],
-        [Measures].[Red Cards Per Match]
-    } ON COLUMNS,
-    ORDER(
+WITH
+    SET [KnownClubs] AS
+        EXCEPT(
+            [DIM Club].[Club ID].[Club ID].MEMBERS,
+            { [DIM Club].[Club ID].UNKNOWNMEMBER }
+        )
+    SET [KnownManagers] AS
+        EXCEPT(
+            [DIM Appearance Context].[Club Manager Name].[Club Manager Name].MEMBERS,
+            { [DIM Appearance Context].[Club Manager Name].UNKNOWNMEMBER }
+        )
+    SET [ClubManagerYears] AS
         NONEMPTY(
-            CrossJoin(
-                EXCEPT(
-                    [DIM Club].[Club ID].[Club ID].MEMBERS,
-                    { [DIM Club].[Club ID].UNKNOWNMEMBER }
-                ),
-                CrossJoin(
-                    [ValidManagers],
-                    CrossJoin(
-                        [DIM Time].[Year].[Year].MEMBERS,
-                        [DIM Time].[Month].[Month].MEMBERS
-                    )
-                )
+            CROSSJOIN(
+                CROSSJOIN([KnownClubs], [KnownManagers]),
+                [DIM Time].[Year].[Year].MEMBERS
             ),
             [Measures].[Appearance Count]
-        ),
-        [Measures].[Yellow Cards],
-        BDESC
-    ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0 ON ROWS
+        )
+    SET [PeakMonths] AS
+        GENERATE(
+            [ClubManagerYears],
+            TOPCOUNT(
+                NONEMPTY(
+                    CROSSJOIN(
+                        { ( [DIM Club].[Club ID].CURRENTMEMBER,
+                            [DIM Appearance Context].[Club Manager Name].CURRENTMEMBER,
+                            [DIM Time].[Year].CURRENTMEMBER ) },
+                        [DIM Time].[Month].[Month].MEMBERS
+                    ),
+                    [Measures].[Appearance Count]
+                ),
+                1,
+                [Measures].[Yellow Cards] * 12
+                    - [DIM Time].[Month].CURRENTMEMBER.PROPERTIES('KEY2', TYPED)
+            )
+        )
+SELECT
+    { [Measures].[Yellow Cards], [Measures].[Red Cards], [Measures].[Covered Match Count],
+      [Measures].[Yellow Cards Per Match], [Measures].[Red Cards Per Match] } ON COLUMNS,
+    ORDER([PeakMonths], [Measures].[Yellow Cards], BDESC)
+        DIMENSION PROPERTIES MEMBER_CAPTION, KEY0 ON ROWS
 FROM [DW Football Transfermarkt];
 ```
 
----
+## 3. Kết quả đối chiếu
 
-## 3. Bảng số liệu đối chiếu thực tế & Nhận xét
+| CLB | HLV | Năm–tháng | Vàng | Đỏ | Số trận | Vàng/trận | Đỏ/trận |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Atlético de Madrid | Diego Simeone | 2022–10 | 27 | 0 | 9 | 3,00 | 0,00 |
+| Associazione Sportiva Roma | José Mourinho | 2023–05 | 25 | 0 | 8 | 3,13 | 0,00 |
+| Sevilla FC | Jorge Sampaoli | 2022–10 | 25 | 1 | 7 | 3,57 | 0,14 |
 
-| CLB | HLV | Năm | Tháng | Trận | Vàng | Đỏ | Vàng/trận | Đỏ/trận |
-| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Atlético de Madrid | Diego Simeone | 2022 | 10 | 9 | 27 | 0 | 3,00 | 0,00 |
-| Sevilla FC | Jorge Sampaoli | 2022 | 10 | 7 | 25 | 1 | 3,57 | 0,14 |
-| Zulte Waregem | Mbaye Leye | 2022 | 10 | 6 | 25 | 1 | 4,17 | 0,17 |
-| Real Sociedad | Imanol Alguacil | 2022 | 10 | 9 | 25 | 0 | 2,78 | 0,00 |
-| Associazione Sportiva Roma | José Mourinho | 2023 | 5 | 8 | 25 | 0 | 3,13 | 0,00 |
-| Manchester United | Erik ten Hag | 2023 | 12 | 8 | 25 | 0 | 3,13 | 0,00 |
-| Sevilla FC | José Luis Mendilibar | 2023 | 5 | 9 | 24 | 2 | 2,67 | 0,22 |
-| Sevilla FC | José Luis Mendilibar | 2023 | 4 | 7 | 24 | 1 | 3,43 | 0,14 |
-| FC Augsburg | Enrico Maaßen | 2022 | 10 | 5 | 24 | 0 | 4,80 | 0,00 |
-| 1.FC Union Berlin | Urs Fischer | 2022 | 10 | 8 | 23 | 1 | 2,88 | 0,13 |
+Kết quả có 937 tổ hợp CLB–HLV–năm. Xếp theo tổng thẻ vàng trong từng nhóm. Số trận và thẻ mỗi trận cho biết quy mô thi đấu của tháng được chọn.
 
-> **Nhận xét đối chiếu:** Có **3.967 tổ hợp** CLB, HLV và tháng. Loại 58 lượt ra sân thuộc 2 trận thiếu tên HLV. **Atlético de Madrid** dưới thời **Diego Simeone** có 27 thẻ vàng trong 9 trận tháng 10/2022, tương đương 3,00 thẻ vàng mỗi trận.
+## 4. Kỹ thuật MDX
 
----
+`NONEMPTY` giảm tập theo dữ liệu có thật trước khi dùng `GENERATE`. `TOPCOUNT` chọn một tháng trong từng tổ hợp. Điểm xếp hạng `12 × thẻ vàng − tháng` ưu tiên thẻ vàng, sau đó đến tháng sớm hơn.
 
-## 4. Đánh giá hiệu năng & Độ phức tạp thuật toán
-
-* **Không gian lý thuyết:** $272 \text{ CLB} \times 490 \text{ HLV} \times 23 \text{ tháng} \approx 3,07 \times 10^6 \text{ tuples}$.
-* **Sau tối ưu `NONEMPTY`:** Giảm xuống đúng $M = 3.967$ tổ hợp thực tế; thời gian sắp xếp $O(M \log M)$.
+Xem phân loại OLAP và độ khó của câu này trong [bảng đối chiếu 15 câu](danh_gia_15_truy_van.md).

@@ -1,123 +1,125 @@
-# MDX Query 02: Top 10 tiền vệ kiến tạo nhiều nhất tại các giải Vô địch Quốc gia
-## (Lọc đa điều kiện trên 2 chiều độc lập kết hợp `TOPCOUNT`)
+# MDX Query 02 — Top 10 CLB ghi bàn năm 2023 và tăng trưởng theo quý
 
----
+## 1. Nội dung truy vấn
 
-## 1. Nội dung truy vấn & Bối cảnh nghiệp vụ
+Xếp hạng CLB theo tổng bàn của cầu thủ trong năm dương lịch 2023. Dùng cùng 10 CLB khi mở dòng tổng năm xuống bốn quý. Tăng trưởng quý bằng (bàn quý này − bàn quý trước) / bàn quý trước. Để trống ở quý I, khi thiếu dữ liệu hoặc khi quý trước có 0 bàn.
 
-* **Nội dung truy vấn (Mục 1.3 Chương 1):** 2. Liệt kê 10 cầu thủ ở vị trí Tiền vệ (Main_Position) có số đường kiến tạo (Assists) nhiều nhất tại các giải đấu thuộc phân loại giải Vô địch Quốc gia (Competition_Type = 'domestic_league').
-  *[Thuộc tính: Player_Name, Assists, Main_Position, Competition_Type]*
-* **Cấp độ dữ liệu (Grain):** `FACT Player Match Perf` (Lượt ra sân)
-* **Đối tượng phân tích:** Cầu thủ (`DIM_Player`), Giải đấu (`DIM_Competition`), Lượt ra sân (`FACT_Player_Match_Perf`).
-* **Thuộc tính & Thước đo trong Cube:** `[DIM Player].[Player ID]`, `[DIM Player].[Main Position]`, `[DIM Competition].[Competition Type]`, `[Measures].[Assists]`.
+*[Thuộc tính: Club_ID, Club_Name, Time_ID, Year, Quarter, Goals]*
 
-### Truy vấn T-SQL đối chiếu trên `DW_Football_Transfermarkt`
+**Cấp độ dữ liệu** là một lượt ra sân, tổng hợp theo CLB và kỳ lịch.
+
+### Truy vấn T-SQL đối chiếu trên DW_Football_Transfermarkt
+
 ```sql
 USE DW_Football_Transfermarkt;
 GO
 
-SELECT TOP 10
-    p.Player_ID,
-    p.Player_Name,
-    p.Main_Position,
-    c.Competition_Type,
-    SUM(f.Assists) AS Total_Assists
-FROM dbo.FACT_Player_Match_Perf AS f
-JOIN dbo.DIM_Player      AS p ON f.Player_ID      = p.Player_ID
-JOIN dbo.DIM_Competition AS c ON f.Competition_ID = c.Competition_ID
-WHERE p.Main_Position = N'Midfield'
-  AND c.Competition_Type = N'domestic_league'
-GROUP BY p.Player_ID, p.Player_Name, p.Main_Position, c.Competition_Type
-ORDER BY Total_Assists DESC, p.Player_ID ASC;
-```
-
----
-
-## 2. Hướng dẫn thực thi đồng quy trên 3 công cụ
-
-### 2.1. Sử dụng Cube Browser (Visual Studio / SSDT)
-- Mở Cube `DW Football Transfermarkt.cube` → tab **Browser** → bật **Design Mode**.
-- Dòng 1 Filter Pane: `DIM Player → Main Position`, Operator = `Equal`, chọn `Midfield`.
-- Dòng 2 Filter Pane: `DIM Competition → Competition Type`, Operator = `Equal`, chọn `domestic_league`.
-- Dòng 3 Filter Pane: `DIM Player → Player ID`, Operator = `Custom`, dán biểu thức `TOPCOUNT` bên dưới.
-- Kéo `DIM Player → Player ID` vào **Rows** và `Measures → Assists` vào **Values** → bấm **Click to execute the query**.
-
-```mdx
-TOPCOUNT(
-    NONEMPTY(
-        [DIM Player].[Player ID].[Player ID].MEMBERS,
-        (
-            [Measures].[Assists],
-            [DIM Player].[Main Position].&[Midfield],
-            [DIM Competition].[Competition Type].&[domestic_league]
-        )
-    ),
-    10,
-    (
-        [Measures].[Assists],
-        [DIM Player].[Main Position].&[Midfield],
-        [DIM Competition].[Competition Type].&[domestic_league]
-    )
+WITH ClubQuarter AS (
+    SELECT f.Club_ID, t.[Quarter], SUM(f.Goals) AS Goals
+    FROM dbo.FACT_Player_Match_Perf AS f
+    JOIN dbo.DIM_Time AS t ON t.Time_ID = f.Time_ID
+    WHERE t.[Year] = 2023
+    GROUP BY f.Club_ID, t.[Quarter]
+),
+TopClubs AS (
+    SELECT TOP (10) Club_ID, SUM(Goals) AS Year_Goals
+    FROM ClubQuarter
+    GROUP BY Club_ID
+    ORDER BY Year_Goals DESC, Club_ID
+),
+QuarterComparison AS (
+    SELECT cq.Club_ID, cq.[Quarter], cq.Goals,
+           LAG(cq.[Quarter]) OVER (PARTITION BY cq.Club_ID ORDER BY cq.[Quarter]) AS Prior_Quarter,
+           LAG(cq.Goals) OVER (PARTITION BY cq.Club_ID ORDER BY cq.[Quarter]) AS Prior_Goals
+    FROM ClubQuarter AS cq
+    JOIN TopClubs AS tc ON tc.Club_ID = cq.Club_ID
+),
+Results AS (
+    SELECT Club_ID, CAST(NULL AS INT) AS [Quarter], Year_Goals AS Goals,
+           CAST(NULL AS DECIMAL(18,8)) AS QoQ_Growth
+    FROM TopClubs
+    UNION ALL
+    SELECT Club_ID, [Quarter], Goals,
+           CASE WHEN Prior_Quarter = [Quarter] - 1
+                THEN CAST(1.0 * (Goals - Prior_Goals) / NULLIF(Prior_Goals, 0) AS DECIMAL(18,8))
+           END
+    FROM QuarterComparison
 )
+SELECT r.Club_ID, c.Club_Name, 2023 AS [Year], r.[Quarter], r.Goals, r.QoQ_Growth
+FROM Results AS r
+JOIN dbo.DIM_Club AS c ON c.Club_ID = r.Club_ID
+JOIN TopClubs AS tc ON tc.Club_ID = r.Club_ID
+ORDER BY tc.Year_Goals DESC, r.Club_ID, r.[Quarter];
 ```
 
-### 2.2. Sử dụng PivotTable trong Microsoft Excel
-> **Kết nối chuẩn:** Vào **Data $\rightarrow$ Get Data $\rightarrow$ From Database $\rightarrow$ From Analysis Services**, chọn server `localhost`, database `SSAS_Football_Transfermarkt`, Cube `DW Football Transfermarkt`.
+## 2. Thực thi trên SSAS
 
-- Đặt PivotTable tại `Sheet1!$G$3`.
-- Kéo `DIM Player → Main Position` và `DIM Competition → Competition Type` vào **Filters**; kéo `DIM Player → Player ID` vào **Rows**; kéo `Assists` vào **Values**.
-- Chọn `Main Position = Midfield` và `Competition Type = domestic_league`.
-- Tại `Row Labels` → **Value Filters → Top 10…** → `Top 10 Items by Assists`, sắp xếp giảm dần.
+### 2.1. Cube Browser trong SSDT
 
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- `TOPCOUNT` lấy 10 cầu thủ theo `Assists` trong ngữ cảnh `Midfield` và `domestic_league`. Trục hàng xuất cả tên lẫn khóa cầu thủ, kể cả khi các cầu thủ trùng tên.
-- So sánh kết quả theo khóa `Player_ID`. T-SQL khai báo khóa là tiêu chí phụ khi đồng hạng.
+Kéo `Club ID` và `DIM Time → Hierarchy` lên hàng, `Goals` vào Values. Giới hạn ở năm 2023. Mở nút 2023 để hiện các quý.
+
+### 2.2. PivotTable trong Excel
+
+Đặt CLB trên hàng, dùng phân cấp lịch mở từ năm xuống quý và chốt danh sách CLB ở cấp năm. Có thể đưa kết quả SSMS vào Excel để giữ nguyên thứ hạng và công thức tăng trưởng cho từng CLB.
+
+### 2.3. Truy vấn MDX trong SSMS
 
 ```mdx
-SELECT
-    { [Measures].[Assists] } ON COLUMNS,
-    TOPCOUNT(
-        NONEMPTY(
-            [DIM Player].[Player ID].[Player ID].MEMBERS,
+WITH
+    SET [Year2023] AS { [DIM Time].[Hierarchy].[Year].&[2023] }
+    SET [YearAndQuarters] AS
+        DRILLDOWNLEVEL([Year2023], [DIM Time].[Hierarchy].[Year])
+    MEMBER [Measures].[2023 Club Rank Score] AS
+        ( [Measures].[Goals], [Year2023].ITEM(0) )
+        + 1.0 / ( 1 + [DIM Club].[Club ID].CURRENTMEMBER.PROPERTIES('KEY0', TYPED) )
+    SET [TopClubs] AS
+        TOPCOUNT(
+            NONEMPTY(
+                EXCEPT(
+                    [DIM Club].[Club ID].[Club ID].MEMBERS,
+                    { [DIM Club].[Club ID].UNKNOWNMEMBER }
+                ),
+                ( [Measures].[Appearance Count], [Year2023].ITEM(0) )
+            ),
+            10,
+            [Measures].[2023 Club Rank Score]
+        )
+    MEMBER [Measures].[QoQ Goals Growth] AS
+        IIF(
+            [DIM Time].[Hierarchy].CURRENTMEMBER.LEVEL
+                IS [DIM Time].[Hierarchy].[Quarter]
+            AND [DIM Time].[Hierarchy].CURRENTMEMBER.PREVMEMBER.PARENT
+                IS [DIM Time].[Hierarchy].CURRENTMEMBER.PARENT
+            AND NOT ISEMPTY([Measures].[Goals])
+            AND ( [DIM Time].[Hierarchy].CURRENTMEMBER.PREVMEMBER, [Measures].[Goals] ) <> 0,
             (
-                [Measures].[Assists],
-                [DIM Player].[Main Position].&[Midfield],
-                [DIM Competition].[Competition Type].&[domestic_league]
-            )
+                [Measures].[Goals]
+                - ( [DIM Time].[Hierarchy].CURRENTMEMBER.PREVMEMBER, [Measures].[Goals] )
+            ) / ( [DIM Time].[Hierarchy].CURRENTMEMBER.PREVMEMBER, [Measures].[Goals] ),
+            NULL
         ),
-        10,
-        [Measures].[Assists]
-    ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0 ON ROWS
-FROM [DW Football Transfermarkt]
-WHERE (
-    [DIM Player].[Main Position].&[Midfield],
-    [DIM Competition].[Competition Type].&[domestic_league]
-);
+        FORMAT_STRING = '0.00%'
+SELECT
+    { [Measures].[Goals], [Measures].[QoQ Goals Growth] } ON COLUMNS,
+    NONEMPTY(CROSSJOIN([TopClubs], [YearAndQuarters]), [Measures].[Appearance Count])
+        DIMENSION PROPERTIES MEMBER_CAPTION, KEY0, MEMBER_UNIQUE_NAME ON ROWS
+FROM [DW Football Transfermarkt];
 ```
 
----
+## 3. Kết quả đối chiếu
 
-## 3. Bảng số liệu đối chiếu thực tế & Nhận xét
+| CLB | Kỳ | Bàn | Tăng trưởng so với quý trước |
+| --- | --- | ---: | ---: |
+| Manchester City | Năm 2023 | 129 | — |
+| Manchester City | Quý I | 30 | — |
+| Manchester City | Quý II | 37 | +23,33% |
+| Manchester City | Quý III | 20 | −45,95% |
+| Manchester City | Quý IV | 42 | +110,00% |
 
-| Hạng | Player_ID | Player_Name | Assists |
-| :---: | ---: | :--- | ---: |
-| 1 | 88755 | Kevin De Bruyne | 28 |
-| 2 | 408574 | Joey Veerman | 26 |
-| 3 | 406634 | Matt O'Riley | 22 |
-| 4 | 566931 | Xavi Simons | 22 |
-| 5 | 381963 | Mike Tresor | 21 |
-| 6 | 7161 | Jonas Hofmann | 20 |
-| 7 | 187492 | Julian Brandt | 20 |
-| 8 | 580195 | Jamal Musiala | 19 |
-| 9 | 82873 | Pascal Groß | 18 |
-| 10 | 215592 | Haris Hajradinovic | 18 |
+Có 10 dòng tổng năm và 40 dòng theo quý. Khi đồng hạng bàn thắng cả năm, ưu tiên mã CLB nhỏ hơn. Tỷ lệ tăng trưởng dùng số bàn của quý liền trước và hiển thị cạnh số bàn tuyệt đối.
 
-> **Nhận xét đối chiếu:** **Kevin De Bruyne** dẫn đầu toàn hệ thống VĐQG với 28 kiến tạo, kế tiếp là **Joey Veerman** (26), **Matt O'Riley** (22) và **Xavi Simons** (22). Ở mốc 18 kiến tạo có 7 tiền vệ đồng hạng (trong đó Pascal Groß và Haris Hajradinovic đứng vị trí 9–10 theo thứ tự `Player_ID`), nên Excel Top 10 mặc định giữ 15 dòng trong khi `TOPCOUNT` trả đúng 10 dòng.
+## 4. Kỹ thuật MDX
 
----
+`TOPCOUNT` chọn Top 10 một lần trên kết quả năm. `DRILLDOWNLEVEL` giữ cấp năm và mở cấp quý. `PREVMEMBER` lấy kỳ liền trước, còn `PARENT` kiểm tra ranh giới năm.
 
-## 4. Đánh giá hiệu năng & Độ phức tạp thuật toán
-
-* **Không gian lý thuyết:** $2.091 \text{ tiền vệ} \times 3 \text{ loại giải} = 6.273 \text{ cells}$ (nằm trên tổng 7.069 cầu thủ).
-* **Sau tối ưu `NONEMPTY`:** Giảm xuống tập con $M$ các tiền vệ có ít nhất 1 kiến tạo ở 10 giải VĐQG; bộ nhớ kết quả $O(10)$.
-* **Độ phức tạp thời gian:** $O(M \log 10)$ trên Formula Engine kết hợp quét phân vùng ở Storage Engine.
+Xem phân loại OLAP và độ khó của câu này trong [bảng đối chiếu 15 câu](danh_gia_15_truy_van.md).
