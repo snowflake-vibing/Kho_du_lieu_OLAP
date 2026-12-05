@@ -14,7 +14,7 @@ Bộ truy vấn chạy trên cube `[DW Football Transfermarkt]` của project SS
 | [Q01](query_01.md) | Top 10 ghi bàn Ngoại Hạng Anh mùa 2023/2024 |
 | [Q02](query_02.md) | Top 10 CLB năm 2023 và tăng trưởng theo quý |
 | [Q03](query_03.md) | Cầu thủ có hơn 20 lần góp công vào bàn thắng |
-| [Q04](query_04.md) | Bàn, kiến tạo và phút theo nhóm tuổi năm 2023 |
+| [Q04](query_04.md) | Lợi thế sân nhà–sân khách theo phân cấp loại giải đấu |
 | [Q05](query_05.md) | Bàn thắng theo chân thuận và năm vị trí tấn công |
 | [Q06](query_06.md) | Chiều cao, bàn và thẻ vàng theo tuyến |
 | [Q07](query_07.md) | Pareto 80% bàn thắng theo quốc tịch tại Anh |

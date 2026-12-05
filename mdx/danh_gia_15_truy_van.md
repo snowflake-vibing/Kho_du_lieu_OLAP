@@ -2,14 +2,14 @@
 
 ## Bảng đối chiếu
 
-So với `Bài tập (1).docx`, bộ truy vấn giữ nguyên **5 đề bài**, chỉnh nhẹ **5 đề bài** và bổ sung **5 câu** đã có trên GitHub. So với bản GitHub trước cập nhật, giữ nguyên **8 câu**, chỉnh **5 câu** và thay **2 câu** để đưa lại câu 7 và 8 trong file Word. Các so sánh đề bài trong bảng giữ mốc lịch sử. Mã MDX hiện dùng mô hình SSAS local. [Bản GitHub trước cập nhật](https://github.com/snowflake-vibing/Kho_du_lieu_OLAP/tree/1406e5ade4992053dc08acba0fe72bc358b292d3/mdx)
+So với `Bài tập (1).docx`, bộ truy vấn giữ nguyên **5 đề bài**, chỉnh nhẹ **4 đề bài**, thay mới **1 đề bài** (Q04) và bổ sung **5 câu** đã có trên GitHub. So với bản GitHub trước cập nhật, giữ nguyên **8 câu**, chỉnh **4 câu** và thay **3 câu** (Q02, Q04, Q09). Các so sánh đề bài trong bảng giữ mốc lịch sử. Mã MDX hiện dùng mô hình SSAS local. [Bản GitHub trước cập nhật](https://github.com/snowflake-vibing/Kho_du_lieu_OLAP/tree/1406e5ade4992053dc08acba0fe72bc358b292d3/mdx)
 
 | Câu và nghiệp vụ | Loại thay đổi so với file Word | Loại thay đổi so với GitHub | Độ khó | Dạng OLAP | Kỹ thuật phân tích dữ liệu | Hàm MDX dùng trực tiếp | Mốc đối chiếu |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [Q01](query_01.md) — Top 10 ghi bàn Ngoại Hạng Anh mùa 2023/2024 | Giữ đề bài (câu 1) | Giữ nguyên | Cơ bản | Roll-up, Dice | Top-N theo bàn thắng | `TOPCOUNT`, `NONEMPTY`, `EXISTS` | 10 cầu thủ, Haaland 27 bàn |
 | [Q02](query_02.md) — Top 10 CLB năm 2023 và tăng trưởng theo quý | Giữ đề bài (câu 8) | Thay câu — khôi phục câu cũ | Khó | Drill-down, Roll-up, Slice | Top-N cố định theo năm và tăng trưởng quý liền trước | `DRILLDOWNLEVEL`, `TOPCOUNT`, `NONEMPTY`, `EXCEPT`, `CROSSJOIN`, `IIF`, `ISEMPTY` | 10 dòng năm + 40 dòng quý |
 | [Q03](query_03.md) — Cầu thủ có hơn 20 lần góp công vào bàn thắng | Giữ đề bài (câu 2) | Giữ nguyên | Cơ bản | Roll-up, Slice | Lọc và xếp hạng tổng bàn + kiến tạo | `FILTER`, `NONEMPTY`, `ORDER` | 99 cầu thủ, Harry Kane dẫn đầu với 56 |
-| [Q04](query_04.md) — Bàn, kiến tạo và phút theo nhóm tuổi năm 2023 | Chỉnh nhẹ (câu 3) | Chỉnh nhẹ | Khó | Roll-up, Slice | Gộp nhóm tuổi tại trận, trung bình theo lượt có số phút | `EXISTS`, `FILTER`, `NONEMPTY`, `SUM`, `IIF` | 3 nhóm và 28 tuổi chi tiết |
+| [Q04](query_04.md) — Lợi thế sân nhà–sân khách theo phân cấp loại giải đấu | Thay đề bài (câu 3 cũ) | Thay câu — khai thác thuộc tính chưa dùng | Khó | Drill-down, Roll-up, Pivot | Duyệt phân cấp giải đấu, tỷ lệ lợi thế sân nhà, độ lệch chuẩn giải con và phân hạng | `DESCENDANTS`, `NONEMPTY`, `ISLEAF`, `STDEV`, `COUNT`, `IIF`, `CASE WHEN` | 15 dòng (3 loại giải + 12 giải), STDEV VĐQG 5,82% |
 | [Q05](query_05.md) — Bàn thắng theo chân thuận và năm vị trí tấn công | Chỉnh nhẹ (câu 4) | Chỉnh nhẹ | Trung bình | Roll-up, Pivot | Bảng chéo vị trí × chân thuận | `ORDER`, `SUM`, `COALESCEEMPTY` | 5 vị trí × 3 nhóm chân thuận |
 | [Q06](query_06.md) — Chiều cao, bàn và thẻ vàng theo tuyến | Giữ đề bài (câu 5) | Giữ nguyên | Trung bình | Roll-up | Thống kê mô tả chiều cao trên cầu thủ duy nhất | `EXCEPT`, `ORDER` | 4 tuyến, thủ môn cao trung bình 190,53 cm |
 | [Q07](query_07.md) — Pareto 80% bàn thắng theo quốc tịch tại Anh | Chỉnh nhẹ (câu 6) | Chỉnh nhẹ | Khó | Roll-up, Slice | Tỷ trọng và điểm cắt tích lũy | `TOPPERCENT`, `ORDER`, `NONEMPTY`, `FILTER`, `SUM`, `RANK`, `HEAD`, `IIF` | 18 quốc tịch, chiếm 80,43% |
@@ -22,13 +22,13 @@ So với `Bài tập (1).docx`, bộ truy vấn giữ nguyên **5 đề bài**, 
 | [Q14](query_14.md) — Chi tiết các trận có ít nhất 5 bàn | Bổ sung từ GitHub | Giữ nguyên | Trung bình | Xem chi tiết cấp trận | Lọc ngưỡng tỷ số chính thức | `FILTER`, `NONEMPTY`, `ORDER` | 1.196 trận, cao nhất 10 bàn |
 | [Q15](query_15.md) — Bàn và thẻ theo ngày của nhóm cầu thủ sinh từ 01/01/2004 | Bổ sung từ GitHub | Giữ nguyên | Cơ bản | Roll-up, Slice | Phân tích một nhóm theo ngày sinh | `NONEMPTY`, `ORDER` | 441 ngày, 6.566 lượt ra sân và 403 bàn |
 
-**Độ khó**. Cơ bản gồm lọc, nhóm hoặc Top-N ở một cấp. Trung bình có thêm ma trận chéo, tỷ lệ, đếm phân biệt, vai trò dimension hoặc thống kê trên tập cầu thủ duy nhất. Khó gồm điều hướng kỳ, giao hai tập xếp hạng, cộng dồn Pareto, nhóm tuổi tính toán, tra sức chứa giữa hai chiều hoặc xếp hạng trong từng nhóm.
+**Độ khó**. Cơ bản gồm lọc, nhóm hoặc Top-N ở một cấp. Trung bình có thêm ma trận chéo, tỷ lệ, đếm phân biệt, vai trò dimension hoặc thống kê trên tập cầu thủ duy nhất. Khó gồm điều hướng kỳ, duyệt phân cấp kết hợp độ lệch chuẩn và phân hạng, giao hai tập xếp hạng, cộng dồn Pareto, tra sức chứa giữa hai chiều hoặc xếp hạng trong từng nhóm.
 
-**Hàm và độ đo dùng trong cube**. Bảng liệt kê hàm gọi trực tiếp trong truy vấn SSMS ở mục 2.3. Q02 còn dùng `.PREVMEMBER` và `.PARENT` để điều hướng kỳ. Q06 dùng các độ đo chiều cao có `AVG`, `MAX`, `MIN`. Q09 đếm mã trận theo CLB và loại ngày. Q12 đếm qua chiều fact `Game` theo CLB, vai trò và HLV tại trận. Q13 đếm các khóa cầu thủ có lượt ra sân trong từng CLB. Toán tử tích tập `*` xuất hiện trong Q14.  [Tham chiếu hàm MDX](https://learn.microsoft.com/en-us/sql/mdx/mdx-function-reference-mdx)
+**Hàm và độ đo dùng trong cube**. Bảng liệt kê hàm gọi trực tiếp trong truy vấn SSMS ở mục 2.3. Q02 còn dùng `.PREVMEMBER` và `.PARENT` để điều hướng kỳ. Q04 còn dùng `.CHILDREN` trên phân cấp giải đấu để tính độ lệch chuẩn lợi thế sân nhà giữa các giải con. Q06 dùng các độ đo chiều cao có `AVG`, `MAX`, `MIN`. Q09 đếm mã trận theo CLB và loại ngày. Q12 đếm qua chiều fact `Game` theo CLB, vai trò và HLV tại trận. Q13 đếm các khóa cầu thủ có lượt ra sân trong từng CLB. Toán tử tích tập `*` xuất hiện trong Q14.  [Tham chiếu hàm MDX](https://learn.microsoft.com/en-us/sql/mdx/mdx-function-reference-mdx)
 
 ## Dạng phân tích OLAP
 - **Roll-up** gộp lượt ra sân, đội–trận hoặc trận lên cấp tổng hợp. Q10 gộp bàn chính thức theo quý và đối thủ.
-- **Drill-down** mở cấp cha xuống cấp con trong phân cấp. Q02 dùng `DRILLDOWNLEVEL` để mở năm 2023 xuống quý và giữ dòng tổng năm. [Microsoft Learn – DrilldownLevel](https://learn.microsoft.com/en-us/sql/mdx/drilldownlevel-mdx)
+- **Drill-down** mở cấp cha xuống cấp con trong phân cấp. Q02 dùng `DRILLDOWNLEVEL` để mở năm 2023 xuống quý và giữ dòng tổng năm; Q04 dùng `DESCENDANTS(..., , SELF_AND_AFTER)` để mở `Competition Type` xuống `Competition ID` và giữ dòng tổng loại giải. [Microsoft Learn – DrilldownLevel](https://learn.microsoft.com/en-us/sql/mdx/drilldownlevel-mdx)
 - **Slice** cố định một giá trị của một chiều. Q07 chọn quốc gia giải đấu England. Q09 dùng hai lát cắt `Is Weekend` để lập hai bảng xếp hạng.
 - **Dice** giới hạn nhiều chiều cùng lúc. Q01 chọn giải Ngoại Hạng Anh và mùa 2023/2024.
 - **Pivot** đặt các nhóm lên trục hàng và cột để so sánh. Q05 đặt chân thuận trên cột. Q09 đặt hai nhóm ngày trên cột.
@@ -40,27 +40,25 @@ So với `Bài tập (1).docx`, bộ truy vấn giữ nguyên **5 đề bài**, 
 
 ## Độ phủ cột Results.csv
 
-So tên các cột khai báo ở mục **Thuộc tính** của 15 câu với bản `Results.csv` trong thư mục làm việc `data-mining`. Bản này có **50 cột**, **210.747 lượt ra sân** và **6.965 mã trận**. Kho SQL có 7.280 trận, hơn CSV 315 trận. Các câu cấp trận Q11 và Q14 đối chiếu bằng kho SQL. Có **39 tên trùng** trong **40 thuộc tính khai báo**.
+So tên các cột khai báo ở mục **Thuộc tính** của 15 câu với bản `Results.csv` trong thư mục làm việc `data-mining`. Bản này có **50 cột**, **210.747 lượt ra sân** và **6.965 mã trận**. Kho SQL có 7.280 trận, hơn CSV 315 trận. Các câu cấp trận Q11 và Q14 đối chiếu bằng kho SQL. Có **41 tên trùng** trong **42 thuộc tính khai báo**.
 
 ### Thuộc tính khai báo không có cột trùng tên trong CSV
 
 | Thuộc tính | Câu | Cách đối chiếu |
 | --- | --- | --- |
-| `Date` | Q04, Q10 | Ngày thi đấu trong `DIM_Game.Date`. CSV dùng `Full_Date` cho ngày tương ứng. |
+| `Date` | Q10 | Ngày thi đấu trong `DIM_Game.Date`. CSV dùng `Full_Date` cho ngày tương ứng. |
 
 ### Cột CSV không xuất hiện trong danh sách thuộc tính
 
 | Cột CSV | Vai trò khi đối chiếu |
 | --- | --- |
-| `Age` | Q04 tính tuổi tại ngày thi đấu từ ngày sinh và ngày trận. |
+| `Age` | Kho không lưu cột tuổi tĩnh trong `DIM_Player`; nhóm cầu thủ trẻ được phân tích qua `Date_Of_Birth` ở Q15. |
 | `Appearances` | Mỗi dòng CSV là một lượt ra sân. Cube dùng độ đo `FACT Player Match Perf Count`. |
 | `Club_Country` | Q07 cắt theo quốc gia của giải đấu (`Country_Name`). |
 | `Coach_Name` | Q12 xác định HLV của CLB tại trận từ `Home_Club_Manager_Name` và `Away_Club_Manager_Name`. |
-| `Competition_Type` | Thuộc tính từng dùng trong bản Q02 xếp hạng kiến tạo. Q02 hiện phân tích tăng trưởng ghi bàn theo quý. |
 | `Day` | Q15 dùng `Full_Date`, các kỳ khác lấy theo `Year`, `Quarter` hoặc `Month`. |
 | `Day_Of_Week` | Q09 dùng trực tiếp `Is_Weekend`. |
-| `Is_Home_Game` | Thuộc tính từng dùng trong bản Q09 so sân nhà–sân khách. Q09 hiện so ngày thường và cuối tuần. |
-| `Match_Venue` | Nhãn vai trò sân nhà hoặc sân khách. Q11 dùng tên sân thực tế `Stadium`. |
+| `Match_Venue` | Nhãn văn bản tương ứng với `Is_Home_Game` ở Q04; Q11 dùng tên sân thực tế `Stadium`. |
 | `Opponent_Club_ID` | Q10 suy ra mã đối thủ ở cấp đội–trận từ hai mã đội của trận. |
 | `Opponent_Club_Name` | Tên hiển thị trong chiều đối thủ của Q10. |
 

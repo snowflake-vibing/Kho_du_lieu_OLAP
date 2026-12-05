@@ -1,12 +1,12 @@
-# MDX Query 04 — Bàn thắng, kiến tạo và phút thi đấu theo nhóm tuổi năm 2023
+# MDX Query 04 — Lợi thế sân nhà và sân khách theo phân cấp loại giải đấu
 
 ## 1. Nội dung truy vấn
 
-Tính tuổi tại ngày thi đấu. Tổng hợp theo ba nhóm ≤21, 22–29 và ≥30, đồng thời hiển thị từng tuổi trong nhóm. Phút trung bình tính trên các lượt ra sân có dữ liệu phút. Bỏ lượt không xác định tuổi hoặc tuổi không dương.
+Phân tích tổng bàn thắng (`Goals`), kiến tạo (`Assists`) và số phút thi đấu trung bình mỗi lượt ra sân (`Minutes_Played`) giữa sân nhà (`Is_Home_Game = 1`) và sân khách (`Is_Home_Game = 0`) theo cả hai tầng của phân cấp loại giải đấu (`Competition_Type` → `Competition_ID`). Kết quả giữ đồng thời dòng tổng theo loại giải và từng giải đấu chi tiết có lượt ra sân (tự loại giải `UCOL` có 0 lượt ra sân), tính tỷ lệ lợi thế ghi bàn sân nhà `(Home_Goals - Away_Goals) / Away_Goals`, độ lệch chuẩn mẫu (`STDEV`) của tỷ lệ lợi thế giữa các giải con trong cùng loại giải (chỉ tính khi loại giải có từ 2 giải con trở lên) và phân hạng mức độ lợi thế.
 
-*[Thuộc tính: Player_ID, Date_Of_Birth, Game_ID, Date, Time_ID, Year, Goals, Assists, Minutes_Played]*
+*[Thuộc tính: Competition_Type, Competition_ID, Competition_Name, Is_Home_Game, Goals, Assists, Minutes_Played]*
 
-**Cấp độ dữ liệu** là một lượt ra sân, tổng hợp theo tuổi tại trận.
+**Cấp độ dữ liệu** là một lượt ra sân, tổng hợp theo hai cấp loại giải đấu và giải đấu, tách cột theo sân nhà và sân khách.
 
 ### Truy vấn T-SQL đối chiếu trên DW_Football_Transfermarkt
 
@@ -14,499 +14,193 @@ Tính tuổi tại ngày thi đấu. Tổng hợp theo ba nhóm ≤21, 22–29 v
 USE DW_Football_Transfermarkt;
 GO
 
-WITH PerfAge AS (
-    SELECT f.Goals, f.Assists, f.Minutes_Played,
-           DATEDIFF(YEAR, p.Date_Of_Birth, g.[Date])
-           - CASE WHEN MONTH(p.Date_Of_Birth) > MONTH(g.[Date])
-                  OR (MONTH(p.Date_Of_Birth) = MONTH(g.[Date])
-                      AND DAY(p.Date_Of_Birth) > DAY(g.[Date]))
-                  THEN 1 ELSE 0 END AS Age_At_Match
+WITH CompBase AS (
+    SELECT
+        c.Competition_Type,
+        c.Competition_ID,
+        c.Competition_Name,
+        SUM(CASE WHEN f.Is_Home_Game = 1 THEN f.Goals ELSE 0 END) AS Home_Goals,
+        SUM(CASE WHEN f.Is_Home_Game = 0 THEN f.Goals ELSE 0 END) AS Away_Goals,
+        SUM(CASE WHEN f.Is_Home_Game = 1 THEN f.Assists ELSE 0 END) AS Home_Assists,
+        SUM(CASE WHEN f.Is_Home_Game = 0 THEN f.Assists ELSE 0 END) AS Away_Assists,
+        SUM(f.Minutes_Played) AS Total_Minutes,
+        COUNT(*) AS Appearances
     FROM dbo.FACT_Player_Match_Perf AS f
-    JOIN dbo.DIM_Player AS p ON f.Player_ID = p.Player_ID
-    JOIN dbo.DIM_Game AS g ON f.Game_ID = g.Game_ID
-    JOIN dbo.DIM_Time AS t ON f.Time_ID = t.Time_ID
-    WHERE t.[Year] = 2023 AND p.Date_Of_Birth IS NOT NULL
+    JOIN dbo.DIM_Competition AS c ON c.Competition_ID = f.Competition_ID
+    GROUP BY c.Competition_Type, c.Competition_ID, c.Competition_Name
 ),
-AgeBands AS (
-    SELECT *, CASE WHEN Age_At_Match <= 21 THEN N'≤21'
-                   WHEN Age_At_Match <= 29 THEN N'22–29'
-                   ELSE N'≥30' END AS Age_Band
-    FROM PerfAge
-    WHERE Age_At_Match > 0
+TypeStdev AS (
+    SELECT
+        Competition_Type,
+        CASE
+            WHEN COUNT(*) > 1
+            THEN STDEV(CASE WHEN Away_Goals = 0 THEN NULL ELSE 1.0 * (Home_Goals - Away_Goals) / Away_Goals END)
+            ELSE NULL
+        END AS Child_Advantage_Stdev
+    FROM CompBase
+    GROUP BY Competition_Type
+),
+Combined AS (
+    SELECT
+        b.Competition_Type,
+        CAST(NULL AS NVARCHAR(100)) AS Competition_ID,
+        SUM(b.Home_Goals) AS Home_Goals,
+        SUM(b.Away_Goals) AS Away_Goals,
+        SUM(b.Home_Assists) AS Home_Assists,
+        SUM(b.Away_Assists) AS Away_Assists,
+        1.0 * SUM(b.Total_Minutes) / SUM(b.Appearances) AS Avg_Minutes,
+        SUM(b.Appearances) AS Appearances,
+        s.Child_Advantage_Stdev
+    FROM CompBase AS b
+    JOIN TypeStdev AS s ON s.Competition_Type = b.Competition_Type
+    GROUP BY b.Competition_Type, s.Child_Advantage_Stdev
+    UNION ALL
+    SELECT
+        Competition_Type,
+        Competition_ID,
+        Home_Goals,
+        Away_Goals,
+        Home_Assists,
+        Away_Assists,
+        1.0 * Total_Minutes / Appearances AS Avg_Minutes,
+        Appearances,
+        CAST(NULL AS FLOAT) AS Child_Advantage_Stdev
+    FROM CompBase
 )
-SELECT Age_Band, Age_At_Match, SUM(Goals) AS Goals, SUM(Assists) AS Assists,
-       AVG(CAST(Minutes_Played AS FLOAT)) AS Avg_Minutes_Played,
-       COUNT(*) AS Appearances
-FROM AgeBands
-GROUP BY GROUPING SETS ((Age_Band), (Age_Band, Age_At_Match))
-ORDER BY MIN(Age_At_Match), GROUPING(Age_At_Match) DESC;
+SELECT
+    Competition_Type,
+    Competition_ID,
+    Home_Goals,
+    Away_Goals,
+    Home_Assists,
+    Away_Assists,
+    CAST(Avg_Minutes AS DECIMAL(10,2)) AS Avg_Minutes,
+    CAST(CASE WHEN Away_Goals = 0 THEN NULL ELSE 1.0 * (Home_Goals - Away_Goals) / Away_Goals END AS DECIMAL(10,6)) AS Home_Advantage_Pct,
+    CAST(Child_Advantage_Stdev AS DECIMAL(10,6)) AS Child_Advantage_Stdev,
+    CASE
+        WHEN Away_Goals = 0 THEN NULL
+        WHEN 1.0 * (Home_Goals - Away_Goals) / Away_Goals >= 0.30 THEN N'Rất cao (>=30%)'
+        WHEN 1.0 * (Home_Goals - Away_Goals) / Away_Goals >= 0.25 THEN N'Cao (25%-30%)'
+        ELSE N'Trung bình (<25%)'
+    END AS Advantage_Tier,
+    Appearances
+FROM Combined
+ORDER BY Competition_Type ASC, CASE WHEN Competition_ID IS NULL THEN 0 ELSE 1 END, Competition_ID ASC;
 ```
 
 ## 2. Thực thi trên SSAS
 
 ### 2.1. Cube Browser trong SSDT
 
-Lọc `DIM Time → Year = 2023`. Đặt `Full Date` và `DIM Player → Date Of Birth` trên Rows. Thêm `Goals`, `Assists`, `Minutes Played` và `FACT Player Match Perf Count` để kiểm tra đầu vào. Mục 2.3 tính tuổi theo ngày thi đấu và trả các dòng tổng nhóm.
+Kéo phân cấp `DIM Competition → Hierarchy` (`Competition Type → Competition ID`) lên Rows, kéo `FACT Player Match Perf → Is Home Game` lên Columns, rồi thêm `Goals`, `Assists`, `Minutes Played` và `FACT Player Match Perf Count` vào vùng dữ liệu. Mục 2.3 bổ sung tỷ lệ lợi thế ghi bàn sân nhà, độ lệch chuẩn `STDEV` giữa các giải con và cột phân hạng `CASE WHEN`.
 
 ### 2.2. PivotTable trong Excel
 
-Dùng kết quả SSMS làm nguồn PivotTable. Giữ riêng dòng chi tiết và dòng tổng nhóm có sẵn để tránh cộng trùng hoặc lấy trung bình của các giá trị trung bình.
+Kết nối tới cube, đặt `DIM Competition → Hierarchy` ở Rows, `Is Home Game` ở Columns và các độ đo gốc ở Values để đối chiếu số liệu thô theo hai tầng phân cấp. Khi cần giữ nguyên ba chỉ số dẫn xuất (`Home Advantage Pct`, `Child Advantage Stdev`, `Advantage Tier`), chạy MDX ở mục 2.3 và dùng bảng kết quả SSMS làm nguồn dữ liệu PivotTable.
 
 ### 2.3. Truy vấn MDX trong SSMS
 
-Mỗi tuổi dùng hai năm sinh liên tiếp, sau đó so tháng–ngày thi đấu với sinh nhật để lấy đúng tuổi tròn. Phạm vi khai báo 14–45 bao phủ các tuổi 15–42 có dữ liệu của năm 2023. Kho đang kiểm tra có số phút ở mọi lượt ra sân, nên số lượt là mẫu số cho phút trung bình.
+`DESCENDANTS(..., , SELF_AND_AFTER)` duyệt toàn bộ phân cấp từ cấp `Competition Type` xuống các `Competition ID` con và giữ nguyên thứ tự cha–con. `NONEMPTY` tự loại giải chưa có lượt ra sân (`UCOL`).
 
 ```mdx
 WITH
-    SET [Match Dates] AS EXISTS([DIM Time].[Full Date].[Full Date].MEMBERS, { [DIM Time].[Year].&[2023] })
-    SET [Birth Dates] AS FILTER([DIM Player].[Date Of Birth].[Date Of Birth].MEMBERS, LEN([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME) = 10)
-    MEMBER [Measures].[Average Minutes] AS
-        IIF([Measures].[FACT Player Match Perf Count] = 0, NULL, [Measures].[Minutes Played] / [Measures].[FACT Player Match Perf Count]),
-        SOLVE_ORDER = 20, FORMAT_STRING = '0.00'
-    SET [Age 14 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '2008-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '2010-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '2009',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
+    SET [CompTree] AS
+        NONEMPTY(
+            DESCENDANTS(
+                [DIM Competition].[Hierarchy].[Competition Type].MEMBERS,
+                ,
+                SELF_AND_AFTER
+            ),
+            [Measures].[FACT Player Match Perf Count]
         )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 14] AS SUM([Age 14 Tuples])
-    SET [Age 15 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '2007-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '2009-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '2008',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 15] AS SUM([Age 15 Tuples])
-    SET [Age 16 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '2006-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '2008-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '2007',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 16] AS SUM([Age 16 Tuples])
-    SET [Age 17 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '2005-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '2007-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '2006',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 17] AS SUM([Age 17 Tuples])
-    SET [Age 18 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '2004-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '2006-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '2005',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 18] AS SUM([Age 18 Tuples])
-    SET [Age 19 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '2003-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '2005-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '2004',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 19] AS SUM([Age 19 Tuples])
-    SET [Age 20 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '2002-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '2004-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '2003',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 20] AS SUM([Age 20 Tuples])
-    SET [Age 21 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '2001-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '2003-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '2002',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 21] AS SUM([Age 21 Tuples])
-    SET [Age 22 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '2000-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '2002-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '2001',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 22] AS SUM([Age 22 Tuples])
-    SET [Age 23 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '1999-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '2001-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '2000',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 23] AS SUM([Age 23 Tuples])
-    SET [Age 24 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '1998-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '2000-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '1999',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 24] AS SUM([Age 24 Tuples])
-    SET [Age 25 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '1997-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '1999-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '1998',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 25] AS SUM([Age 25 Tuples])
-    SET [Age 26 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '1996-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '1998-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '1997',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 26] AS SUM([Age 26 Tuples])
-    SET [Age 27 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '1995-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '1997-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '1996',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 27] AS SUM([Age 27 Tuples])
-    SET [Age 28 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '1994-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '1996-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '1995',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 28] AS SUM([Age 28 Tuples])
-    SET [Age 29 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '1993-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '1995-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '1994',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 29] AS SUM([Age 29 Tuples])
-    SET [Age 30 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '1992-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '1994-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '1993',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 30] AS SUM([Age 30 Tuples])
-    SET [Age 31 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '1991-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '1993-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '1992',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 31] AS SUM([Age 31 Tuples])
-    SET [Age 32 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '1990-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '1992-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '1991',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 32] AS SUM([Age 32 Tuples])
-    SET [Age 33 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '1989-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '1991-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '1990',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 33] AS SUM([Age 33 Tuples])
-    SET [Age 34 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '1988-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '1990-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '1989',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 34] AS SUM([Age 34 Tuples])
-    SET [Age 35 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '1987-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '1989-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '1988',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 35] AS SUM([Age 35 Tuples])
-    SET [Age 36 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '1986-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '1988-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '1987',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 36] AS SUM([Age 36 Tuples])
-    SET [Age 37 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '1985-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '1987-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '1986',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 37] AS SUM([Age 37 Tuples])
-    SET [Age 38 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '1984-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '1986-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '1985',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 38] AS SUM([Age 38 Tuples])
-    SET [Age 39 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '1983-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '1985-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '1984',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 39] AS SUM([Age 39 Tuples])
-    SET [Age 40 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '1982-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '1984-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '1983',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 40] AS SUM([Age 40 Tuples])
-    SET [Age 41 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '1981-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '1983-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '1982',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 41] AS SUM([Age 41 Tuples])
-    SET [Age 42 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '1980-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '1982-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '1981',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 42] AS SUM([Age 42 Tuples])
-    SET [Age 43 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '1979-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '1981-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '1980',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 43] AS SUM([Age 43 Tuples])
-    SET [Age 44 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '1978-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '1980-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '1979',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 44] AS SUM([Age 44 Tuples])
-    SET [Age 45 Tuples] AS
-        FILTER(
-            NONEMPTY([Match Dates] * FILTER([Birth Dates],
-                [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME >= '1977-01-01'
-                AND [DIM Player].[Date Of Birth].CURRENTMEMBER.NAME < '1979-01-01'),
-                [Measures].[FACT Player Match Perf Count]),
-            IIF(LEFT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 4) = '1978',
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) >= RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5),
-                RIGHT([DIM Time].[Full Date].CURRENTMEMBER.NAME, 5) < RIGHT([DIM Player].[Date Of Birth].CURRENTMEMBER.NAME, 5))
-        )
-    MEMBER [DIM Player].[Date Of Birth].[Tuổi 45] AS SUM([Age 45 Tuples])
-    MEMBER [DIM Player].[Date Of Birth].[≤21] AS SUM({
-        [DIM Player].[Date Of Birth].[Tuổi 14],
-        [DIM Player].[Date Of Birth].[Tuổi 15],
-        [DIM Player].[Date Of Birth].[Tuổi 16],
-        [DIM Player].[Date Of Birth].[Tuổi 17],
-        [DIM Player].[Date Of Birth].[Tuổi 18],
-        [DIM Player].[Date Of Birth].[Tuổi 19],
-        [DIM Player].[Date Of Birth].[Tuổi 20],
-        [DIM Player].[Date Of Birth].[Tuổi 21]
-    })
-    MEMBER [DIM Player].[Date Of Birth].[22–29] AS SUM({
-        [DIM Player].[Date Of Birth].[Tuổi 22],
-        [DIM Player].[Date Of Birth].[Tuổi 23],
-        [DIM Player].[Date Of Birth].[Tuổi 24],
-        [DIM Player].[Date Of Birth].[Tuổi 25],
-        [DIM Player].[Date Of Birth].[Tuổi 26],
-        [DIM Player].[Date Of Birth].[Tuổi 27],
-        [DIM Player].[Date Of Birth].[Tuổi 28],
-        [DIM Player].[Date Of Birth].[Tuổi 29]
-    })
-    MEMBER [DIM Player].[Date Of Birth].[≥30] AS SUM({
-        [DIM Player].[Date Of Birth].[Tuổi 30],
-        [DIM Player].[Date Of Birth].[Tuổi 31],
-        [DIM Player].[Date Of Birth].[Tuổi 32],
-        [DIM Player].[Date Of Birth].[Tuổi 33],
-        [DIM Player].[Date Of Birth].[Tuổi 34],
-        [DIM Player].[Date Of Birth].[Tuổi 35],
-        [DIM Player].[Date Of Birth].[Tuổi 36],
-        [DIM Player].[Date Of Birth].[Tuổi 37],
-        [DIM Player].[Date Of Birth].[Tuổi 38],
-        [DIM Player].[Date Of Birth].[Tuổi 39],
-        [DIM Player].[Date Of Birth].[Tuổi 40],
-        [DIM Player].[Date Of Birth].[Tuổi 41],
-        [DIM Player].[Date Of Birth].[Tuổi 42],
-        [DIM Player].[Date Of Birth].[Tuổi 43],
-        [DIM Player].[Date Of Birth].[Tuổi 44],
-        [DIM Player].[Date Of Birth].[Tuổi 45]
-    })
+    MEMBER [Measures].[Home Goals] AS
+        ([Measures].[Goals], [FACT Player Match Perf].[Is Home Game].&[1])
+    MEMBER [Measures].[Away Goals] AS
+        ([Measures].[Goals], [FACT Player Match Perf].[Is Home Game].&[0])
+    MEMBER [Measures].[Home Assists] AS
+        ([Measures].[Assists], [FACT Player Match Perf].[Is Home Game].&[1])
+    MEMBER [Measures].[Away Assists] AS
+        ([Measures].[Assists], [FACT Player Match Perf].[Is Home Game].&[0])
+    MEMBER [Measures].[Avg Minutes] AS
+        IIF(
+            [Measures].[FACT Player Match Perf Count] = 0,
+            NULL,
+            [Measures].[Minutes Played] / [Measures].[FACT Player Match Perf Count]
+        ),
+        FORMAT_STRING = '0.00'
+    MEMBER [Measures].[Home Advantage Pct] AS
+        IIF(
+            [Measures].[Away Goals] = 0,
+            NULL,
+            ([Measures].[Home Goals] - [Measures].[Away Goals]) / [Measures].[Away Goals]
+        ),
+        FORMAT_STRING = '0.00%'
+    MEMBER [Measures].[Child Advantage Stdev] AS
+        IIF(
+            ISLEAF([DIM Competition].[Hierarchy].CURRENTMEMBER)
+                OR COUNT(
+                    NONEMPTY(
+                        [DIM Competition].[Hierarchy].CURRENTMEMBER.CHILDREN,
+                        [Measures].[Goals]
+                    )
+                ) <= 1,
+            NULL,
+            STDEV(
+                NONEMPTY(
+                    [DIM Competition].[Hierarchy].CURRENTMEMBER.CHILDREN,
+                    [Measures].[Goals]
+                ),
+                [Measures].[Home Advantage Pct]
+            )
+        ),
+        FORMAT_STRING = '0.00%'
+    MEMBER [Measures].[Advantage Tier] AS
+        CASE
+            WHEN [Measures].[Away Goals] = 0 THEN NULL
+            WHEN [Measures].[Home Advantage Pct] >= 0.30 THEN 'Rất cao (>=30%)'
+            WHEN [Measures].[Home Advantage Pct] >= 0.25 THEN 'Cao (25%-30%)'
+            ELSE 'Trung bình (<25%)'
+        END
 SELECT
-    { [Measures].[Goals], [Measures].[Assists], [Measures].[Average Minutes], [Measures].[FACT Player Match Perf Count] } ON COLUMNS,
-    NONEMPTY({
-        [DIM Player].[Date Of Birth].[≤21],
-        [DIM Player].[Date Of Birth].[Tuổi 14],
-        [DIM Player].[Date Of Birth].[Tuổi 15],
-        [DIM Player].[Date Of Birth].[Tuổi 16],
-        [DIM Player].[Date Of Birth].[Tuổi 17],
-        [DIM Player].[Date Of Birth].[Tuổi 18],
-        [DIM Player].[Date Of Birth].[Tuổi 19],
-        [DIM Player].[Date Of Birth].[Tuổi 20],
-        [DIM Player].[Date Of Birth].[Tuổi 21],
-        [DIM Player].[Date Of Birth].[22–29],
-        [DIM Player].[Date Of Birth].[Tuổi 22],
-        [DIM Player].[Date Of Birth].[Tuổi 23],
-        [DIM Player].[Date Of Birth].[Tuổi 24],
-        [DIM Player].[Date Of Birth].[Tuổi 25],
-        [DIM Player].[Date Of Birth].[Tuổi 26],
-        [DIM Player].[Date Of Birth].[Tuổi 27],
-        [DIM Player].[Date Of Birth].[Tuổi 28],
-        [DIM Player].[Date Of Birth].[Tuổi 29],
-        [DIM Player].[Date Of Birth].[≥30],
-        [DIM Player].[Date Of Birth].[Tuổi 30],
-        [DIM Player].[Date Of Birth].[Tuổi 31],
-        [DIM Player].[Date Of Birth].[Tuổi 32],
-        [DIM Player].[Date Of Birth].[Tuổi 33],
-        [DIM Player].[Date Of Birth].[Tuổi 34],
-        [DIM Player].[Date Of Birth].[Tuổi 35],
-        [DIM Player].[Date Of Birth].[Tuổi 36],
-        [DIM Player].[Date Of Birth].[Tuổi 37],
-        [DIM Player].[Date Of Birth].[Tuổi 38],
-        [DIM Player].[Date Of Birth].[Tuổi 39],
-        [DIM Player].[Date Of Birth].[Tuổi 40],
-        [DIM Player].[Date Of Birth].[Tuổi 41],
-        [DIM Player].[Date Of Birth].[Tuổi 42],
-        [DIM Player].[Date Of Birth].[Tuổi 43],
-        [DIM Player].[Date Of Birth].[Tuổi 44],
-        [DIM Player].[Date Of Birth].[Tuổi 45]
-    }, [Measures].[FACT Player Match Perf Count]) ON ROWS
+    {
+        [Measures].[Home Goals],
+        [Measures].[Away Goals],
+        [Measures].[Home Assists],
+        [Measures].[Away Assists],
+        [Measures].[Avg Minutes],
+        [Measures].[Home Advantage Pct],
+        [Measures].[Child Advantage Stdev],
+        [Measures].[Advantage Tier],
+        [Measures].[FACT Player Match Perf Count]
+    } ON COLUMNS,
+    [CompTree] ON ROWS
 FROM [DW Football Transfermarkt];
 ```
 
 ## 3. Kết quả đối chiếu
 
-| Nhóm tuổi | Bàn | Kiến tạo | Phút TB/lượt | Lượt ra sân |
-| --- | ---: | ---: | ---: | ---: |
-| ≤21 | 1.222 | 1.060 | 53,68 | 16.015 |
-| 22–29 | 6.525 | 4.982 | 65,42 | 69.903 |
-| ≥30 | 2.218 | 1.587 | 68,46 | 25.222 |
+| Loại giải đấu | Mã giải | Bàn nhà | Bàn khách | Kiến tạo nhà | Kiến tạo khách | Phút TB/lượt | Lợi thế sân nhà | STDEV giải con | Phân hạng | Lượt ra sân |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| domestic_league | (Tổng loại giải) | 9.961 | 7.886 | 7.600 | 6.085 | 64,31 | 26,31% | 5,82% | Cao (25%-30%) | 197.456 |
+| domestic_league | BE1 | 859 | 689 | 653 | 532 | 65,39 | 24,67% | — | Trung bình (<25%) | 16.465 |
+| domestic_league | ES1 | 1.082 | 819 | 797 | 618 | 63,24 | 32,11% | — | Rất cao (>=30%) | 23.721 |
+| domestic_league | FR1 | 979 | 856 | 723 | 637 | 64,64 | 14,37% | — | Trung bình (<25%) | 20.923 |
+| domestic_league | GB1 | 1.252 | 984 | 893 | 732 | 66,12 | 27,24% | — | Cao (25%-30%) | 22.729 |
+| domestic_league | IT1 | 1.051 | 861 | 851 | 698 | 63,15 | 22,07% | — | Trung bình (<25%) | 23.795 |
+| domestic_league | L1 | 1.097 | 809 | 924 | 671 | 63,58 | 35,60% | — | Rất cao (>=30%) | 18.938 |
+| domestic_league | NL1 | 1.042 | 838 | 795 | 642 | 64,77 | 24,34% | — | Trung bình (<25%) | 18.668 |
+| domestic_league | PO1 | 888 | 700 | 693 | 535 | 63,11 | 26,86% | — | Cao (25%-30%) | 19.094 |
+| domestic_league | SC1 | 605 | 465 | 437 | 325 | 65,98 | 30,11% | — | Rất cao (>=30%) | 11.797 |
+| domestic_league | TR1 | 1.106 | 865 | 834 | 695 | 64,15 | 27,86% | — | Cao (25%-30%) | 21.326 |
+| international_cup | (Tổng loại giải) | 391 | 300 | 304 | 259 | 65,07 | 30,33% | — | Rất cao (>=30%) | 6.950 |
+| international_cup | CL | 391 | 300 | 304 | 259 | 65,07 | 30,33% | — | Rất cao (>=30%) | 6.950 |
+| other | (Tổng loại giải) | 383 | 252 | 297 | 194 | 64,85 | 51,98% | — | Rất cao (>=30%) | 6.341 |
+| other | EL | 383 | 252 | 297 | 194 | 64,85 | 51,98% | — | Rất cao (>=30%) | 6.341 |
 
-Kết quả gồm ba dòng tổng nhóm và 28 dòng độ tuổi từ 15 đến 42. Cùng một cầu thủ có thể xuất hiện ở hai độ tuổi trong năm nếu có trận đấu trước và sau sinh nhật.
+Kết quả gồm đúng 15 dòng: 3 dòng tổng theo loại giải và 12 dòng giải đấu chi tiết có lượt ra sân (`UCOL` có 0 lượt ra sân nên được loại tự động qua `NONEMPTY`). `STDEV` dùng độ lệch chuẩn mẫu (khớp `STDEV` trong T-SQL), đạt `5,82%` cho nhóm `domestic_league` (10 giải con) và để trống ở các dòng lá hoặc loại giải chỉ có 1 giải con (`CL`, `EL`).
 
 ## 4. Kỹ thuật MDX
 
-`NONEMPTY` giữ các cặp ngày sinh và ngày thi đấu có lượt ra sân. `FILTER` xác định tuổi tròn và `SUM` tính tổng từng nhóm. Trung bình nhóm dùng tổng phút của nhóm chia tổng lượt ra sân của nhóm.
+`DESCENDANTS(..., , SELF_AND_AFTER)` duyệt cây phân cấp từ cấp `Competition Type` xuống cấp lá `Competition ID` mà vẫn giữ các dòng cha tổng hợp, kết hợp `NONEMPTY` để loại giải không phát sinh lượt ra sân. `ISLEAF` và `.CHILDREN` phân biệt dòng tổng loại giải với dòng giải đấu chi tiết, `COUNT` kiểm tra số giải con hợp lệ trước khi tính độ lệch chuẩn mẫu `STDEV`, còn `IIF` và `CASE WHEN` xử lý chia cho 0 và phân hạng lợi thế sân nhà.
 
 Xem phân loại OLAP và độ khó của câu này trong [bảng đối chiếu 15 câu](danh_gia_15_truy_van.md).

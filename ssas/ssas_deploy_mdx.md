@@ -12,7 +12,7 @@ Triển khai (**Deploy & Process**) dự án `SSAS_Football_Transfermarkt` lên 
 
 Mở [solution của project SSAS](../do_an/SSAS_Football_Transfermarkt/SSAS_Football_Transfermarkt.slnx) bằng Visual Studio có Analysis Services Projects, hoặc mở [file dự án](../do_an/SSAS_Football_Transfermarkt/SSAS_Football_Transfermarkt.dwproj). Project nạp `DW Football Transfermarkt 1.cube`. `Data Source` và `Connection Mapping` giữ cấu hình của máy nguồn. Nếu triển khai trên máy khác, đặt cả hai về SQL Server đã nạp kho `DW_Football_Transfermarkt` và chọn OLE DB provider có trên máy đó.
 
-Kho nguồn dùng `DIM_Game.Season` theo nhãn `2022/2023`, `2023/2024` cùng các trường HLV nhà và khách. Các câu MDX tính tuổi, nhóm ngày sinh và các chỉ số bổ sung trực tiếp khi chạy.
+Kho nguồn dùng `DIM_Game.Season` theo nhãn `2022/2023`, `2023/2024` cùng các trường HLV nhà và khách. Các câu MDX tính nhóm ngày sinh, lợi thế sân nhà và các chỉ số bổ sung trực tiếp khi chạy.
 
 1. Trong Solution Explorer, bấm phải vào **`SSAS_Football_Transfermarkt`** $\rightarrow$ **Properties** $\rightarrow$ **Deployment**:
    - **Server**: `localhost` (hoặc tên instance SSAS cục bộ).
@@ -69,7 +69,7 @@ Chi tiết đầy đủ T-SQL đối chiếu, hướng dẫn Cube Browser, Excel
 | **01** | [query_01.md](../mdx/query_01.md) | `FACT Player Match Perf` | Top 10 ghi bàn GB1 2023/2024 (Haaland: 27 bàn) |
 | **02** | [query_02.md](../mdx/query_02.md) | `FACT Player Match Perf` | 10 dòng năm + 40 dòng quý |
 | **03** | [query_03.md](../mdx/query_03.md) | `FACT Player Match Perf` | 99 cầu thủ đạt `Goal Contributions > 20` mùa 2023/2024 |
-| **04** | [query_04.md](../mdx/query_04.md) | `FACT Player Match Perf` | 3 nhóm và 28 tuổi chi tiết |
+| **04** | [query_04.md](../mdx/query_04.md) | `FACT Player Match Perf` | 15 dòng (3 loại giải + 12 giải), STDEV VĐQG 5,82% |
 | **05** | [query_05.md](../mdx/query_05.md) | `FACT Player Match Perf` | 5 vị trí × 3 nhóm chân thuận |
 | **06** | [query_06.md](../mdx/query_06.md) | `FACT Player Match Perf` | 4 tuyến chính (chiều cao TB trên cầu thủ duy nhất) |
 | **07** | [query_07.md](../mdx/query_07.md) | `FACT Player Match Perf` | 18 quốc tịch, chiếm 80,43% |
