@@ -35,45 +35,19 @@ ORDER BY Total_Goals DESC, p.Player_ID ASC;
 
 ---
 
-## 2. Hướng dẫn thực thi đồng quy trên 3 công cụ
+## 2. Thực thi trên SSAS
 
-### 2.1. Sử dụng Cube Browser (Visual Studio / SSDT)
-- Mở Cube `DW Football Transfermarkt.cube` → tab **Browser** → bật **Design Mode**.
-- Dòng 1 Filter Pane: Dimension = `DIM Competition`, Hierarchy = `Competition ID`, Operator = `Equal`, tích chọn `GB1`.
-- Dòng 2 Filter Pane: Dimension = `DIM Game`, Hierarchy = `Season`, Operator = `Equal`, tích chọn `2023/2024`.
-- Dòng 3 Filter Pane: Dimension = `DIM Player`, Hierarchy = `Player ID`, Operator = `Custom`, dán biểu thức `TOPCOUNT` bên dưới vào Expression Builder.
-- Kéo `DIM Player → Player ID` (hiển thị `Player_Name`) và `DIM Competition → Competition Name` vào **Rows**; kéo `Measures → Goals` vào **Values** → bấm **Click to execute the query**.
+### 2.1. Cube Browser trong SSDT
 
-```mdx
-TOPCOUNT(
-    NONEMPTY(
-        [DIM Player].[Player ID].[Player ID].MEMBERS,
-        (
-            [Measures].[Goals],
-            [DIM Competition].[Competition ID].&[GB1],
-            [DIM Game].[Season].&[2023/2024]
-        )
-    ),
-    10,
-    (
-        [Measures].[Goals],
-        [DIM Competition].[Competition ID].&[GB1],
-        [DIM Game].[Season].&[2023/2024]
-    )
-)
-```
+Trong `DW Football Transfermarkt 1.cube`, mở **Browser → Design Mode**. Lọc `DIM Competition → Competition ID = GB1` và `DIM Game → Season = 2023/2024`. Đưa `Player ID` vào Rows và `Goals` vào Values, rồi áp dụng Top 10 theo bàn thắng.
 
-### 2.2. Sử dụng PivotTable trong Microsoft Excel
-> **Kết nối chuẩn:** Vào **Data $\rightarrow$ Get Data $\rightarrow$ From Database $\rightarrow$ From Analysis Services**, chọn server `localhost`, database `SSAS_Football_Transfermarkt`, Cube `DW Football Transfermarkt`.
+### 2.2. PivotTable trong Excel
 
-- Kết nối Excel tới `SSAS_Football_Transfermarkt` → Cube `DW Football Transfermarkt`, đặt PivotTable tại `Sheet1!$A$3`.
-- Kéo `DIM Competition → Competition ID` và `DIM Game → Season` vào **Filters**; kéo `DIM Player → Player ID` vào **Rows**; kéo `Goals` vào **Values**.
-- Chọn `Competition ID = GB1` và `Season = 2023/2024`.
-- Tại `Row Labels` → **Value Filters → Top 10…** → `Top 10 Items by Goals`, sắp xếp giảm dần theo `Goals` (dùng **Create Set Using MDX…** nếu cần cắt đúng 10 dòng khi có đồng hạng).
+Kết nối Excel với cube `DW Football Transfermarkt`. Đặt `Competition ID` và `Season` trong Filters, `Player ID` trong Rows và `Goals` trong Values. Chọn `GB1`, `2023/2024` rồi áp dụng **Value Filters → Top 10** theo `Goals`. Kết quả mục 2.3 có cả tên và mã cầu thủ.
 
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- Lát cắt dùng đúng khóa giải `GB1` và khóa mùa chuỗi `2023/2024` trong `DIM Game`.
-- `TOPCOUNT` xếp theo bàn thắng. Trục hàng trả tên và khóa cầu thủ qua `MEMBER_CAPTION` và `KEY0`. `EXISTS` xác định tên giải từ mã `GB1`.
+### 2.3. Truy vấn MDX trong SSMS
+
+`TOPCOUNT` xếp theo bàn trong lát cắt giải `GB1` và mùa `2023/2024`. `KEY0` trả mã cầu thủ, thuộc tính `Player Name` trả nhãn tên.
 
 ```mdx
 WITH MEMBER [Measures].[Competition Name] AS
@@ -94,15 +68,14 @@ SELECT
         ),
         10,
         [Measures].[Goals]
-    ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0 ON ROWS
+    ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0,
+            [DIM Player].[Player ID].[Player Name] ON ROWS
 FROM [DW Football Transfermarkt]
 WHERE (
     [DIM Competition].[Competition ID].&[GB1],
     [DIM Game].[Season].&[2023/2024]
 );
 ```
-
----
 
 ## 3. Bảng số liệu đối chiếu thực tế & Nhận xét
 

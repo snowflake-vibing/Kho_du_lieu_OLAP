@@ -34,16 +34,27 @@ ORDER BY v.Stadium_Seats DESC, g.Stadium, c.Club_ID;
 
 ### 2.1. Cube Browser trong SSDT
 
-Đặt `DIM Game → Stadium` và `DIM Home Club → Club ID` trên hàng. Thêm `Official Match Count` và `Total Match Goals` để kiểm tra số trận và bàn.
+Đặt `DIM Game → Stadium` và `Home Club → Club ID` trên Rows, rồi thêm `Official Match Count`. Mục 2.3 ghép tên sân ghi trong trận với hồ sơ sức chứa và cộng tỷ số chính thức của hai đội.
 
 ### 2.2. PivotTable trong Excel
 
-Dùng kết quả SSMS làm nguồn cho PivotTable để giữ đúng cặp tên sân và sức chứa. Nếu tổng hợp theo sân, dùng `MAX` cho sức chứa và `SUM` cho số trận hoặc bàn.
+Dùng kết quả SSMS làm nguồn PivotTable để giữ đúng cặp tên sân và sức chứa. Khi tổng hợp theo sân, lấy `MAX` cho sức chứa và `SUM` cho số trận hoặc bàn.
 
 ### 2.3. Truy vấn MDX trong SSMS
 
+`EXISTING` giữ các mã trận thuộc sân đang xét. `Official Match Count` lọc tiếp theo đội chủ nhà, và tỷ số lấy từ khóa bàn thắng của từng trận.
+
 ```mdx
 WITH
+    MEMBER [Measures].[Home Score] AS
+        SUM(EXISTING [DIM Game].[Home Club Goals].[Home Club Goals].MEMBERS,
+            [DIM Game].[Home Club Goals].CURRENTMEMBER.PROPERTIES('KEY0', TYPED))
+    MEMBER [Measures].[Away Score] AS
+        SUM(EXISTING [DIM Game].[Away Club Goals].[Away Club Goals].MEMBERS,
+            [DIM Game].[Away Club Goals].CURRENTMEMBER.PROPERTIES('KEY0', TYPED))
+    MEMBER [Measures].[Total Match Goals] AS
+        SUM(NONEMPTY(EXISTING [DIM Game].[Game ID].[Game ID].MEMBERS, [Measures].[Official Match Count]),
+            [Measures].[Home Score] + [Measures].[Away Score])
     SET [LargeVenueProfiles] AS
         CROSSJOIN(
             EXCEPT(
@@ -81,15 +92,16 @@ SELECT
             CROSSJOIN(
                 [KnownLargeGameVenues],
                 EXCEPT(
-                    [DIM Home Club].[Club ID].[Club ID].MEMBERS,
-                    { [DIM Home Club].[Club ID].UNKNOWNMEMBER }
+                    [Home Club].[Club ID].[Club ID].MEMBERS,
+                    { [Home Club].[Club ID].UNKNOWNMEMBER }
                 )
             ),
             [Measures].[Official Match Count]
         ),
         [Measures].[Venue Stadium Seats],
         BDESC
-    ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0 ON ROWS
+    ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0,
+            [Home Club].[Club ID].[Club Name] ON ROWS
 FROM [DW Football Transfermarkt];
 ```
 

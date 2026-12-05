@@ -56,13 +56,15 @@ ORDER BY tc.Year_Goals DESC, r.Club_ID, r.[Quarter];
 
 ### 2.1. Cube Browser trong SSDT
 
-Kéo `Club ID` và `DIM Time → Hierarchy` lên hàng, `Goals` vào Values. Giới hạn ở năm 2023. Mở nút 2023 để hiện các quý.
+Kéo `DIM Club → Club ID` và `DIM Time → Hierarchy` vào Rows, `Goals` vào Values. Lọc năm 2023 và mở cấp quý. Dùng mục 2.3 để cố định đúng danh sách Top 10 ở cấp năm và tính tăng trưởng.
 
 ### 2.2. PivotTable trong Excel
 
-Đặt CLB trên hàng, dùng phân cấp lịch mở từ năm xuống quý và chốt danh sách CLB ở cấp năm. Có thể đưa kết quả SSMS vào Excel để giữ nguyên thứ hạng và công thức tăng trưởng cho từng CLB.
+Dùng phân cấp lịch trên Columns để mở từ năm xuống quý. Dùng kết quả SSMS làm nguồn PivotTable để giữ cùng 10 CLB cho toàn năm và các tỷ lệ tăng trưởng đã tính.
 
 ### 2.3. Truy vấn MDX trong SSMS
+
+`DRILLDOWNLEVEL` mở năm 2023 xuống quý. Thứ hạng CLB lấy từ tổng của cả năm. So sánh chỉ thực hiện với quý liền trước trong cùng năm.
 
 ```mdx
 WITH
@@ -79,7 +81,7 @@ WITH
                     [DIM Club].[Club ID].[Club ID].MEMBERS,
                     { [DIM Club].[Club ID].UNKNOWNMEMBER }
                 ),
-                ( [Measures].[Appearance Count], [Year2023].ITEM(0) )
+                ( [Measures].[FACT Player Match Perf Count], [Year2023].ITEM(0) )
             ),
             10,
             [Measures].[2023 Club Rank Score]
@@ -101,8 +103,9 @@ WITH
         FORMAT_STRING = '0.00%'
 SELECT
     { [Measures].[Goals], [Measures].[QoQ Goals Growth] } ON COLUMNS,
-    NONEMPTY(CROSSJOIN([TopClubs], [YearAndQuarters]), [Measures].[Appearance Count])
-        DIMENSION PROPERTIES MEMBER_CAPTION, KEY0, MEMBER_UNIQUE_NAME ON ROWS
+    NONEMPTY(CROSSJOIN([TopClubs], [YearAndQuarters]), [Measures].[FACT Player Match Perf Count])
+        DIMENSION PROPERTIES MEMBER_CAPTION, KEY0, MEMBER_UNIQUE_NAME,
+            [DIM Club].[Club ID].[Club Name] ON ROWS
 FROM [DW Football Transfermarkt];
 ```
 

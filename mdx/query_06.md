@@ -52,27 +52,42 @@ ORDER BY pr.Total_Goals DESC;
 
 ---
 
-## 2. Hướng dẫn thực thi đồng quy trên 3 công cụ
+## 2. Thực thi trên SSAS
 
-### 2.1. Sử dụng Cube Browser (Visual Studio / SSDT)
-- Mở tab **Browser** ở chế độ **Design Mode**.
-- Filter Pane: `DIM Player → Main Position`, Operator = `In`, chọn `Attack`, `Midfield`, `Defender` và `Goalkeeper`.
-- Kéo `Main Position` vào **Rows**; kéo `Avg Height Cm`, `Max Height Cm`, `Min Height Cm`, `Goals`, `Yellow Cards` vào **Values** → bấm **Click to execute the query**.
+### 2.1. Cube Browser trong SSDT
 
-### 2.2. Sử dụng PivotTable trong Microsoft Excel
-> **Kết nối chuẩn:** Vào **Data $\rightarrow$ Get Data $\rightarrow$ From Database $\rightarrow$ From Analysis Services**, chọn server `localhost`, database `SSAS_Football_Transfermarkt`, Cube `DW Football Transfermarkt`.
+Đưa `DIM Player → Main Position` vào Rows và thêm `Goals`, `Yellow Cards` vào Values. Chọn bốn tuyến hợp lệ. Mục 2.3 tính chiều cao trên từng `Player ID` có lượt ra sân và chiều cao hợp lệ.
 
-- Đặt PivotTable tại `Sheet1!$AC$3`.
-- Kéo `Main Position` vào **Rows**; kéo 5 độ đo `Avg Height Cm`, `Max Height Cm`, `Min Height Cm`, `Goals`, `Yellow Cards` vào **Values**.
-- Bỏ tích `Missing` và `Unknown` trên `Row Labels` và sắp xếp giảm dần theo `Goals`.
+### 2.2. PivotTable trong Excel
 
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- Ba độ đo chiều cao dùng `EXISTING` và `CROSSJOIN` ở cấp cầu thủ duy nhất. Chỉ tính cầu thủ có lượt ra sân và chiều cao hợp lệ.
-- Loại `Missing` và thành viên `UNKNOWNMEMBER` của `Main Position` rồi sắp theo bàn thắng.
+Chạy MDX ở mục 2.3 rồi dùng bảng kết quả làm nguồn PivotTable để giữ các độ đo và điều kiện được tính trong truy vấn.
+
+### 2.3. Truy vấn MDX trong SSMS
+
+`EXISTING` giới hạn tập cầu thủ có chiều cao hợp lệ theo tuyến đang xét. `Player ID` giữ mỗi người riêng biệt để lượt ra sân lặp lại không làm lệch trung bình.
 
 ```mdx
+WITH
+    SET [PlayerHeights] AS
+        NONEMPTY(
+            CROSSJOIN([DIM Player].[Player ID].[Player ID].MEMBERS,
+                FILTER([DIM Player].[Height In Cm].[Height In Cm].MEMBERS,
+                    VBA!Val([DIM Player].[Height In Cm].CURRENTMEMBER.NAME) > 0)),
+            [Measures].[FACT Player Match Perf Count]
+        )
+    MEMBER [Measures].[Known Height Players] AS COUNT(EXISTING [PlayerHeights])
+    MEMBER [Measures].[Avg Height Cm] AS
+        AVG(EXISTING [PlayerHeights],
+            VBA!Val([DIM Player].[Height In Cm].CURRENTMEMBER.NAME))
+    MEMBER [Measures].[Max Height Cm] AS
+        MAX(EXISTING [PlayerHeights],
+            VBA!Val([DIM Player].[Height In Cm].CURRENTMEMBER.NAME))
+    MEMBER [Measures].[Min Height Cm] AS
+        MIN(EXISTING [PlayerHeights],
+            VBA!Val([DIM Player].[Height In Cm].CURRENTMEMBER.NAME))
 SELECT
     {
+        [Measures].[Known Height Players],
         [Measures].[Avg Height Cm],
         [Measures].[Max Height Cm],
         [Measures].[Min Height Cm],
@@ -90,8 +105,6 @@ SELECT
     ) ON ROWS
 FROM [DW Football Transfermarkt];
 ```
-
----
 
 ## 3. Bảng số liệu đối chiếu thực tế & Nhận xét
 

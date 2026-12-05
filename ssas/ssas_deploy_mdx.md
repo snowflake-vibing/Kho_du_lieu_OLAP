@@ -10,9 +10,9 @@ Triển khai (**Deploy & Process**) dự án `SSAS_Football_Transfermarkt` lên 
 
 ## 2. BƯỚC 1: DEPLOY VÀ PROCESS SSAS CUBE
 
-Mở [solution của project SSAS](../do_an/SSAS_Football_Transfermarkt/SSAS_Football_Transfermarkt.sln) bằng Visual Studio có Analysis Services Projects. Data Source dùng Microsoft OLE DB Driver for SQL Server và trỏ tới kho `DW_Football_Transfermarkt` đã nạp theo [hướng dẫn SSIS](../ssis/ssis_main.md). Mặc định `lpc:localhost` dùng khi SQL Server và SSAS cùng máy. Nếu chạy khác máy hoặc instance, cập nhật Data Source và Connection Mapping theo máy chủ SQL tương ứng.
+Mở [solution của project SSAS](../do_an/SSAS_Football_Transfermarkt/SSAS_Football_Transfermarkt.slnx) bằng Visual Studio có Analysis Services Projects, hoặc mở [file dự án](../do_an/SSAS_Football_Transfermarkt/SSAS_Football_Transfermarkt.dwproj). Project nạp `DW Football Transfermarkt 1.cube`. `Data Source` và `Connection Mapping` giữ cấu hình của máy nguồn. Nếu triển khai trên máy khác, đặt cả hai về SQL Server đã nạp kho `DW_Football_Transfermarkt` và chọn OLE DB provider có trên máy đó.
 
-Kho nguồn cần có `DIM_Game.Season` theo nhãn `2022/2023`, `2023/2024` và các trường `Home_Club_Manager_Name`, `Away_Club_Manager_Name`. Project tự tính tuổi tại trận, cờ ngày sinh và số liệu cấp đội–trận trong DSV.
+Kho nguồn dùng `DIM_Game.Season` theo nhãn `2022/2023`, `2023/2024` cùng các trường HLV nhà và khách. Các câu MDX tính tuổi, nhóm ngày sinh và các chỉ số bổ sung trực tiếp khi chạy.
 
 1. Trong Solution Explorer, bấm phải vào **`SSAS_Football_Transfermarkt`** $\rightarrow$ **Properties** $\rightarrow$ **Deployment**:
    - **Server**: `localhost` (hoặc tên instance SSAS cục bộ).
@@ -29,11 +29,16 @@ Kho nguồn cần có `DIM_Game.Season` theo nhãn `2022/2023`, `2023/2024` và 
 Mở **SQL Server Management Studio (SSMS)** $\rightarrow$ kết nối **Analysis Services** $\rightarrow$ bấm phải Cube **`DW Football Transfermarkt`** $\rightarrow$ **New Query $\rightarrow$ MDX** và chạy lệnh đối soát:
 
 ```mdx
+WITH
+    MEMBER [Measures].[Distinct Player Count] AS
+        COUNT(NONEMPTY(
+            [DIM Player].[Player ID].[Player ID].MEMBERS,
+            [Measures].[FACT Player Match Perf Count]
+        ))
 SELECT
     {
         [Measures].[Official Match Count],
-        [Measures].[Official Team Match Count],
-        [Measures].[Appearance Count],
+        [Measures].[FACT Player Match Perf Count],
         [Measures].[Distinct Player Count],
         [Measures].[Minutes Played],
         [Measures].[Goals],
@@ -51,7 +56,7 @@ FROM [DW Football Transfermarkt];
 | 2023/2024 | 3.589 | 104.466 | 5.239 | 6.714.184 | 9.610 | 7.399 | 14.216 | 372 |
 | **Tổng toàn kho** | **7.280** | **210.747** | **7.069** | **13.562.727** | **19.173** | **14.739** | **28.694** | **827** |
 
-> **Lưu ý về giải `UCOL`:** `DIM_Game` có 282 trận của giải `UCOL` (141 trận mùa 2022/2023 và 141 trận mùa 2023/2024), nhưng `FACT_Player_Match_Perf` có 0 lượt ra sân của giải này. Nhờ tách 4 Measure Groups riêng biệt, thống kê cấp trận giữ đủ 7.280 trận trong khi thống kê cầu thủ phản ánh đúng 210.747 lượt ra sân.
+> **Lưu ý về giải `UCOL`:** `DIM_Game` có 282 trận của giải `UCOL` (141 trận mùa 2022/2023 và 141 trận mùa 2023/2024), nhưng `FACT_Player_Match_Perf` có 0 lượt ra sân của giải này. Với hai measure group `DIM Game` và `FACT Player Match Perf`, thống kê cấp trận giữ đủ 7.280 trận trong khi thống kê cầu thủ phản ánh đúng 210.747 lượt ra sân.
 
 ---
 
@@ -64,16 +69,16 @@ Chi tiết đầy đủ T-SQL đối chiếu, hướng dẫn Cube Browser, Excel
 | **01** | [query_01.md](../mdx/query_01.md) | `FACT Player Match Perf` | Top 10 ghi bàn GB1 2023/2024 (Haaland: 27 bàn) |
 | **02** | [query_02.md](../mdx/query_02.md) | `FACT Player Match Perf` | 10 dòng năm + 40 dòng quý |
 | **03** | [query_03.md](../mdx/query_03.md) | `FACT Player Match Perf` | 99 cầu thủ đạt `Goal Contributions > 20` mùa 2023/2024 |
-| **04** | [query_04.md](../mdx/query_04.md) | `FACT Player Match Perf + Context` | 3 nhóm và 28 tuổi chi tiết |
+| **04** | [query_04.md](../mdx/query_04.md) | `FACT Player Match Perf` | 3 nhóm và 28 tuổi chi tiết |
 | **05** | [query_05.md](../mdx/query_05.md) | `FACT Player Match Perf` | 5 vị trí × 3 nhóm chân thuận |
 | **06** | [query_06.md](../mdx/query_06.md) | `FACT Player Match Perf` | 4 tuyến chính (chiều cao TB trên cầu thủ duy nhất) |
 | **07** | [query_07.md](../mdx/query_07.md) | `FACT Player Match Perf` | 18 quốc tịch, chiếm 80,43% |
 | **08** | [query_08.md](../mdx/query_08.md) | `FACT Player Match Perf` | Top 10 `Goals Per 90` (`≥ 900` phút, xếp theo tỷ lệ chưa làm tròn) |
 | **09** | [query_09.md](../mdx/query_09.md) | `FACT Player Match Perf` | 16 CLB × 2 nhóm ngày |
-| **10** | [query_10.md](../mdx/query_10.md) | `FACT Club Match Official` | Real Madrid (`418`): 101 trận, 216 bàn chính thức, 92 cặp |
-| **11** | [query_11.md](../mdx/query_11.md) | `DIM Game + DIM Home Club` | 20 sân, 27 cặp sân–CLB, 904 trận và 2.830 bàn |
-| **12** | [query_12.md](../mdx/query_12.md) | `FACT Player Match Perf + Context` | 937 tổ hợp CLB–HLV–năm |
-| **13** | [query_13.md](../mdx/query_13.md) | `FACT Player Match Perf` + `Distinct` | 235 CLB ra sân theo `Squad_Size` (8 CLB bổ sung `Unknown`) |
+| **10** | [query_10.md](../mdx/query_10.md) | `DIM Game` + `FACT Player Match Perf` | Real Madrid (`418`): 101 trận, 216 bàn chính thức, 92 cặp |
+| **11** | [query_11.md](../mdx/query_11.md) | `DIM Game` + `Home Club` | 20 sân, 27 cặp sân–CLB, 904 trận và 2.830 bàn |
+| **12** | [query_12.md](../mdx/query_12.md) | `FACT Player Match Perf` | 937 tổ hợp CLB–HLV–năm |
+| **13** | [query_13.md](../mdx/query_13.md) | `FACT Player Match Perf` | 235 CLB ra sân theo `Squad_Size` (8 CLB bổ sung `Unknown`) |
 | **14** | [query_14.md](../mdx/query_14.md) | `DIM Game` + `Home/Away Club` | 1.196 trận đấu ≥ 5 bàn thắng (tối đa 10 bàn) |
 | **15** | [query_15.md](../mdx/query_15.md) | `FACT Player Match Perf` | 676 cầu thủ sinh từ 01/01/2004 trên 441 ngày (403 bàn) |
 
@@ -82,7 +87,7 @@ Chi tiết đầy đủ T-SQL đối chiếu, hướng dẫn Cube Browser, Excel
 ## 5. KẾT NỐI NHANH CUBE BROWSER & EXCEL PIVOTTABLE
 
 1. **Cube Browser (Visual Studio / SSDT)**:
-   - Mở `DW Football Transfermarkt.cube` $\rightarrow$ tab **Browser** $\rightarrow$ bật **Design Mode**.
+   - Mở `DW Football Transfermarkt 1.cube` $\rightarrow$ tab **Browser** $\rightarrow$ bật **Design Mode**.
    - Các bộ lọc số học hoặc tập hợp phức tạp sử dụng toán tử **`Custom`** với biểu thức MDX (chỉ dùng các toán tử thực sự có sẵn trong SSDT: `Equal`, `Not Equal`, `In`, `Not In`, `Contains`, `Begins With`, `Range`, `Custom`).
 2. **Excel PivotTable**:
    - Vào **Data $\rightarrow$ Get Data $\rightarrow$ From Database $\rightarrow$ From Analysis Services**.

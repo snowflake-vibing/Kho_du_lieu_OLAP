@@ -1,5 +1,5 @@
 # MDX Query 13: Tổng số lượt ra sân và số lượng cầu thủ của các CLB theo quy mô đội hình
-## (Kết hợp `Appearance Count` và `Distinct Player Count` (`DistinctCount` Measure Group))
+## (Đếm lượt và cầu thủ duy nhất trên `FACT Player Match Perf`)
 
 ---
 
@@ -7,9 +7,9 @@
 
 * **Nội dung truy vấn (Mục 1.3 Chương 1):** 13. Thống kê tổng số lượt ra sân thi đấu (Appearance_ID) và số lượng cầu thủ (Player_ID) của các câu lạc bộ (Club_Name) phân theo quy mô số lượng cầu thủ đăng ký trong đội hình (Squad_Size).
   *[Thuộc tính: Appearance_ID, Player_ID, Squad_Size, Club_Name]*
-* **Cấp độ dữ liệu (Grain):** `FACT Player Match Perf` + `FACT Player Distinct`
-* **Đối tượng phân tích:** CLB (`DIM_Club.Club_ID`, `Squad_Size`), Lượt ra sân (`FACT_Player_Match_Perf`, `FACT Player Distinct`).
-* **Thuộc tính & Thước đo trong Cube:** `[DIM Club].[Club ID]`, `[DIM Club].[Squad Size]`, `[Measures].[Appearance Count]`, `[Measures].[Distinct Player Count]`.
+* **Cấp độ dữ liệu (Grain):** `FACT Player Match Perf`
+* **Đối tượng phân tích:** CLB (`DIM_Club.Club_ID`, `Squad_Size`), Lượt ra sân (`FACT_Player_Match_Perf`).
+* **Thuộc tính & Thước đo trong Cube:** `[DIM Club].[Club ID]`, `[DIM Club].[Squad Size]`, `[Measures].[FACT Player Match Perf Count]`, `[Measures].[Distinct Player Count]`.
 
 ### Truy vấn T-SQL đối chiếu trên `DW_Football_Transfermarkt`
 ```sql
@@ -30,28 +30,30 @@ ORDER BY Appearance_Count DESC, c.Club_ID ASC;
 
 ---
 
-## 2. Hướng dẫn thực thi đồng quy trên 3 công cụ
+## 2. Thực thi trên SSAS
 
-### 2.1. Sử dụng Cube Browser (Visual Studio / SSDT)
-- Mở tab **Browser** ở chế độ **Design Mode**.
-- Kéo `DIM Club → Squad Size` và `DIM Club → Club ID` vào **Rows**; kéo `Appearance Count` và `Distinct Player Count` vào **Values** → bấm **Click to execute the query**.
-- (Tùy chọn) Nếu chỉ phân tích các CLB có `Squad_Size` từ CSV gốc, lọc `DIM Club → Squad Size Not Equal Unknown`.
+### 2.1. Cube Browser trong SSDT
 
-### 2.2. Sử dụng PivotTable trong Microsoft Excel
-> **Kết nối chuẩn:** Vào **Data $\rightarrow$ Get Data $\rightarrow$ From Database $\rightarrow$ From Analysis Services**, chọn server `localhost`, database `SSAS_Football_Transfermarkt`, Cube `DW Football Transfermarkt`.
+Đưa `DIM Club → Club ID` và `Squad Size` vào Rows, rồi thêm `FACT Player Match Perf Count`. Mục 2.3 đếm thêm cầu thủ duy nhất theo từng CLB và giữ các CLB thiếu dữ liệu quy mô đội hình.
 
-- Đặt PivotTable tại `Sheet1!$BL$3`.
-- Kéo `DIM Club → Squad Size` và `Club ID` vào **Rows**; kéo `Appearance Count` và `Distinct Player Count` vào **Values**.
-- Bật Tabular Form và sắp xếp giảm dần theo `Appearance Count`.
+### 2.2. PivotTable trong Excel
 
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- `Appearance Count` đếm lượt và `Distinct Player Count` đếm cầu thủ duy nhất theo CLB.
-- Loại CLB không xác định và giữ thành viên `Unknown` của `Squad Size` để các CLB thiếu hồ sơ đội hình vẫn được tính.
+Chạy MDX ở mục 2.3 rồi dùng bảng kết quả làm nguồn PivotTable để giữ các độ đo và điều kiện được tính trong truy vấn.
+
+### 2.3. Truy vấn MDX trong SSMS
+
+`FACT Player Match Perf Count` đếm lượt. `COUNT(NONEMPTY(...))` đếm mỗi `Player ID` có lượt ra sân một lần trong ngữ cảnh từng CLB.
 
 ```mdx
+WITH
+    MEMBER [Measures].[Distinct Player Count] AS
+        COUNT(NONEMPTY(
+            [DIM Player].[Player ID].[Player ID].MEMBERS,
+            [Measures].[FACT Player Match Perf Count]
+        ))
 SELECT
     {
-        [Measures].[Appearance Count],
+        [Measures].[FACT Player Match Perf Count],
         [Measures].[Distinct Player Count]
     } ON COLUMNS,
     ORDER(
@@ -63,15 +65,14 @@ SELECT
                 ),
                 [DIM Club].[Squad Size].[Squad Size].MEMBERS
             ),
-            [Measures].[Appearance Count]
+            [Measures].[FACT Player Match Perf Count]
         ),
-        [Measures].[Appearance Count],
+        [Measures].[FACT Player Match Perf Count],
         BDESC
-    ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0 ON ROWS
+    ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0,
+            [DIM Club].[Club ID].[Club Name] ON ROWS
 FROM [DW Football Transfermarkt];
 ```
-
----
 
 ## 3. Bảng số liệu đối chiếu thực tế & Nhận xét
 

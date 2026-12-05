@@ -1,5 +1,5 @@
 # MDX Query 10: Bàn thắng chính thức của Real Madrid (Club_ID = 418) trước từng đối thủ theo quý
-## (Truy vấn cấp đội – trận trên Measure Group `FACT Club Match Official` và `DIM Opponent Club`)
+## (Tỷ số từ `DIM Game`, quý và đối thủ từ lượt ra sân)
 
 ---
 
@@ -7,9 +7,9 @@
 
 * **Nội dung truy vấn (Mục 1.3 Chương 1):** 10. Thống kê tổng số bàn thắng của Real Madrid (Club_ID = 418) trước từng đối thủ theo quý của từng năm. Dùng tỷ số sau thời gian thi đấu, kể cả hiệp phụ, và loại bàn luân lưu. Tính mỗi trận một lần theo vai trò sân nhà hoặc sân khách của Real Madrid.
   *[Thuộc tính: Game_ID, Club_ID, Club_Name, Home_Club_ID, Away_Club_ID, Home_Club_Goals, Away_Club_Goals, Date, Full_Date, Year, Quarter]*
-* **Cấp độ dữ liệu (Grain):** `FACT Club Match Official` (Đội – Trận: 14.560 dòng)
-* **Đối tượng phân tích:** Named Query `FACT_Club_Match_Official` (từ `DIM_Game`), CLB chính (`DIM_Club`), CLB đối thủ (`DIM_Opponent_Club`), Thời gian (`DIM_Time.Year`, `DIM_Time.Quarter`).
-* **Thuộc tính & Thước đo trong Cube:** `[DIM Club].[Club ID]`, `[DIM Opponent Club].[Club ID]`, `[DIM Time].[Year]`, `[DIM Time].[Quarter]`, `[Measures].[Official Team Match Count]`, `[Measures].[Official Team Goals]`.
+* **Cấp độ dữ liệu (Grain):** Một trận của Real Madrid, tổng hợp theo năm–quý và đối thủ.
+* **Đối tượng phân tích:** `DIM Game`, `DIM Club`, `Opponent Club` và `DIM Time`.
+* **Mã MDX** định nghĩa `Official Team Match Count` và `Official Team Goals` theo ngữ cảnh từng quý và đối thủ.
 
 ### Truy vấn T-SQL đối chiếu trên `DW_Football_Transfermarkt`
 ```sql
@@ -51,55 +51,60 @@ ORDER BY Official_Team_Goals DESC, t.[Year] ASC, t.[Quarter] ASC, opp.Club_ID AS
 
 ---
 
-## 2. Hướng dẫn thực thi đồng quy trên 3 công cụ
+## 2. Thực thi trên SSAS
 
-### 2.1. Sử dụng Cube Browser (Visual Studio / SSDT)
-- Mở tab **Browser** ở chế độ **Design Mode**.
-- Filter Pane: `DIM Club → Club ID`, Operator = `Equal`, tìm chọn `Real Madrid` (`418`).
-- Kéo `DIM Time → Year`, `DIM Time → Quarter` và `DIM Opponent Club → Club ID` vào **Rows**; kéo `Official Team Match Count` và `Official Team Goals` vào **Values** → bấm **Click to execute the query**.
+### 2.1. Cube Browser trong SSDT
 
-### 2.2. Sử dụng PivotTable trong Microsoft Excel
-> **Kết nối chuẩn:** Vào **Data $\rightarrow$ Get Data $\rightarrow$ From Database $\rightarrow$ From Analysis Services**, chọn server `localhost`, database `SSAS_Football_Transfermarkt`, Cube `DW Football Transfermarkt`.
+Lọc `DIM Club → Club ID = 418`. Xem `DIM Time → Quarter`, `Opponent Club → Club ID`, `DIM Game → Game ID` và `FACT Player Match Perf → Is Home Game` cùng số lượt ra sân. Dùng mục 2.3 để gộp theo năm–quý và đối thủ bằng tỷ số chính thức.
 
-- Đặt PivotTable tại `Sheet1!$AW$3`.
-- Kéo `DIM Club → Club ID` vào **Filters** (`Real Madrid`); kéo `Year`, `Quarter` và `DIM Opponent Club → Club ID` vào **Rows**; kéo `Official Team Match Count` và `Official Team Goals` vào **Values**.
-- Chỉnh **Report Layout → Show in Tabular Form** và sắp xếp giảm dần theo `Official Team Goals`.
+### 2.2. PivotTable trong Excel
 
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- Lát cắt cố định Real Madrid (`Club_ID = 418`). Trục hàng kết hợp `Year`, `Quarter` và đối thủ. SSAS giữ các cặp năm–quý tồn tại trong cùng chiều thời gian. `KEY0` xuất mã đối thủ.
-- Số bàn lấy từ tỷ số chính thức đã nạp vào kho. Nhóm độ đo cấp đội–trận đếm một lần cho mỗi trận của Real Madrid.
+Dùng kết quả SSMS làm nguồn PivotTable. Đưa năm, quý và tên hoặc mã đối thủ vào Rows, số trận và bàn chính thức vào Values. Quý dùng khóa ghép năm–quý.
+
+### 2.3. Truy vấn MDX trong SSMS
+
+Lấy năm, quý, đối thủ và vai trò nhà–khách từ `FACT Player Match Perf`. Lấy tỷ số chính thức từ khóa `Home Club Goals` hoặc `Away Club Goals` trong `DIM Game`. Mỗi mã trận chỉ đóng góp một lần. Đã đối chiếu kho SQL để xác nhận cả 101 trận của Real Madrid đều có lượt ra sân cho phép gắn quý và đối thủ.
 
 ```mdx
+WITH
+    SET [MadridGames] AS
+        NONEMPTY(
+            CROSSJOIN(
+                CROSSJOIN([DIM Time].[Quarter].[Quarter].MEMBERS,
+                    [Opponent Club].[Club ID].[Club ID].MEMBERS),
+                CROSSJOIN([DIM Game].[Game ID].[Game ID].MEMBERS,
+                    [FACT Player Match Perf].[Is Home Game].[Is Home Game].MEMBERS)
+            ),
+            ([Measures].[FACT Player Match Perf Count], [DIM Club].[Club ID].&[418])
+        )
+    MEMBER [Measures].[Home Score] AS
+        SUM(EXISTING [DIM Game].[Home Club Goals].[Home Club Goals].MEMBERS,
+            [DIM Game].[Home Club Goals].CURRENTMEMBER.PROPERTIES('KEY0', TYPED))
+    MEMBER [Measures].[Away Score] AS
+        SUM(EXISTING [DIM Game].[Away Club Goals].[Away Club Goals].MEMBERS,
+            [DIM Game].[Away Club Goals].CURRENTMEMBER.PROPERTIES('KEY0', TYPED))
+    MEMBER [Measures].[Official Team Match Count] AS
+        COUNT(EXISTING [MadridGames])
+    MEMBER [Measures].[Official Team Goals] AS
+        SUM(
+            EXISTING [MadridGames],
+            IIF([FACT Player Match Perf].[Is Home Game].CURRENTMEMBER.PROPERTIES('KEY0', TYPED) = 1,
+                [Measures].[Home Score], [Measures].[Away Score])
+        )
 SELECT
-    {
-        [Measures].[Official Team Match Count],
-        [Measures].[Official Team Goals]
-    } ON COLUMNS,
+    { [Measures].[Official Team Match Count], [Measures].[Official Team Goals] } ON COLUMNS,
     ORDER(
         NONEMPTY(
-            CrossJoin(
-                CrossJoin(
-                    [DIM Time].[Year].[Year].MEMBERS,
-                    [DIM Time].[Quarter].[Quarter].MEMBERS
-                ),
-                EXCEPT(
-                    [DIM Opponent Club].[Club ID].[Club ID].MEMBERS,
-                    { [DIM Opponent Club].[Club ID].UNKNOWNMEMBER }
-                )
-            ),
-            (
-                [Measures].[Official Team Match Count],
-                [DIM Club].[Club ID].&[418]
-            )
+            CROSSJOIN([DIM Time].[Quarter].[Quarter].MEMBERS,
+                [Opponent Club].[Club ID].[Club ID].MEMBERS),
+            ([Measures].[FACT Player Match Perf Count], [DIM Club].[Club ID].&[418])
         ),
-        [Measures].[Official Team Goals],
-        BDESC
-    ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0 ON ROWS
+        [Measures].[Official Team Goals], BDESC
+    ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0, KEY1,
+            [Opponent Club].[Club ID].[Club Name] ON ROWS
 FROM [DW Football Transfermarkt]
-WHERE ( [DIM Club].[Club ID].&[418] );
+WHERE ([DIM Club].[Club ID].&[418]);
 ```
-
----
 
 ## 3. Bảng số liệu đối chiếu thực tế & Nhận xét
 

@@ -1,5 +1,5 @@
 # MDX Query 14: Thống kê các trận đấu kịch tính có tổng bàn thắng từ 5 bàn trở lên
-## (Truy vấn cấp trận đấu trên `DIM Game` với `DIM Home Club` và `DIM Away Club`)
+## (Truy vấn cấp trận đấu trên `DIM Game` với `Home Club` và `Away Club`)
 
 ---
 
@@ -8,8 +8,8 @@
 * **Nội dung truy vấn (Mục 1.3 Chương 1):** 14. Liệt kê các trận có tổng số bàn thắng từ 5 trở lên trong thời gian thi đấu, kể cả hiệp phụ. Loại bàn luân lưu. Hiển thị đội chủ nhà, đội khách, tỷ số, sân vận động và vòng đấu.
   *[Thuộc tính: Home_Club_ID, Away_Club_ID, Home_Club_Goals, Away_Club_Goals, Stadium, Round, Game_ID]*
 * **Cấp độ dữ liệu (Grain):** `DIM Game` Measure Group (Trận đấu: 7.280 dòng)
-* **Đối tượng phân tích:** Trận đấu (`DIM_Game` Measure Group), Đội chủ nhà (`DIM_Home_Club`), Đội khách (`DIM_Away_Club`).
-* **Thuộc tính & Thước đo trong Cube:** `[DIM Game].[Game ID]`, `[DIM Game].[Round]`, `[DIM Game].[Stadium]`, `[DIM Home Club].[Club ID]`, `[DIM Away Club].[Club ID]`, `[Measures].[Home Club Goals]`, `[Measures].[Away Club Goals]`, `[Measures].[Total Match Goals]`.
+* **Đối tượng phân tích:** Trận đấu (`DIM_Game` Measure Group), Đội chủ nhà (`Home Club`), Đội khách (`Away Club`).
+* **Thuộc tính & Thước đo trong Cube:** `[DIM Game].[Game ID]`, `[DIM Game].[Round]`, `[DIM Game].[Stadium]`, `[Home Club].[Club ID]`, `[Away Club].[Club ID]`, hai thuộc tính `DIM Game → Home Club Goals` và `Away Club Goals`.
 
 ### Truy vấn T-SQL đối chiếu trên `DW_Football_Transfermarkt`
 ```sql
@@ -36,64 +36,48 @@ ORDER BY Total_Match_Goals DESC, g.Game_ID ASC;
 
 ---
 
-## 2. Hướng dẫn thực thi đồng quy trên 3 công cụ
+## 2. Thực thi trên SSAS
 
-### 2.1. Sử dụng Cube Browser (Visual Studio / SSDT)
-- Mở tab **Browser** ở chế độ **Design Mode**.
-- Filter Pane: `DIM Game → Game ID`, Operator = `Custom`, dán biểu thức `FILTER(..., Total Match Goals >= 5)` bên dưới.
-- Kéo `Game ID`, `Round`, `Stadium`, `DIM Home Club → Club ID` và `DIM Away Club → Club ID` vào **Rows**; kéo `Home Club Goals`, `Away Club Goals`, `Total Match Goals` vào **Values** → bấm **Click to execute the query**.
+### 2.1. Cube Browser trong SSDT
 
-```mdx
-FILTER(
-    [DIM Game].[Game ID].[Game ID].MEMBERS,
-    [Measures].[Total Match Goals] >= 5
-)
-```
+Đưa `DIM Game → Game ID`, `Round`, `Stadium`, `Home Club Goals`, `Away Club Goals`, `Home Club → Club ID` và `Away Club → Club ID` vào Rows, rồi dùng `Official Match Count` để kiểm tra trận có thật. Mục 2.3 đọc hai giá trị tỷ số từ khóa thuộc tính và lọc tổng bàn từ 5 trở lên.
 
-### 2.2. Sử dụng PivotTable trong Microsoft Excel
-> **Kết nối chuẩn:** Vào **Data $\rightarrow$ Get Data $\rightarrow$ From Database $\rightarrow$ From Analysis Services**, chọn server `localhost`, database `SSAS_Football_Transfermarkt`, Cube `DW Football Transfermarkt`.
+### 2.2. PivotTable trong Excel
 
-- Đặt PivotTable tại `Sheet1!$BQ$3`.
-- Kéo `Game ID`, `Round`, `Stadium`, `DIM Home Club → Club ID` và `DIM Away Club → Club ID` vào **Rows**; kéo `Home Club Goals`, `Away Club Goals`, `Total Match Goals` vào **Values**.
-- Trên `Game ID`, chọn **Value Filters → Greater Than Or Equal To…** → `Total Match Goals >= 5`, sắp xếp giảm dần.
+Dùng kết quả SSMS làm nguồn PivotTable, đặt `Game ID` làm khóa mỗi dòng, rồi trình bày vòng, sân, hai đội và tỷ số.
 
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- Lọc mã trận theo tổng tỷ số chính thức từ 5 bàn trở lên.
-- `NONEMPTY` giữ các tổ hợp có trận thực lần lượt khi gắn vòng, sân, đội nhà rồi đội khách. Trục hàng xuất khóa trận và khóa của hai đội để đối chiếu.
+### 2.3. Truy vấn MDX trong SSMS
+
+Mỗi tỷ số lấy từ khóa số của thuộc tính trận. `Official Match Count` giữ các tổ hợp vòng, sân, chủ nhà và đội khách khớp từng `Game ID`.
 
 ```mdx
 WITH
-    SET [QualifiedGames] AS
-        FILTER(
-            [DIM Game].[Game ID].[Game ID].MEMBERS,
-            [Measures].[Total Match Goals] >= 5
-        )
-    SET [GamesWithVenues] AS
-        NONEMPTY(
-            [QualifiedGames]
-            * [DIM Game].[Round].[Round].MEMBERS
-            * [DIM Game].[Stadium].[Stadium].MEMBERS,
-            [Measures].[Official Match Count]
-        )
-    SET [GamesWithHomeClub] AS
-        NONEMPTY(
-            [GamesWithVenues] * [DIM Home Club].[Club ID].[Club ID].MEMBERS,
-            [Measures].[Official Match Count]
-        )
-    SET [GamesWithBothClubs] AS
-        NONEMPTY(
-            [GamesWithHomeClub] * [DIM Away Club].[Club ID].[Club ID].MEMBERS,
-            [Measures].[Official Match Count]
-        )
+    MEMBER [Measures].[Home Score] AS
+        SUM(EXISTING [DIM Game].[Home Club Goals].[Home Club Goals].MEMBERS,
+            [DIM Game].[Home Club Goals].CURRENTMEMBER.PROPERTIES('KEY0', TYPED))
+    MEMBER [Measures].[Away Score] AS
+        SUM(EXISTING [DIM Game].[Away Club Goals].[Away Club Goals].MEMBERS,
+            [DIM Game].[Away Club Goals].CURRENTMEMBER.PROPERTIES('KEY0', TYPED))
+    MEMBER [Measures].[Total Match Goals] AS [Measures].[Home Score] + [Measures].[Away Score]
+    SET [HighScoringGames] AS
+        FILTER(NONEMPTY([DIM Game].[Game ID].[Game ID].MEMBERS, [Measures].[Official Match Count]),
+            [Measures].[Total Match Goals] >= 5)
 SELECT
-    { [Measures].[Home Club Goals], [Measures].[Away Club Goals],
-      [Measures].[Total Match Goals] } ON COLUMNS,
-    ORDER([GamesWithBothClubs], [Measures].[Total Match Goals], BDESC)
-        DIMENSION PROPERTIES MEMBER_CAPTION, KEY0 ON ROWS
+    { [Measures].[Home Score], [Measures].[Away Score], [Measures].[Total Match Goals] } ON COLUMNS,
+    ORDER(
+        NONEMPTY(
+            [HighScoringGames]
+                * [DIM Game].[Round].[Round].MEMBERS
+                * [DIM Game].[Stadium].[Stadium].MEMBERS
+                * [Home Club].[Club ID].[Club ID].MEMBERS
+                * [Away Club].[Club ID].[Club ID].MEMBERS,
+            [Measures].[Official Match Count]
+        ),
+        [Measures].[Total Match Goals], BDESC
+    ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0,
+            [Home Club].[Club ID].[Club Name], [Away Club].[Club ID].[Club Name] ON ROWS
 FROM [DW Football Transfermarkt];
 ```
-
----
 
 ## 3. Bảng số liệu đối chiếu thực tế & Nhận xét
 

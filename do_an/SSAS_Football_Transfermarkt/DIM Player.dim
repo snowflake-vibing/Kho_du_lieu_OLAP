@@ -1,6 +1,8 @@
-<Dimension xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
+﻿<Dimension xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="ea5fcf11-d7ad-442f-a325-90f8ed79b9f9" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
   <ID>DIM Player</ID>
   <Name>DIM Player</Name>
+  <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
+  <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
   <Annotations>
     <Annotation>
       <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramLayout</Name>
@@ -8,25 +10,25 @@
         <dds xmlns="">
           <diagram fontclsid="{0BE35203-8F91-11CE-9DE3-00AA004BB851}" mouseiconclsid="{0BE35204-8F91-11CE-9DE3-00AA004BB851}" defaultlayout="MSDDS.Rectilinear" defaultlineroute="MSDDS.Rectilinear" version="7" nextobject="3" scale="100" pagebreakanchorx="0" pagebreakanchory="0" pagebreaksizex="0" pagebreaksizey="0" scrollleft="-4824" scrolltop="-2413" gridx="150" gridy="150" marginx="5000" marginy="5000" zoom="100" x="3260" y="10308" backcolor="2039583" defaultpersistence="2" PrintPageNumbersMode="3" PrintMarginTop="0" PrintMarginBottom="635" PrintMarginLeft="0" PrintMarginRight="0" marqueeselectionmode="0" mousepointer="0" snaptogrid="0" autotypeannotation="1" showscrollbars="1" viewpagebreaks="0" donotforceconnectorsbehindshapes="1" backpictureclsid="{00000000-0000-0000-0000-000000000000}">
             <font>
-              <ddsxmlobjectstreamwrapper binary="010000009001b0300100065461686f6d61"/>
+              <ddsxmlobjectstreamwrapper binary="010000009001b0300100065461686f6d61" />
             </font>
             <mouseicon>
-              <ddsxmlobjectstreamwrapper binary="6c74000000000000"/>
+              <ddsxmlobjectstreamwrapper binary="6c74000000000000" />
             </mouseicon>
           </diagram>
           <layoutmanager>
-            <ddsxmlobj/>
+            <ddsxmlobj />
           </layoutmanager>
           <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="DIM_Player" left="20" top="0" logicalid="2" controlid="1" masterid="0" hint1="0" hint2="0" width="4212" height="3747" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
             <control>
-              <ddsxmlobjectstreaminitwrapper binary="000e000074100000a30e0000"/>
+              <ddsxmlobjectstreaminitwrapper binary="000e000074100000a30e0000" />
             </control>
             <layoutobject>
               <ddsxmlobj>
-                <property name="LogicalObject" value="dbo_DIM_Player" vartype="8"/>
+                <property name="LogicalObject" value="dbo_DIM_Player" vartype="8" />
               </ddsxmlobj>
             </layoutobject>
-            <shape groupshapeid="0" groupnode="0"/>
+            <shape groupshapeid="0" groupnode="0" />
           </ddscontrol>
         </dds>
       </Value>
@@ -66,243 +68,239 @@
     <Annotation>
       <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:ARDiagramLayout</Name>
       <Value>
-        <DiagramLayout xmlns="" ZoomPercent="100" ViewPortX="0" ViewPortY="0">
+        <DiagramLayout ZoomPercent="100" ViewPortX="0" ViewPortY="0" xmlns="">
           <Shapes NodeWidth="192">
             <Shape Id="Player ID" Expanded="false">
               <Attributes>
-                <Attribute Id="Player ID"/>
-                <Attribute Id="Country Of Citizenship"/>
-                <Attribute Id="Date Of Birth"/>
-                <Attribute Id="Foot"/>
-                <Attribute Id="Height In Cm"/>
-                <Attribute Id="Player Name"/>
+                <Attribute Id="Player ID" />
+                <Attribute Id="Country Of Citizenship" />
+                <Attribute Id="Date Of Birth" />
+                <Attribute Id="Foot" />
+                <Attribute Id="Height In Cm" />
+                <Attribute Id="Player Name" />
               </Attributes>
-              <Position x="20" y="20"/>
+              <Position x="20" y="20" />
             </Shape>
             <Shape Id="Sub Position" Expanded="false">
               <Attributes>
-                <Attribute Id="Sub Position"/>
+                <Attribute Id="Sub Position" />
               </Attributes>
-              <Position x="265" y="20"/>
+              <Position x="265" y="20" />
             </Shape>
             <Shape Id="Main Position" Expanded="false">
               <Attributes>
-                <Attribute Id="Main Position"/>
+                <Attribute Id="Main Position" />
               </Attributes>
-              <Position x="510" y="20"/>
+              <Position x="510" y="20" />
             </Shape>
           </Shapes>
         </DiagramLayout>
       </Value>
     </Annotation>
   </Annotations>
-  <Source xsi:type="DataSourceViewBinding">
+  <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
+  <State>Unprocessed</State>
+  <Source xsi:type="DataSourceViewBinding" dwd:design-time-name="1cee3cb0-ff0d-4dc7-bd8c-88b0ade83686">
     <DataSourceViewID>DW Football Transfermarkt</DataSourceViewID>
   </Source>
-  <ErrorConfiguration>
+  <ErrorConfiguration dwd:design-time-name="de70afcc-90de-4042-83d0-9eecf61add5a">
     <KeyNotFound>ReportAndStop</KeyNotFound>
     <KeyDuplicate>ReportAndStop</KeyDuplicate>
     <NullKeyNotAllowed>ReportAndStop</NullKeyNotAllowed>
   </ErrorConfiguration>
+  <CurrentStorageMode>Molap</CurrentStorageMode>
   <Attributes>
-    <Attribute>
+    <Attribute dwd:design-time-name="d70576e9-d8f3-402f-b15b-d1c6bd1a7269">
       <ID>Player ID</ID>
       <Name>Player ID</Name>
       <Usage>Key</Usage>
       <KeyColumns>
-        <KeyColumn>
+        <KeyColumn dwd:design-time-name="b89bc56e-cdbd-461d-9011-4e344f131b94">
           <DataType>Integer</DataType>
-          <Source xsi:type="ColumnBinding">
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="738aacd4-88cb-46a2-818c-d622ed7c9c51">
             <TableID>dbo_DIM_Player</TableID>
             <ColumnID>Player_ID</ColumnID>
           </Source>
         </KeyColumn>
       </KeyColumns>
+      <NameColumn dwd:design-time-name="b75f9962-a037-4727-90e7-cbb0e08c70b2">
+        <DataType>WChar</DataType>
+        <Source xsi:type="ColumnBinding" dwd:design-time-name="3e175df6-de25-4c02-9243-df0a488a51c4">
+          <TableID>dbo_DIM_Player</TableID>
+          <ColumnID>Player_ID</ColumnID>
+        </Source>
+      </NameColumn>
       <AttributeRelationships>
-        <AttributeRelationship>
+        <AttributeRelationship dwd:design-time-name="d72f6fb3-9bbc-4fd4-8cc3-7ece941e37d6">
           <AttributeID>Player Name</AttributeID>
           <Name>Player Name</Name>
         </AttributeRelationship>
-        <AttributeRelationship>
+        <AttributeRelationship dwd:design-time-name="a9b3b010-1da3-42dc-b6ce-0a81341aa44d">
           <AttributeID>Date Of Birth</AttributeID>
           <Name>Date Of Birth</Name>
         </AttributeRelationship>
-        <AttributeRelationship>
+        <AttributeRelationship dwd:design-time-name="4c054166-c5db-4efb-a81d-0967718803c8">
           <AttributeID>Country Of Citizenship</AttributeID>
           <Name>Country Of Citizenship</Name>
         </AttributeRelationship>
-        <AttributeRelationship>
+        <AttributeRelationship dwd:design-time-name="8049dbcd-95dd-4871-9086-987bb24d5552">
           <AttributeID>Sub Position</AttributeID>
           <Name>Sub Position</Name>
         </AttributeRelationship>
-        <AttributeRelationship>
+        <AttributeRelationship dwd:design-time-name="5da6e279-c1d5-470d-85ac-951c33e851a7">
           <AttributeID>Foot</AttributeID>
           <Name>Foot</Name>
         </AttributeRelationship>
-        <AttributeRelationship>
+        <AttributeRelationship dwd:design-time-name="af700e18-b316-47a0-8c09-95aa0d0fe89f">
           <AttributeID>Height In Cm</AttributeID>
           <Name>Height In Cm</Name>
         </AttributeRelationship>
-        <AttributeRelationship>
-          <AttributeID>Is Youth 2004</AttributeID>
-          <Name>Is Youth 2004</Name>
-        </AttributeRelationship>
       </AttributeRelationships>
       <OrderBy>Key</OrderBy>
-      <NameColumn>
-        <DataType>WChar</DataType>
-        <DataSize>200</DataSize>
-        <Source xsi:type="ColumnBinding">
-          <TableID>dbo_DIM_Player</TableID>
-          <ColumnID>Player_Name</ColumnID>
-        </Source>
-      </NameColumn>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
-    <Attribute>
+    <Attribute dwd:design-time-name="66c5267b-4d6a-464a-88dc-23734fe5de2d">
       <ID>Player Name</ID>
       <Name>Player Name</Name>
       <KeyColumns>
-        <KeyColumn>
+        <KeyColumn dwd:design-time-name="586db997-5f74-406d-a6ec-3f6cd59c1f9c">
           <DataType>WChar</DataType>
           <DataSize>200</DataSize>
-          <Source xsi:type="ColumnBinding">
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="826f1062-2e7a-43bb-a804-8af5c24e12e6">
             <TableID>dbo_DIM_Player</TableID>
             <ColumnID>Player_Name</ColumnID>
           </Source>
         </KeyColumn>
       </KeyColumns>
       <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
-    <Attribute>
+    <Attribute dwd:design-time-name="e1cb35e0-7831-446c-a730-00c0cdaaee4a">
       <ID>Date Of Birth</ID>
       <Name>Date Of Birth</Name>
       <KeyColumns>
-        <KeyColumn>
+        <KeyColumn dwd:design-time-name="b1848a75-4a52-47c6-8f1f-054b742cac6e">
           <DataType>WChar</DataType>
           <DataSize>10</DataSize>
-          <Source xsi:type="ColumnBinding">
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="cbe1f71a-0033-4593-a1ed-9b810ac64a9b">
             <TableID>dbo_DIM_Player</TableID>
             <ColumnID>Date_Of_Birth</ColumnID>
           </Source>
-          <NullProcessing>UnknownMember</NullProcessing>
         </KeyColumn>
       </KeyColumns>
       <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
-    <Attribute>
+    <Attribute dwd:design-time-name="29894d85-628c-482e-94ee-760d23668e2b">
       <ID>Country Of Citizenship</ID>
       <Name>Country Of Citizenship</Name>
       <KeyColumns>
-        <KeyColumn>
+        <KeyColumn dwd:design-time-name="4c033540-1172-41f9-aa9b-2ca308884714">
           <DataType>WChar</DataType>
           <DataSize>200</DataSize>
-          <Source xsi:type="ColumnBinding">
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="9fa29207-cf91-4240-89f9-da04a42d9dd1">
             <TableID>dbo_DIM_Player</TableID>
             <ColumnID>Country_Of_Citizenship</ColumnID>
           </Source>
-          <NullProcessing>UnknownMember</NullProcessing>
         </KeyColumn>
       </KeyColumns>
       <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
-    <Attribute>
+    <Attribute dwd:design-time-name="990a8789-86d0-4abf-aa08-27eed0876b60">
       <ID>Main Position</ID>
       <Name>Main Position</Name>
       <KeyColumns>
-        <KeyColumn>
+        <KeyColumn dwd:design-time-name="b2806dd7-402a-4191-b4eb-9e5d1dfb50c3">
           <DataType>WChar</DataType>
           <DataSize>100</DataSize>
-          <Source xsi:type="ColumnBinding">
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="cb312ab3-ddb9-4daf-9fc7-3d82dad75226">
             <TableID>dbo_DIM_Player</TableID>
             <ColumnID>Main_Position</ColumnID>
           </Source>
         </KeyColumn>
       </KeyColumns>
       <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
-    <Attribute>
+    <Attribute dwd:design-time-name="7d88715a-c50b-4493-a4c9-1d2bd114ab19">
       <ID>Sub Position</ID>
       <Name>Sub Position</Name>
       <KeyColumns>
-        <KeyColumn>
+        <KeyColumn dwd:design-time-name="71e7a3fa-6408-4a86-a6b1-441fd4892a13">
           <DataType>WChar</DataType>
           <DataSize>100</DataSize>
-          <Source xsi:type="ColumnBinding">
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="8236e65b-3ce6-4a55-867e-db3059c9b85e">
             <TableID>dbo_DIM_Player</TableID>
             <ColumnID>Sub_Position</ColumnID>
           </Source>
-          <NullProcessing>UnknownMember</NullProcessing>
         </KeyColumn>
       </KeyColumns>
       <AttributeRelationships>
-        <AttributeRelationship>
+        <AttributeRelationship dwd:design-time-name="63b1d897-393b-436c-8eb6-883ba9a796ab">
           <AttributeID>Main Position</AttributeID>
           <Name>Main Position</Name>
         </AttributeRelationship>
       </AttributeRelationships>
       <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
-    <Attribute>
+    <Attribute dwd:design-time-name="ae21b867-a8b1-4714-beec-cb28d2fa2796">
       <ID>Foot</ID>
       <Name>Foot</Name>
       <KeyColumns>
-        <KeyColumn>
+        <KeyColumn dwd:design-time-name="302e26d7-b38e-47bd-ad0a-77ce1476b5f4">
           <DataType>WChar</DataType>
           <DataSize>100</DataSize>
-          <Source xsi:type="ColumnBinding">
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="5373dc9b-e2f1-485f-9400-ed44fde16277">
             <TableID>dbo_DIM_Player</TableID>
             <ColumnID>Foot</ColumnID>
           </Source>
-          <NullProcessing>UnknownMember</NullProcessing>
         </KeyColumn>
       </KeyColumns>
       <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
-    <Attribute>
+    <Attribute dwd:design-time-name="c9fef42a-39d3-4eb8-8f65-7adcd0c2adab">
       <ID>Height In Cm</ID>
       <Name>Height In Cm</Name>
       <KeyColumns>
-        <KeyColumn>
+        <KeyColumn dwd:design-time-name="b8b5c199-4241-4bf6-8863-d4b5cba18c8c">
           <DataType>Integer</DataType>
-          <Source xsi:type="ColumnBinding">
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="d1acdab6-6e7e-4291-a36c-5e58746f71ca">
             <TableID>dbo_DIM_Player</TableID>
             <ColumnID>Height_In_Cm</ColumnID>
           </Source>
-          <NullProcessing>UnknownMember</NullProcessing>
         </KeyColumn>
       </KeyColumns>
       <OrderBy>Key</OrderBy>
-    </Attribute>
-    <Attribute>
-      <ID>Is Youth 2004</ID>
-      <Name>Is Youth 2004</Name>
-      <KeyColumns>
-        <KeyColumn>
-          <DataType>Integer</DataType>
-          <Source xsi:type="ColumnBinding">
-            <TableID>dbo_DIM_Player</TableID>
-            <ColumnID>Is_Youth_2004</ColumnID>
-          </Source>
-        </KeyColumn>
-      </KeyColumns>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
     </Attribute>
   </Attributes>
   <Hierarchies>
-    <Hierarchy>
+    <Hierarchy dwd:design-time-name="e0ef4b80-85f1-4d2f-ba24-b6893abb6739">
       <ID>Hierarchy</ID>
       <Name>Hierarchy</Name>
       <Levels>
-        <Level>
+        <Level dwd:design-time-name="ac289c45-3665-46c8-861d-7329d642bfb8">
           <ID>Main Position</ID>
           <Name>Main Position</Name>
           <SourceAttributeID>Main Position</SourceAttributeID>
         </Level>
-        <Level>
+        <Level dwd:design-time-name="5fc2a405-0fc3-4cab-9a2d-2d3d54aa30f4">
           <ID>Sub Position</ID>
           <Name>Sub Position</Name>
           <SourceAttributeID>Sub Position</SourceAttributeID>
         </Level>
-        <Level>
+        <Level dwd:design-time-name="53ee278a-12bc-465d-9539-96ecea32bfdb">
           <ID>Player ID</ID>
           <Name>Player ID</Name>
           <SourceAttributeID>Player ID</SourceAttributeID>
@@ -310,5 +308,5 @@
       </Levels>
     </Hierarchy>
   </Hierarchies>
-  <UnknownMember>Visible</UnknownMember>
+  <ddl300:ProcessingState>Unprocessed</ddl300:ProcessingState>
 </Dimension>

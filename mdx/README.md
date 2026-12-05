@@ -1,6 +1,6 @@
 # 15 truy vấn MDX trên kho dữ liệu Transfermarkt
 
-Bộ truy vấn chạy trên cube `[DW Football Transfermarkt]`, thuộc project SSAS `SSAS_Football_Transfermarkt` và lấy dữ liệu từ SQL Server `DW_Football_Transfermarkt`.
+Bộ truy vấn chạy trên cube `[DW Football Transfermarkt]` của project SSAS trong `do_an/SSAS_Football_Transfermarkt`. Project dùng file `DW Football Transfermarkt 1.cube`, gồm hai measure group `DIM Game` và `FACT Player Match Perf`, lấy dữ liệu từ SQL Server `DW_Football_Transfermarkt`. Các độ đo bổ sung được khai báo trong từng truy vấn MDX.
 
 - [Bảng đối chiếu 15 câu](danh_gia_15_truy_van.md) ghi mức sửa đổi so với file cũ và GitHub, độ khó, nhóm OLAP, hàm MDX, mốc kiểm chứng và độ phủ `Results.csv`.
 - [Checklist kiểm định](checklist.md) nêu các tiêu chí kiểm tra cấp dữ liệu, khóa, mẫu số và nhóm OLAP.
@@ -29,6 +29,6 @@ Bộ truy vấn chạy trên cube `[DW Football Transfermarkt]`, thuộc project
 
 ## Chạy MDX trong SSMS
 
-1. Build, deploy và process [project SSAS](../do_an/SSAS_Football_Transfermarkt/SSAS_Football_Transfermarkt.sln) theo [hướng dẫn](../ssas/ssas_deploy_mdx.md).
+1. Build, deploy và process [project SSAS](../do_an/SSAS_Football_Transfermarkt/SSAS_Football_Transfermarkt.slnx) theo [hướng dẫn](../ssas/ssas_deploy_mdx.md). Có thể mở [file dự án](../do_an/SSAS_Football_Transfermarkt/SSAS_Football_Transfermarkt.dwproj) trực tiếp.
 2. Kết nối SSMS với **Analysis Services** và chọn cube `DW Football Transfermarkt`.
 3. Mở tệp cần chạy và sao chép khối MDX ở mục **2.3**. Khối T-SQL đối chiếu nằm ở mục **1** và chạy trên SQL Server Database Engine.

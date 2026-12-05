@@ -51,57 +51,105 @@ ORDER BY r.Yellow_Cards DESC, r.Club_ID, r.Manager_Name, r.[Year];
 
 ### 2.1. Cube Browser trong SSDT
 
-Đặt `Club ID`, `Club Manager Name`, `Year` và `Month` trên hàng, bỏ Unknown, rồi thêm các độ đo thẻ và số trận.
+Đưa `DIM Club → Club ID`, `DIM Time → Month` và `FACT Player Match Perf → Is Home Game` vào lưới cùng `Yellow Cards` và `Red Cards`. Kiểm tra tên HLV bên nhà hoặc khách trong `DIM Game` theo vai trò. Mục 2.3 gộp hai vai trò theo tên HLV trước khi chọn tháng cao điểm.
 
 ### 2.2. PivotTable trong Excel
 
-Dùng các trường giống Cube Browser để xem dữ liệu từng tháng. Dùng kết quả SSMS để giữ đúng một tháng cao điểm trong từng tổ hợp CLB–HLV–năm, gồm cả quy tắc hòa chọn tháng sớm hơn.
+Dùng kết quả SSMS làm nguồn PivotTable để giữ đúng một tháng cao điểm trong mỗi tổ hợp CLB–HLV–năm. Bảng đã tính tỷ lệ từ số trận phân biệt của tháng được chọn.
 
 ### 2.3. Truy vấn MDX trong SSMS
 
+`LINKMEMBER` gộp tên HLV giữa hai thuộc tính HLV nhà–khách. Đếm các mã trận có lượt ra sân qua chiều fact `Game`, rồi chọn tháng nhiều thẻ nhất, ưu tiên tháng sớm hơn khi bằng nhau.
+
 ```mdx
 WITH
-    SET [KnownClubs] AS
-        EXCEPT(
-            [DIM Club].[Club ID].[Club ID].MEMBERS,
-            { [DIM Club].[Club ID].UNKNOWNMEMBER }
+    SET [HomeManagers] AS FILTER([DIM Game].[Home Club Manager Name].[Home Club Manager Name].MEMBERS, LEN([DIM Game].[Home Club Manager Name].CURRENTMEMBER.NAME) > 0 AND NOT ([DIM Game].[Home Club Manager Name].CURRENTMEMBER IS [DIM Game].[Home Club Manager Name].UNKNOWNMEMBER))
+    SET [AwayManagers] AS FILTER([DIM Game].[Away Club Manager Name].[Away Club Manager Name].MEMBERS, LEN([DIM Game].[Away Club Manager Name].CURRENTMEMBER.NAME) > 0 AND NOT ([DIM Game].[Away Club Manager Name].CURRENTMEMBER IS [DIM Game].[Away Club Manager Name].UNKNOWNMEMBER))
+    SET [ClubMonths] AS NONEMPTY(
+        [DIM Club].[Club ID].[Club ID].MEMBERS * [DIM Time].[Month].[Month].MEMBERS, [Measures].[FACT Player Match Perf Count])
+    SET [HomeRows] AS NONEMPTY(
+        [ClubMonths] * [HomeManagers] * {[DIM Game].[Away Club Manager Name].DEFAULTMEMBER},
+        ([Measures].[FACT Player Match Perf Count], [FACT Player Match Perf].[Is Home Game].&[1]))
+    SET [AwayRows] AS NONEMPTY(
+        [ClubMonths] * {[DIM Game].[Home Club Manager Name].DEFAULTMEMBER} * [AwayManagers],
+        ([Measures].[FACT Player Match Perf Count], [FACT Player Match Perf].[Is Home Game].&[0]))
+    SET [MappedAwayRows] AS GENERATE([AwayRows],
+        IIF(
+            ISEMPTY(LINKMEMBER([DIM Game].[Away Club Manager Name].CURRENTMEMBER, [DIM Game].[Home Club Manager Name]).NAME),
+            {([DIM Club].[Club ID].CURRENTMEMBER, [DIM Time].[Month].CURRENTMEMBER, [DIM Game].[Home Club Manager Name].DEFAULTMEMBER, [DIM Game].[Away Club Manager Name].CURRENTMEMBER)},
+            {([DIM Club].[Club ID].CURRENTMEMBER, [DIM Time].[Month].CURRENTMEMBER,
+                LINKMEMBER([DIM Game].[Away Club Manager Name].CURRENTMEMBER, [DIM Game].[Home Club Manager Name]), [DIM Game].[Away Club Manager Name].DEFAULTMEMBER)}
         )
-    SET [KnownManagers] AS
-        EXCEPT(
-            [DIM Appearance Context].[Club Manager Name].[Club Manager Name].MEMBERS,
-            { [DIM Appearance Context].[Club Manager Name].UNKNOWNMEMBER }
-        )
-    SET [ClubManagerYears] AS
-        NONEMPTY(
-            CROSSJOIN(
-                CROSSJOIN([KnownClubs], [KnownManagers]),
-                [DIM Time].[Year].[Year].MEMBERS
-            ),
-            [Measures].[Appearance Count]
-        )
-    SET [PeakMonths] AS
-        GENERATE(
-            [ClubManagerYears],
-            TOPCOUNT(
-                NONEMPTY(
-                    CROSSJOIN(
-                        { ( [DIM Club].[Club ID].CURRENTMEMBER,
-                            [DIM Appearance Context].[Club Manager Name].CURRENTMEMBER,
-                            [DIM Time].[Year].CURRENTMEMBER ) },
-                        [DIM Time].[Month].[Month].MEMBERS
-                    ),
-                    [Measures].[Appearance Count]
-                ),
-                1,
-                [Measures].[Yellow Cards] * 12
-                    - [DIM Time].[Month].CURRENTMEMBER.PROPERTIES('KEY2', TYPED)
+    )
+    SET [ManagerMonths] AS UNION([HomeRows], [MappedAwayRows])
+    MEMBER [Measures].[Manager at Match] AS IIF(
+        [DIM Game].[Home Club Manager Name].CURRENTMEMBER IS [DIM Game].[Home Club Manager Name].DEFAULTMEMBER,
+        [DIM Game].[Away Club Manager Name].CURRENTMEMBER.NAME, [DIM Game].[Home Club Manager Name].CURRENTMEMBER.NAME)
+    MEMBER [Measures].[Covered Match Count] AS
+        COUNT(NONEMPTY([Game].[Game ID].[Game ID].MEMBERS, [Measures].[FACT Player Match Perf Count]))
+    MEMBER [Measures].[Manager Yellow Cards] AS
+        IIF([DIM Game].[Home Club Manager Name].CURRENTMEMBER IS [DIM Game].[Home Club Manager Name].DEFAULTMEMBER,
+            ([Measures].[Yellow Cards], [FACT Player Match Perf].[Is Home Game].&[0]),
+            ([Measures].[Yellow Cards], [FACT Player Match Perf].[Is Home Game].&[1])
+            + IIF(
+                ISEMPTY(LINKMEMBER([DIM Game].[Home Club Manager Name].CURRENTMEMBER, [DIM Game].[Away Club Manager Name]).NAME),
+                NULL,
+                ([Measures].[Yellow Cards], [FACT Player Match Perf].[Is Home Game].&[0], [DIM Game].[Home Club Manager Name].DEFAULTMEMBER,
+                    LINKMEMBER([DIM Game].[Home Club Manager Name].CURRENTMEMBER, [DIM Game].[Away Club Manager Name]))
             )
         )
+    MEMBER [Measures].[Manager Red Cards] AS
+        IIF([DIM Game].[Home Club Manager Name].CURRENTMEMBER IS [DIM Game].[Home Club Manager Name].DEFAULTMEMBER,
+            ([Measures].[Red Cards], [FACT Player Match Perf].[Is Home Game].&[0]),
+            ([Measures].[Red Cards], [FACT Player Match Perf].[Is Home Game].&[1])
+            + IIF(
+                ISEMPTY(LINKMEMBER([DIM Game].[Home Club Manager Name].CURRENTMEMBER, [DIM Game].[Away Club Manager Name]).NAME),
+                NULL,
+                ([Measures].[Red Cards], [FACT Player Match Perf].[Is Home Game].&[0], [DIM Game].[Home Club Manager Name].DEFAULTMEMBER,
+                    LINKMEMBER([DIM Game].[Home Club Manager Name].CURRENTMEMBER, [DIM Game].[Away Club Manager Name]))
+            )
+        )
+    MEMBER [Measures].[Manager Match Count] AS
+        IIF([DIM Game].[Home Club Manager Name].CURRENTMEMBER IS [DIM Game].[Home Club Manager Name].DEFAULTMEMBER,
+            ([Measures].[Covered Match Count], [FACT Player Match Perf].[Is Home Game].&[0]),
+            ([Measures].[Covered Match Count], [FACT Player Match Perf].[Is Home Game].&[1])
+            + IIF(
+                ISEMPTY(LINKMEMBER([DIM Game].[Home Club Manager Name].CURRENTMEMBER, [DIM Game].[Away Club Manager Name]).NAME),
+                NULL,
+                ([Measures].[Covered Match Count], [FACT Player Match Perf].[Is Home Game].&[0], [DIM Game].[Home Club Manager Name].DEFAULTMEMBER,
+                    LINKMEMBER([DIM Game].[Home Club Manager Name].CURRENTMEMBER, [DIM Game].[Away Club Manager Name]))
+            )
+        )
+    MEMBER [Measures].[Manager Yellows Per Match] AS
+        IIF([Measures].[Manager Match Count] = 0, NULL,
+            [Measures].[Manager Yellow Cards] / [Measures].[Manager Match Count]),
+        FORMAT_STRING = '0.00'
+    MEMBER [Measures].[Manager Reds Per Match] AS
+        IIF([Measures].[Manager Match Count] = 0, NULL,
+            [Measures].[Manager Red Cards] / [Measures].[Manager Match Count]),
+        FORMAT_STRING = '0.00'
+    SET [ClubManagerYears] AS GENERATE([ManagerMonths],
+        {([DIM Club].[Club ID].CURRENTMEMBER, [DIM Game].[Home Club Manager Name].CURRENTMEMBER, [DIM Game].[Away Club Manager Name].CURRENTMEMBER,
+            EXISTS([DIM Time].[Year].[Year].MEMBERS, {[DIM Time].[Month].CURRENTMEMBER}).ITEM(0).ITEM(0))}
+    )
+    SET [PeakMonths] AS GENERATE([ClubManagerYears],
+        TOPCOUNT(
+            FILTER(
+                {([DIM Club].[Club ID].CURRENTMEMBER, [DIM Game].[Home Club Manager Name].CURRENTMEMBER, [DIM Game].[Away Club Manager Name].CURRENTMEMBER, [DIM Time].[Year].CURRENTMEMBER)}
+                    * [DIM Time].[Month].[Month].MEMBERS,
+                [Measures].[Manager Match Count] > 0
+            ),
+            1,
+            [Measures].[Manager Yellow Cards] * 12 - [DIM Time].[Month].CURRENTMEMBER.PROPERTIES('KEY2', TYPED)
+        )
+    )
 SELECT
-    { [Measures].[Yellow Cards], [Measures].[Red Cards], [Measures].[Covered Match Count],
-      [Measures].[Yellow Cards Per Match], [Measures].[Red Cards Per Match] } ON COLUMNS,
-    ORDER([PeakMonths], [Measures].[Yellow Cards], BDESC)
-        DIMENSION PROPERTIES MEMBER_CAPTION, KEY0 ON ROWS
+    { [Measures].[Manager at Match], [Measures].[Manager Yellow Cards], [Measures].[Manager Red Cards],
+      [Measures].[Manager Match Count], [Measures].[Manager Yellows Per Match],
+      [Measures].[Manager Reds Per Match] } ON COLUMNS,
+    ORDER([PeakMonths], [Measures].[Manager Yellow Cards], BDESC)
+        DIMENSION PROPERTIES MEMBER_CAPTION, KEY0, KEY2,
+            [DIM Club].[Club ID].[Club Name] ON ROWS
 FROM [DW Football Transfermarkt];
 ```
 

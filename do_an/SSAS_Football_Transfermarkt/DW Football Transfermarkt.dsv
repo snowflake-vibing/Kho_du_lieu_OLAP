@@ -1,6 +1,8 @@
-<DataSourceView xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
+﻿<DataSourceView xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="a5e6bdcc-00e4-488a-b97a-04d792a26437" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
   <ID>DW Football Transfermarkt</ID>
   <Name>DW Football Transfermarkt</Name>
+  <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
+  <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
   <Annotations>
     <Annotation>
       <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:ShowFriendlyNames</Name>
@@ -12,6 +14,7 @@
     </Annotation>
     <Annotation>
       <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:SchemaRestriction</Name>
+      <Value></Value>
     </Annotation>
     <Annotation>
       <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:RetrieveRelationships</Name>
@@ -23,7 +26,7 @@
         <Layouts xmlns="">
           <Diagram>
             <Name>_ALL_TABLES_</Name>
-            <DiagramLayout/>
+            <DiagramLayout />
             <ShowRelationshipNames>False</ShowRelationshipNames>
             <UseDiagramDefaultLayout>True</UseDiagramDefaultLayout>
             <DiagramViewPortLeft>0</DiagramViewPortLeft>
@@ -38,359 +41,292 @@
   </Annotations>
   <DataSourceID>DW Football Transfermarkt</DataSourceID>
   <Schema>
-    <xsd:schema xmlns="" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:msprop="urn:schemas-microsoft-com:xml-msprop" id="DW_x0020_Football_x0020_Transfermarkt">
-      <xsd:element name="DW_x0020_Football_x0020_Transfermarkt" msdata:IsDataSet="true" msdata:UseCurrentLocale="true" msprop:design-time-name="60bc1579-a4d0-47b5-8afc-b9ec53b2b0ca">
-        <xsd:complexType>
-          <xsd:choice minOccurs="0" maxOccurs="unbounded">
-            <xsd:element name="dbo_DIM_Club" msprop:design-time-name="51786324-b2ac-4c8b-bddc-d82548a7c6c7" msprop:FriendlyName="DIM_Club" msprop:TableType="Table" msprop:DbSchemaName="dbo" msprop:DbTableName="DIM_Club">
-              <xsd:complexType>
-                <xsd:sequence>
-                  <xsd:element name="Club_ID" msprop:FriendlyName="Club_ID" msprop:DbColumnName="Club_ID" msprop:design-time-name="6133eda1-dd22-4230-a71c-8d7ca7951d66" type="xsd:int"/>
-                  <xsd:element name="Club_Name" msprop:FriendlyName="Club_Name" msprop:DbColumnName="Club_Name" msprop:design-time-name="3990b9ec-48f7-4777-ab50-4d5cbfa4951a" minOccurs="0">
-                    <xsd:simpleType>
-                      <xsd:restriction base="xsd:string">
-                        <xsd:maxLength value="200"/>
-                      </xsd:restriction>
-                    </xsd:simpleType>
-                  </xsd:element>
-                  <xsd:element name="Stadium_Name" msprop:FriendlyName="Stadium_Name" msprop:DbColumnName="Stadium_Name" msprop:design-time-name="cadc09c7-4ed6-4d2d-8016-c634a4537383" minOccurs="0">
-                    <xsd:simpleType>
-                      <xsd:restriction base="xsd:string">
-                        <xsd:maxLength value="200"/>
-                      </xsd:restriction>
-                    </xsd:simpleType>
-                  </xsd:element>
-                  <xsd:element name="Stadium_Seats" msprop:FriendlyName="Stadium_Seats" msprop:DbColumnName="Stadium_Seats" msprop:design-time-name="dfc857ab-819b-4980-bc87-b1223bf9ea3b" type="xsd:int" minOccurs="0"/>
-                  <xsd:element name="Squad_Size" msprop:FriendlyName="Squad_Size" msprop:DbColumnName="Squad_Size" msprop:design-time-name="abfc066d-b6ca-4513-b7c3-84af208bda7b" type="xsd:int" minOccurs="0"/>
-                </xsd:sequence>
-              </xsd:complexType>
-            </xsd:element>
-            <xsd:element name="dbo_DIM_Competition" msprop:design-time-name="6d8c4e0c-433f-465d-ae9c-537f59d9c8cc" msprop:FriendlyName="DIM_Competition" msprop:TableType="Table" msprop:DbSchemaName="dbo" msprop:DbTableName="DIM_Competition">
-              <xsd:complexType>
-                <xsd:sequence>
-                  <xsd:element name="Competition_ID" msprop:FriendlyName="Competition_ID" msprop:DbColumnName="Competition_ID" msprop:design-time-name="84959030-a4cc-489d-b3e3-5e2b5e0e9f48">
-                    <xsd:simpleType>
-                      <xsd:restriction base="xsd:string">
-                        <xsd:maxLength value="100"/>
-                      </xsd:restriction>
-                    </xsd:simpleType>
-                  </xsd:element>
-                  <xsd:element name="Competition_Name" msprop:FriendlyName="Competition_Name" msprop:DbColumnName="Competition_Name" msprop:design-time-name="08c4947c-03dd-48a8-9fc4-4d52afcc299e" minOccurs="0">
-                    <xsd:simpleType>
-                      <xsd:restriction base="xsd:string">
-                        <xsd:maxLength value="200"/>
-                      </xsd:restriction>
-                    </xsd:simpleType>
-                  </xsd:element>
-                  <xsd:element name="Country_Name" msprop:FriendlyName="Country_Name" msprop:DbColumnName="Country_Name" msprop:design-time-name="ca176c4c-d84b-4d25-8d3f-1d136e9033c4" minOccurs="0">
-                    <xsd:simpleType>
-                      <xsd:restriction base="xsd:string">
-                        <xsd:maxLength value="200"/>
-                      </xsd:restriction>
-                    </xsd:simpleType>
-                  </xsd:element>
-                  <xsd:element name="Competition_Type" msprop:FriendlyName="Competition_Type" msprop:DbColumnName="Competition_Type" msprop:design-time-name="903a0ca4-7036-4925-a170-a7a28a7dafbd" minOccurs="0">
-                    <xsd:simpleType>
-                      <xsd:restriction base="xsd:string">
-                        <xsd:maxLength value="100"/>
-                      </xsd:restriction>
-                    </xsd:simpleType>
-                  </xsd:element>
-                </xsd:sequence>
-              </xsd:complexType>
-            </xsd:element>
-            <xsd:element name="dbo_DIM_Game" msprop:design-time-name="b9f1ff37-27b6-4744-a3d2-7d36791ca560" msprop:FriendlyName="DIM_Game" msprop:TableType="Table" msprop:DbSchemaName="dbo" msprop:DbTableName="DIM_Game">
-              <xsd:complexType>
-                <xsd:sequence>
-                  <xsd:element name="Game_ID" msprop:FriendlyName="Game_ID" msprop:DbColumnName="Game_ID" msprop:design-time-name="7c7f7c2c-5fba-44dd-960b-a39182240666" type="xsd:int"/>
-                  <xsd:element name="Competition_ID" msprop:FriendlyName="Competition_ID" msprop:DbColumnName="Competition_ID" msprop:design-time-name="7c66e5f7-670c-46ba-9414-f8af9335ea2f">
-                    <xsd:simpleType>
-                      <xsd:restriction base="xsd:string">
-                        <xsd:maxLength value="100"/>
-                      </xsd:restriction>
-                    </xsd:simpleType>
-                  </xsd:element>
-                  <xsd:element name="Season" msprop:FriendlyName="Season" msprop:DbColumnName="Season" msprop:design-time-name="d79d113f-e78b-4b83-83a8-9c67de6d8efd">
-                    <xsd:simpleType>
-                      <xsd:restriction base="xsd:string">
-                        <xsd:maxLength value="9"/>
-                      </xsd:restriction>
-                    </xsd:simpleType>
-                  </xsd:element>
-                  <xsd:element name="Round" msprop:FriendlyName="Round" msprop:DbColumnName="Round" msprop:design-time-name="78cdbd8a-af76-43c3-a899-c20555000cd3" minOccurs="0">
-                    <xsd:simpleType>
-                      <xsd:restriction base="xsd:string">
-                        <xsd:maxLength value="100"/>
-                      </xsd:restriction>
-                    </xsd:simpleType>
-                  </xsd:element>
-                  <xsd:element name="Date" msprop:FriendlyName="Date" msprop:DbColumnName="Date" msprop:design-time-name="81b95d7d-50e7-443a-8198-2c298d15f3b2">
-                    <xsd:simpleType>
-                      <xsd:restriction base="xsd:string">
-                        <xsd:maxLength value="10"/>
-                      </xsd:restriction>
-                    </xsd:simpleType>
-                  </xsd:element>
-                  <xsd:element name="Home_Club_ID" msprop:FriendlyName="Home_Club_ID" msprop:DbColumnName="Home_Club_ID" msprop:design-time-name="10ffa71f-c7d2-4d01-a62f-c8397002f6a6" type="xsd:int"/>
-                  <xsd:element name="Away_Club_ID" msprop:FriendlyName="Away_Club_ID" msprop:DbColumnName="Away_Club_ID" msprop:design-time-name="93c21d18-f0ac-48a4-81d6-f05d06cdb0bb" type="xsd:int"/>
-                  <xsd:element name="Home_Club_Goals" msprop:FriendlyName="Home_Club_Goals" msprop:DbColumnName="Home_Club_Goals" msprop:design-time-name="c1ebe89b-bd2c-46c3-9289-521548fbdf7c" type="xsd:int" minOccurs="0"/>
-                  <xsd:element name="Away_Club_Goals" msprop:FriendlyName="Away_Club_Goals" msprop:DbColumnName="Away_Club_Goals" msprop:design-time-name="bef20202-60df-4874-9dfa-845e82cb4fe1" type="xsd:int" minOccurs="0"/>
-                  <xsd:element name="Stadium" msprop:FriendlyName="Stadium" msprop:DbColumnName="Stadium" msprop:design-time-name="b3bc735d-5e1d-4955-89db-d0576d1247ed" minOccurs="0">
-                    <xsd:simpleType>
-                      <xsd:restriction base="xsd:string">
-                        <xsd:maxLength value="200"/>
-                      </xsd:restriction>
-                    </xsd:simpleType>
-                  </xsd:element>
-                  <xsd:element name="Home_Club_Manager_Name" msprop:FriendlyName="Home_Club_Manager_Name" msprop:DbColumnName="Home_Club_Manager_Name" msprop:design-time-name="c93c7dc4-4f6d-4f03-ac8c-f28870652701" minOccurs="0">
-                    <xsd:simpleType>
-                      <xsd:restriction base="xsd:string">
-                        <xsd:maxLength value="200"/>
-                      </xsd:restriction>
-                    </xsd:simpleType>
-                  </xsd:element>
-                  <xsd:element name="Away_Club_Manager_Name" msprop:FriendlyName="Away_Club_Manager_Name" msprop:DbColumnName="Away_Club_Manager_Name" msprop:design-time-name="71425ee1-cb47-4d0f-a9fa-ad517759ae3a" minOccurs="0">
-                    <xsd:simpleType>
-                      <xsd:restriction base="xsd:string">
-                        <xsd:maxLength value="200"/>
-                      </xsd:restriction>
-                    </xsd:simpleType>
-                  </xsd:element>
-                  <xsd:element name="Time_ID" msprop:FriendlyName="Time_ID" msprop:ComputedColumnExpression="CONVERT(int, CONVERT(char(8), [Date], 112))" type="xsd:int"/>
-                  <xsd:element name="Total_Match_Goals" msprop:FriendlyName="Total_Match_Goals" msprop:ComputedColumnExpression="[Home_Club_Goals] + [Away_Club_Goals]" minOccurs="0" type="xsd:int"/>
-                </xsd:sequence>
-              </xsd:complexType>
-            </xsd:element>
-            <xsd:element name="dbo_DIM_Player" msprop:design-time-name="4a1ec882-87be-4b53-9fef-469bbafb7457" msprop:FriendlyName="DIM_Player" msprop:TableType="Table" msprop:DbSchemaName="dbo" msprop:DbTableName="DIM_Player">
-              <xsd:complexType>
-                <xsd:sequence>
-                  <xsd:element name="Player_ID" msprop:FriendlyName="Player_ID" msprop:DbColumnName="Player_ID" msprop:design-time-name="7581cbf2-ae3b-43b2-9988-d3b7410bd1cb" type="xsd:int"/>
-                  <xsd:element name="Player_Name" msprop:FriendlyName="Player_Name" msprop:DbColumnName="Player_Name" msprop:design-time-name="d70a6125-8087-44a1-8021-b6bcd764eb62" minOccurs="0">
-                    <xsd:simpleType>
-                      <xsd:restriction base="xsd:string">
-                        <xsd:maxLength value="200"/>
-                      </xsd:restriction>
-                    </xsd:simpleType>
-                  </xsd:element>
-                  <xsd:element name="Date_Of_Birth" msprop:FriendlyName="Date_Of_Birth" msprop:DbColumnName="Date_Of_Birth" msprop:design-time-name="c5ebe139-88c9-4d8f-ae77-e300ec779a2e" minOccurs="0">
-                    <xsd:simpleType>
-                      <xsd:restriction base="xsd:string">
-                        <xsd:maxLength value="10"/>
-                      </xsd:restriction>
-                    </xsd:simpleType>
-                  </xsd:element>
-                  <xsd:element name="Country_Of_Citizenship" msprop:FriendlyName="Country_Of_Citizenship" msprop:DbColumnName="Country_Of_Citizenship" msprop:design-time-name="b04c56ee-c1a6-407a-a535-8a66b0ce1f63" minOccurs="0">
-                    <xsd:simpleType>
-                      <xsd:restriction base="xsd:string">
-                        <xsd:maxLength value="200"/>
-                      </xsd:restriction>
-                    </xsd:simpleType>
-                  </xsd:element>
-                  <xsd:element name="Main_Position" msprop:FriendlyName="Main_Position" msprop:DbColumnName="Main_Position" msprop:design-time-name="fc758690-3740-441a-b4e4-2bfa3cb9c828" minOccurs="0">
-                    <xsd:simpleType>
-                      <xsd:restriction base="xsd:string">
-                        <xsd:maxLength value="100"/>
-                      </xsd:restriction>
-                    </xsd:simpleType>
-                  </xsd:element>
-                  <xsd:element name="Sub_Position" msprop:FriendlyName="Sub_Position" msprop:DbColumnName="Sub_Position" msprop:design-time-name="e4bd21fe-61f3-40e9-9197-414b04b9f868" minOccurs="0">
-                    <xsd:simpleType>
-                      <xsd:restriction base="xsd:string">
-                        <xsd:maxLength value="100"/>
-                      </xsd:restriction>
-                    </xsd:simpleType>
-                  </xsd:element>
-                  <xsd:element name="Foot" msprop:FriendlyName="Foot" msprop:DbColumnName="Foot" msprop:design-time-name="0edbf34b-bec8-4cbb-b535-cce71b09b2e5" minOccurs="0">
-                    <xsd:simpleType>
-                      <xsd:restriction base="xsd:string">
-                        <xsd:maxLength value="100"/>
-                      </xsd:restriction>
-                    </xsd:simpleType>
-                  </xsd:element>
-                  <xsd:element name="Height_In_Cm" msprop:FriendlyName="Height_In_Cm" msprop:DbColumnName="Height_In_Cm" msprop:design-time-name="70d31d2d-44ea-4808-b876-52ec457b2332" type="xsd:int" minOccurs="0"/>
-                  <xsd:element name="Is_Youth_2004" msprop:FriendlyName="Is_Youth_2004" msprop:ComputedColumnExpression="CASE WHEN [Date_Of_Birth] &gt;= CONVERT(date, '20040101', 112) THEN 1 ELSE 0 END" type="xsd:int"/>
-                </xsd:sequence>
-              </xsd:complexType>
-            </xsd:element>
-            <xsd:element name="dbo_DIM_Time" msprop:design-time-name="c12bff56-a903-4847-a4b9-9e365b7d9be8" msprop:FriendlyName="DIM_Time" msprop:TableType="Table" msprop:DbSchemaName="dbo" msprop:DbTableName="DIM_Time">
-              <xsd:complexType>
-                <xsd:sequence>
-                  <xsd:element name="Time_ID" msprop:FriendlyName="Time_ID" msprop:DbColumnName="Time_ID" msprop:design-time-name="d08451d8-8da5-41fa-8d31-23f49b71d2ae" type="xsd:int"/>
-                  <xsd:element name="Full_Date" msprop:FriendlyName="Full_Date" msprop:DbColumnName="Full_Date" msprop:design-time-name="6ec601b1-4684-4059-abe4-69b53e6296a7">
-                    <xsd:simpleType>
-                      <xsd:restriction base="xsd:string">
-                        <xsd:maxLength value="10"/>
-                      </xsd:restriction>
-                    </xsd:simpleType>
-                  </xsd:element>
-                  <xsd:element name="Year" msprop:FriendlyName="Year" msprop:DbColumnName="Year" msprop:design-time-name="007af851-2786-43a8-b5d5-114bcc07c2d3" type="xsd:int"/>
-                  <xsd:element name="Quarter" msprop:FriendlyName="Quarter" msprop:DbColumnName="Quarter" msprop:design-time-name="b5df81fa-c414-4bc2-a23c-9cfa65d9845e" type="xsd:int"/>
-                  <xsd:element name="Month" msprop:FriendlyName="Month" msprop:DbColumnName="Month" msprop:design-time-name="a3f71540-a05f-4b74-98bf-5731448c1c94" type="xsd:int"/>
-                  <xsd:element name="Day" msprop:FriendlyName="Day" msprop:DbColumnName="Day" msprop:design-time-name="6af4c05c-3276-4c03-a89d-96243582fc31" type="xsd:int"/>
-                  <xsd:element name="Day_Of_Week" msprop:FriendlyName="Day_Of_Week" msprop:DbColumnName="Day_Of_Week" msprop:design-time-name="da7b75ac-320f-4c73-a82b-ada9c0e5c978" type="xsd:int"/>
-                  <xsd:element name="Is_Weekend" msprop:FriendlyName="Is_Weekend" msprop:DbColumnName="Is_Weekend" msprop:design-time-name="fd43ccd6-a02f-4858-abf3-185795b166c4" type="xsd:int"/>
-                </xsd:sequence>
-              </xsd:complexType>
-            </xsd:element>
-            <xsd:element name="dbo_FACT_Player_Match_Perf" msprop:design-time-name="58bbf769-6a4b-47e4-8b38-7c085ca1bd88" msprop:FriendlyName="FACT_Player_Match_Perf" msprop:TableType="View" msprop:DbSchemaName="dbo" msprop:DbTableName="FACT_Player_Match_Perf" msprop:QueryDefinition="SELECT&#10;    f.Appearance_ID,&#10;    f.Player_ID,&#10;    f.Club_ID,&#10;    f.Opponent_Club_ID,&#10;    f.Competition_ID,&#10;    f.Game_ID,&#10;    f.Time_ID,&#10;    f.Minutes_Played,&#10;    CASE WHEN f.Minutes_Played IS NULL THEN 0 ELSE 1 END AS Minutes_Recorded,&#10;    f.Goals,&#10;    f.Assists,&#10;    f.Yellow_Cards,&#10;    f.Red_Cards,&#10;    f.Is_Home_Game,&#10;    CASE&#10;        WHEN p.Date_Of_Birth IS NULL THEN NULL&#10;        ELSE DATEDIFF(YEAR, p.Date_Of_Birth, g.[Date])&#10;             - CASE&#10;                   WHEN MONTH(p.Date_Of_Birth) &gt; MONTH(g.[Date])&#10;                     OR (MONTH(p.Date_Of_Birth) = MONTH(g.[Date])&#10;                         AND DAY(p.Date_Of_Birth) &gt; DAY(g.[Date]))&#10;                   THEN 1 ELSE 0&#10;               END&#10;    END AS Player_Age_At_Match,&#10;    CASE&#10;        WHEN f.Club_ID = g.Home_Club_ID THEN g.Home_Club_Manager_Name&#10;        WHEN f.Club_ID = g.Away_Club_ID THEN g.Away_Club_Manager_Name&#10;        ELSE NULL&#10;    END AS Club_Manager_Name&#10;FROM dbo.FACT_Player_Match_Perf AS f&#10;JOIN dbo.DIM_Player AS p ON p.Player_ID = f.Player_ID&#10;JOIN dbo.DIM_Game   AS g ON g.Game_ID   = f.Game_ID">
-              <xsd:complexType>
-                <xsd:sequence>
-                  <xsd:element name="Appearance_ID" msprop:FriendlyName="Appearance_ID" msprop:DbColumnName="Appearance_ID" msprop:design-time-name="bc5e25a4-e535-41f9-b333-43d9bb4ccdf3">
-                    <xsd:simpleType>
-                      <xsd:restriction base="xsd:string">
-                        <xsd:maxLength value="100"/>
-                      </xsd:restriction>
-                    </xsd:simpleType>
-                  </xsd:element>
-                  <xsd:element name="Player_ID" msprop:FriendlyName="Player_ID" msprop:DbColumnName="Player_ID" msprop:design-time-name="54e9b23b-519a-4113-ae77-fd45204f46a4" type="xsd:int"/>
-                  <xsd:element name="Club_ID" msprop:FriendlyName="Club_ID" msprop:DbColumnName="Club_ID" msprop:design-time-name="1204c24c-9e33-4933-8334-3c21d900b5c6" type="xsd:int"/>
-                  <xsd:element name="Opponent_Club_ID" msprop:FriendlyName="Opponent_Club_ID" msprop:DbColumnName="Opponent_Club_ID" msprop:design-time-name="9ee9f01a-5d86-469e-af77-c02972eee424" type="xsd:int" minOccurs="0"/>
-                  <xsd:element name="Competition_ID" msprop:FriendlyName="Competition_ID" msprop:DbColumnName="Competition_ID" msprop:design-time-name="0d2dfacf-c42d-4e76-b782-5e8aafb215ee">
-                    <xsd:simpleType>
-                      <xsd:restriction base="xsd:string">
-                        <xsd:maxLength value="100"/>
-                      </xsd:restriction>
-                    </xsd:simpleType>
-                  </xsd:element>
-                  <xsd:element name="Game_ID" msprop:FriendlyName="Game_ID" msprop:DbColumnName="Game_ID" msprop:design-time-name="f8d62a3d-fd2d-498a-8c3a-e9b78839ca92" type="xsd:int"/>
-                  <xsd:element name="Time_ID" msprop:FriendlyName="Time_ID" msprop:DbColumnName="Time_ID" msprop:design-time-name="07c28042-aa03-47b8-9633-908ba5c90e5c" type="xsd:int"/>
-                  <xsd:element name="Minutes_Played" msprop:FriendlyName="Minutes_Played" msprop:DbColumnName="Minutes_Played" msprop:design-time-name="49742f3e-44b5-4538-a4ee-e641dc091d7f" type="xsd:int" minOccurs="0"/>
-                  <xsd:element name="Goals" msprop:FriendlyName="Goals" msprop:DbColumnName="Goals" msprop:design-time-name="e85e643e-f913-4f07-b8aa-9c396f01ecb4" type="xsd:int" minOccurs="0"/>
-                  <xsd:element name="Assists" msprop:FriendlyName="Assists" msprop:DbColumnName="Assists" msprop:design-time-name="df8a2c13-b0db-4b6e-8d74-2daa22d71199" type="xsd:int" minOccurs="0"/>
-                  <xsd:element name="Yellow_Cards" msprop:FriendlyName="Yellow_Cards" msprop:DbColumnName="Yellow_Cards" msprop:design-time-name="829e002c-257a-4acc-9e0d-e334b65a6e4a" type="xsd:int" minOccurs="0"/>
-                  <xsd:element name="Red_Cards" msprop:FriendlyName="Red_Cards" msprop:DbColumnName="Red_Cards" msprop:design-time-name="e027ce4a-7b8c-4b43-a382-4b751e8c3543" type="xsd:int" minOccurs="0"/>
-                  <xsd:element name="Is_Home_Game" msprop:FriendlyName="Is_Home_Game" msprop:DbColumnName="Is_Home_Game" msprop:design-time-name="d276492a-4cb2-4e34-b20e-6966bda01be4" type="xsd:int" minOccurs="0"/>
-                  <xsd:element name="Minutes_Recorded" msprop:FriendlyName="Minutes_Recorded" msprop:DbColumnName="Minutes_Recorded" type="xsd:int"/>
-                  <xsd:element name="Player_Age_At_Match" msprop:FriendlyName="Player_Age_At_Match" msprop:DbColumnName="Player_Age_At_Match" minOccurs="0" type="xsd:int"/>
-                  <xsd:element name="Club_Manager_Name" msprop:FriendlyName="Club_Manager_Name" msprop:DbColumnName="Club_Manager_Name" minOccurs="0">
-                    <xsd:simpleType>
-                      <xsd:restriction base="xsd:string">
-                        <xsd:maxLength value="200"/>
-                      </xsd:restriction>
-                    </xsd:simpleType>
-                  </xsd:element>
-                </xsd:sequence>
-              </xsd:complexType>
-            </xsd:element>
-            <xsd:element name="FACT_Club_Match_Official" msprop:FriendlyName="FACT_Club_Match_Official" msprop:TableType="View" msprop:QueryDefinition="SELECT&#10;    CAST(g.Game_ID AS VARCHAR(20)) + '_H' AS Club_Match_Key,&#10;    g.Game_ID,&#10;    g.Competition_ID,&#10;    YEAR(g.[Date]) * 10000 + MONTH(g.[Date]) * 100 + DAY(g.[Date]) AS Time_ID,&#10;    g.Home_Club_ID AS Club_ID,&#10;    g.Away_Club_ID AS Opponent_Club_ID,&#10;    1 AS Is_Home_Game,&#10;    g.Home_Club_Goals AS Official_Team_Goals,&#10;    g.Away_Club_Goals AS Official_Goals_Conceded&#10;FROM dbo.DIM_Game AS g&#10;UNION ALL&#10;SELECT&#10;    CAST(g.Game_ID AS VARCHAR(20)) + '_A' AS Club_Match_Key,&#10;    g.Game_ID,&#10;    g.Competition_ID,&#10;    YEAR(g.[Date]) * 10000 + MONTH(g.[Date]) * 100 + DAY(g.[Date]) AS Time_ID,&#10;    g.Away_Club_ID AS Club_ID,&#10;    g.Home_Club_ID AS Opponent_Club_ID,&#10;    0 AS Is_Home_Game,&#10;    g.Away_Club_Goals AS Official_Team_Goals,&#10;    g.Home_Club_Goals AS Official_Goals_Conceded&#10;FROM dbo.DIM_Game AS g">
-              <xsd:complexType>
-                <xsd:sequence>
-                  <xsd:element name="Game_ID" msprop:FriendlyName="Game_ID" msprop:DbColumnName="Game_ID" type="xsd:int"/>
-                  <xsd:element name="Time_ID" msprop:FriendlyName="Time_ID" msprop:DbColumnName="Time_ID" type="xsd:int"/>
-                  <xsd:element name="Club_ID" msprop:FriendlyName="Club_ID" msprop:DbColumnName="Club_ID" type="xsd:int"/>
-                  <xsd:element name="Opponent_Club_ID" msprop:FriendlyName="Opponent_Club_ID" msprop:DbColumnName="Opponent_Club_ID" type="xsd:int"/>
-                  <xsd:element name="Is_Home_Game" msprop:FriendlyName="Is_Home_Game" msprop:DbColumnName="Is_Home_Game" type="xsd:int"/>
-                  <xsd:element name="Official_Team_Goals" msprop:FriendlyName="Official_Team_Goals" msprop:DbColumnName="Official_Team_Goals" minOccurs="0" type="xsd:int"/>
-                  <xsd:element name="Official_Goals_Conceded" msprop:FriendlyName="Official_Goals_Conceded" msprop:DbColumnName="Official_Goals_Conceded" minOccurs="0" type="xsd:int"/>
-                  <xsd:element name="Club_Match_Key" msprop:FriendlyName="Club_Match_Key" msprop:DbColumnName="Club_Match_Key">
-                    <xsd:simpleType>
-                      <xsd:restriction base="xsd:string">
-                        <xsd:maxLength value="22"/>
-                      </xsd:restriction>
-                    </xsd:simpleType>
-                  </xsd:element>
-                  <xsd:element name="Competition_ID" msprop:FriendlyName="Competition_ID" msprop:DbColumnName="Competition_ID">
-                    <xsd:simpleType>
-                      <xsd:restriction base="xsd:string">
-                        <xsd:maxLength value="20"/>
-                      </xsd:restriction>
-                    </xsd:simpleType>
-                  </xsd:element>
-                </xsd:sequence>
-              </xsd:complexType>
-            </xsd:element>
-          </xsd:choice>
-        </xsd:complexType>
-        <xsd:unique name="Constraint1" msdata:PrimaryKey="true">
-          <xsd:selector xpath=".//dbo_DIM_Club"/>
-          <xsd:field xpath="Club_ID"/>
-        </xsd:unique>
-        <xsd:unique name="dbo_DIM_Competition_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
-          <xsd:selector xpath=".//dbo_DIM_Competition"/>
-          <xsd:field xpath="Competition_ID"/>
-        </xsd:unique>
-        <xsd:unique name="dbo_DIM_Game_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
-          <xsd:selector xpath=".//dbo_DIM_Game"/>
-          <xsd:field xpath="Game_ID"/>
-        </xsd:unique>
-        <xsd:unique name="dbo_DIM_Player_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
-          <xsd:selector xpath=".//dbo_DIM_Player"/>
-          <xsd:field xpath="Player_ID"/>
-        </xsd:unique>
-        <xsd:unique name="dbo_DIM_Time_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
-          <xsd:selector xpath=".//dbo_DIM_Time"/>
-          <xsd:field xpath="Time_ID"/>
-        </xsd:unique>
-        <xsd:unique name="dbo_FACT_Player_Match_Perf_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
-          <xsd:selector xpath=".//dbo_FACT_Player_Match_Perf"/>
-          <xsd:field xpath="Appearance_ID"/>
-        </xsd:unique>
-        <xsd:unique name="FACT_Club_Match_Official_PK" msdata:PrimaryKey="true">
-          <xsd:selector xpath=".//FACT_Club_Match_Official"/>
-          <xsd:field xpath="Club_Match_Key"/>
-        </xsd:unique>
-        <xsd:keyref name="FK_FACT_Player_Match_Perf_Game_ID" refer="dbo_DIM_Game_Constraint1">
-          <xsd:selector xpath=".//dbo_FACT_Player_Match_Perf"/>
-          <xsd:field xpath="Game_ID"/>
-        </xsd:keyref>
-        <xsd:keyref name="FK_FACT_Player_Match_Perf_Opponent_Club_ID" refer="Constraint1">
-          <xsd:selector xpath=".//dbo_FACT_Player_Match_Perf"/>
-          <xsd:field xpath="Opponent_Club_ID"/>
-        </xsd:keyref>
-        <xsd:keyref name="FK_FACT_Player_Match_Perf_Player_ID" refer="dbo_DIM_Player_Constraint1">
-          <xsd:selector xpath=".//dbo_FACT_Player_Match_Perf"/>
-          <xsd:field xpath="Player_ID"/>
-        </xsd:keyref>
-        <xsd:keyref name="FK_FACT_Player_Match_Perf_Competition_ID" refer="dbo_DIM_Competition_Constraint1">
-          <xsd:selector xpath=".//dbo_FACT_Player_Match_Perf"/>
-          <xsd:field xpath="Competition_ID"/>
-        </xsd:keyref>
-        <xsd:keyref name="FK_FACT_Player_Match_Perf_Time_ID" refer="dbo_DIM_Time_Constraint1">
-          <xsd:selector xpath=".//dbo_FACT_Player_Match_Perf"/>
-          <xsd:field xpath="Time_ID"/>
-        </xsd:keyref>
-        <xsd:keyref name="FK_FACT_Player_Match_Perf_Club_ID" refer="Constraint1">
-          <xsd:selector xpath=".//dbo_FACT_Player_Match_Perf"/>
-          <xsd:field xpath="Club_ID"/>
-        </xsd:keyref>
-        <xsd:keyref name="FK_DIM_Game_Home_Club_ID" refer="Constraint1">
-          <xsd:selector xpath=".//dbo_DIM_Game"/>
-          <xsd:field xpath="Home_Club_ID"/>
-        </xsd:keyref>
-        <xsd:keyref name="FK_DIM_Game_Competition_ID" refer="dbo_DIM_Competition_Constraint1">
-          <xsd:selector xpath=".//dbo_DIM_Game"/>
-          <xsd:field xpath="Competition_ID"/>
-        </xsd:keyref>
-        <xsd:keyref name="FK_DIM_Game_Away_Club_ID" refer="Constraint1">
-          <xsd:selector xpath=".//dbo_DIM_Game"/>
-          <xsd:field xpath="Away_Club_ID"/>
-        </xsd:keyref>
-        <xsd:keyref name="FK_FACT_Club_Match_Official_Club_ID" refer="Constraint1">
-          <xsd:selector xpath=".//FACT_Club_Match_Official"/>
-          <xsd:field xpath="Club_ID"/>
-        </xsd:keyref>
-        <xsd:keyref name="FK_FACT_Club_Match_Official_Opponent_Club_ID" refer="Constraint1">
-          <xsd:selector xpath=".//FACT_Club_Match_Official"/>
-          <xsd:field xpath="Opponent_Club_ID"/>
-        </xsd:keyref>
-        <xsd:keyref name="FK_FACT_Club_Match_Official_Competition_ID" refer="dbo_DIM_Competition_Constraint1">
-          <xsd:selector xpath=".//FACT_Club_Match_Official"/>
-          <xsd:field xpath="Competition_ID"/>
-        </xsd:keyref>
-        <xsd:keyref name="FK_FACT_Club_Match_Official_Game_ID" refer="dbo_DIM_Game_Constraint1">
-          <xsd:selector xpath=".//FACT_Club_Match_Official"/>
-          <xsd:field xpath="Game_ID"/>
-        </xsd:keyref>
-        <xsd:keyref name="FK_FACT_Club_Match_Official_Time_ID" refer="dbo_DIM_Time_Constraint1">
-          <xsd:selector xpath=".//FACT_Club_Match_Official"/>
-          <xsd:field xpath="Time_ID"/>
-        </xsd:keyref>
-        <xsd:keyref name="FK_DIM_Game_Time_ID" refer="dbo_DIM_Time_Constraint1">
-          <xsd:selector xpath=".//dbo_DIM_Game"/>
-          <xsd:field xpath="Time_ID"/>
-        </xsd:keyref>
-      </xsd:element>
-    </xsd:schema>
-    <DW_x0020_Football_x0020_Transfermarkt xmlns=""/>
+    <xs:schema id="DW_x0020_Football_x0020_Transfermarkt" xmlns="" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:msprop="urn:schemas-microsoft-com:xml-msprop">
+      <xs:element name="DW_x0020_Football_x0020_Transfermarkt" msdata:IsDataSet="true" msdata:UseCurrentLocale="true" msprop:design-time-name="60bc1579-a4d0-47b5-8afc-b9ec53b2b0ca">
+        <xs:complexType>
+          <xs:choice minOccurs="0" maxOccurs="unbounded">
+            <xs:element name="dbo_DIM_Club" msprop:DbTableName="DIM_Club" msprop:FriendlyName="DIM_Club" msprop:TableType="Table" msprop:DbSchemaName="dbo" msprop:design-time-name="51786324-b2ac-4c8b-bddc-d82548a7c6c7">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="Club_ID" msprop:FriendlyName="Club_ID" msprop:DbColumnName="Club_ID" msprop:design-time-name="6133eda1-dd22-4230-a71c-8d7ca7951d66" type="xs:int" />
+                  <xs:element name="Club_Name" msprop:FriendlyName="Club_Name" msprop:DbColumnName="Club_Name" msprop:design-time-name="3990b9ec-48f7-4777-ab50-4d5cbfa4951a" minOccurs="0">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="200" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="Stadium_Name" msprop:FriendlyName="Stadium_Name" msprop:DbColumnName="Stadium_Name" msprop:design-time-name="cadc09c7-4ed6-4d2d-8016-c634a4537383" minOccurs="0">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="200" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="Stadium_Seats" msprop:FriendlyName="Stadium_Seats" msprop:DbColumnName="Stadium_Seats" msprop:design-time-name="dfc857ab-819b-4980-bc87-b1223bf9ea3b" type="xs:int" minOccurs="0" />
+                  <xs:element name="Squad_Size" msprop:FriendlyName="Squad_Size" msprop:DbColumnName="Squad_Size" msprop:design-time-name="abfc066d-b6ca-4513-b7c3-84af208bda7b" type="xs:int" minOccurs="0" />
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dbo_DIM_Competition" msprop:DbTableName="DIM_Competition" msprop:FriendlyName="DIM_Competition" msprop:TableType="Table" msprop:DbSchemaName="dbo" msprop:design-time-name="6d8c4e0c-433f-465d-ae9c-537f59d9c8cc">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="Competition_ID" msprop:FriendlyName="Competition_ID" msprop:DbColumnName="Competition_ID" msprop:design-time-name="84959030-a4cc-489d-b3e3-5e2b5e0e9f48">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="100" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="Competition_Name" msprop:FriendlyName="Competition_Name" msprop:DbColumnName="Competition_Name" msprop:design-time-name="08c4947c-03dd-48a8-9fc4-4d52afcc299e" minOccurs="0">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="200" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="Country_Name" msprop:FriendlyName="Country_Name" msprop:DbColumnName="Country_Name" msprop:design-time-name="ca176c4c-d84b-4d25-8d3f-1d136e9033c4" minOccurs="0">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="200" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="Competition_Type" msprop:FriendlyName="Competition_Type" msprop:DbColumnName="Competition_Type" msprop:design-time-name="903a0ca4-7036-4925-a170-a7a28a7dafbd" minOccurs="0">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="100" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dbo_DIM_Game" msprop:DbTableName="DIM_Game" msprop:FriendlyName="DIM_Game" msprop:TableType="Table" msprop:DbSchemaName="dbo" msprop:design-time-name="b9f1ff37-27b6-4744-a3d2-7d36791ca560">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="Game_ID" msprop:FriendlyName="Game_ID" msprop:DbColumnName="Game_ID" msprop:design-time-name="7c7f7c2c-5fba-44dd-960b-a39182240666" type="xs:int" />
+                  <xs:element name="Competition_ID" msprop:FriendlyName="Competition_ID" msprop:DbColumnName="Competition_ID" msprop:design-time-name="7c66e5f7-670c-46ba-9414-f8af9335ea2f">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="100" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="Season" msprop:FriendlyName="Season" msprop:DbColumnName="Season" msprop:design-time-name="d79d113f-e78b-4b83-83a8-9c67de6d8efd">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="9" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="Round" msprop:FriendlyName="Round" msprop:DbColumnName="Round" msprop:design-time-name="78cdbd8a-af76-43c3-a899-c20555000cd3" minOccurs="0">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="100" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="Date" msprop:FriendlyName="Date" msprop:DbColumnName="Date" msprop:design-time-name="81b95d7d-50e7-443a-8198-2c298d15f3b2">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="10" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="Home_Club_ID" msprop:FriendlyName="Home_Club_ID" msprop:DbColumnName="Home_Club_ID" msprop:design-time-name="10ffa71f-c7d2-4d01-a62f-c8397002f6a6" type="xs:int" />
+                  <xs:element name="Away_Club_ID" msprop:FriendlyName="Away_Club_ID" msprop:DbColumnName="Away_Club_ID" msprop:design-time-name="93c21d18-f0ac-48a4-81d6-f05d06cdb0bb" type="xs:int" />
+                  <xs:element name="Home_Club_Goals" msprop:FriendlyName="Home_Club_Goals" msprop:DbColumnName="Home_Club_Goals" msprop:design-time-name="c1ebe89b-bd2c-46c3-9289-521548fbdf7c" type="xs:int" minOccurs="0" />
+                  <xs:element name="Away_Club_Goals" msprop:FriendlyName="Away_Club_Goals" msprop:DbColumnName="Away_Club_Goals" msprop:design-time-name="bef20202-60df-4874-9dfa-845e82cb4fe1" type="xs:int" minOccurs="0" />
+                  <xs:element name="Stadium" msprop:FriendlyName="Stadium" msprop:DbColumnName="Stadium" msprop:design-time-name="b3bc735d-5e1d-4955-89db-d0576d1247ed" minOccurs="0">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="200" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="Home_Club_Manager_Name" msprop:FriendlyName="Home_Club_Manager_Name" msprop:DbColumnName="Home_Club_Manager_Name" msprop:design-time-name="c93c7dc4-4f6d-4f03-ac8c-f28870652701" minOccurs="0">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="200" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="Away_Club_Manager_Name" msprop:FriendlyName="Away_Club_Manager_Name" msprop:DbColumnName="Away_Club_Manager_Name" msprop:design-time-name="71425ee1-cb47-4d0f-a9fa-ad517759ae3a" minOccurs="0">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="200" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dbo_DIM_Player" msprop:DbTableName="DIM_Player" msprop:FriendlyName="DIM_Player" msprop:TableType="Table" msprop:DbSchemaName="dbo" msprop:design-time-name="4a1ec882-87be-4b53-9fef-469bbafb7457">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="Player_ID" msprop:FriendlyName="Player_ID" msprop:DbColumnName="Player_ID" msprop:design-time-name="7581cbf2-ae3b-43b2-9988-d3b7410bd1cb" type="xs:int" />
+                  <xs:element name="Player_Name" msprop:FriendlyName="Player_Name" msprop:DbColumnName="Player_Name" msprop:design-time-name="d70a6125-8087-44a1-8021-b6bcd764eb62" minOccurs="0">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="200" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="Date_Of_Birth" msprop:FriendlyName="Date_Of_Birth" msprop:DbColumnName="Date_Of_Birth" msprop:design-time-name="c5ebe139-88c9-4d8f-ae77-e300ec779a2e" minOccurs="0">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="10" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="Country_Of_Citizenship" msprop:FriendlyName="Country_Of_Citizenship" msprop:DbColumnName="Country_Of_Citizenship" msprop:design-time-name="b04c56ee-c1a6-407a-a535-8a66b0ce1f63" minOccurs="0">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="200" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="Main_Position" msprop:FriendlyName="Main_Position" msprop:DbColumnName="Main_Position" msprop:design-time-name="fc758690-3740-441a-b4e4-2bfa3cb9c828" minOccurs="0">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="100" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="Sub_Position" msprop:FriendlyName="Sub_Position" msprop:DbColumnName="Sub_Position" msprop:design-time-name="e4bd21fe-61f3-40e9-9197-414b04b9f868" minOccurs="0">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="100" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="Foot" msprop:FriendlyName="Foot" msprop:DbColumnName="Foot" msprop:design-time-name="0edbf34b-bec8-4cbb-b535-cce71b09b2e5" minOccurs="0">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="100" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="Height_In_Cm" msprop:FriendlyName="Height_In_Cm" msprop:DbColumnName="Height_In_Cm" msprop:design-time-name="70d31d2d-44ea-4808-b876-52ec457b2332" type="xs:int" minOccurs="0" />
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dbo_DIM_Time" msprop:DbTableName="DIM_Time" msprop:FriendlyName="DIM_Time" msprop:TableType="Table" msprop:DbSchemaName="dbo" msprop:design-time-name="c12bff56-a903-4847-a4b9-9e365b7d9be8">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="Time_ID" msprop:FriendlyName="Time_ID" msprop:DbColumnName="Time_ID" msprop:design-time-name="d08451d8-8da5-41fa-8d31-23f49b71d2ae" type="xs:int" />
+                  <xs:element name="Full_Date" msprop:FriendlyName="Full_Date" msprop:DbColumnName="Full_Date" msprop:design-time-name="6ec601b1-4684-4059-abe4-69b53e6296a7">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="10" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="Year" msprop:FriendlyName="Year" msprop:DbColumnName="Year" msprop:design-time-name="007af851-2786-43a8-b5d5-114bcc07c2d3" type="xs:int" />
+                  <xs:element name="Quarter" msprop:FriendlyName="Quarter" msprop:DbColumnName="Quarter" msprop:design-time-name="b5df81fa-c414-4bc2-a23c-9cfa65d9845e" type="xs:int" />
+                  <xs:element name="Month" msprop:FriendlyName="Month" msprop:DbColumnName="Month" msprop:design-time-name="a3f71540-a05f-4b74-98bf-5731448c1c94" type="xs:int" />
+                  <xs:element name="Day" msprop:FriendlyName="Day" msprop:DbColumnName="Day" msprop:design-time-name="6af4c05c-3276-4c03-a89d-96243582fc31" type="xs:int" />
+                  <xs:element name="Day_Of_Week" msprop:FriendlyName="Day_Of_Week" msprop:DbColumnName="Day_Of_Week" msprop:design-time-name="da7b75ac-320f-4c73-a82b-ada9c0e5c978" type="xs:int" />
+                  <xs:element name="Is_Weekend" msprop:FriendlyName="Is_Weekend" msprop:DbColumnName="Is_Weekend" msprop:design-time-name="fd43ccd6-a02f-4858-abf3-185795b166c4" type="xs:int" />
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+            <xs:element name="dbo_FACT_Player_Match_Perf" msprop:DbTableName="FACT_Player_Match_Perf" msprop:FriendlyName="FACT_Player_Match_Perf" msprop:TableType="Table" msprop:DbSchemaName="dbo" msprop:design-time-name="58bbf769-6a4b-47e4-8b38-7c085ca1bd88">
+              <xs:complexType>
+                <xs:sequence>
+                  <xs:element name="Appearance_ID" msprop:FriendlyName="Appearance_ID" msprop:DbColumnName="Appearance_ID" msprop:design-time-name="bc5e25a4-e535-41f9-b333-43d9bb4ccdf3">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="100" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="Player_ID" msprop:FriendlyName="Player_ID" msprop:DbColumnName="Player_ID" msprop:design-time-name="54e9b23b-519a-4113-ae77-fd45204f46a4" type="xs:int" />
+                  <xs:element name="Club_ID" msprop:FriendlyName="Club_ID" msprop:DbColumnName="Club_ID" msprop:design-time-name="1204c24c-9e33-4933-8334-3c21d900b5c6" type="xs:int" />
+                  <xs:element name="Opponent_Club_ID" msprop:FriendlyName="Opponent_Club_ID" msprop:DbColumnName="Opponent_Club_ID" msprop:design-time-name="9ee9f01a-5d86-469e-af77-c02972eee424" type="xs:int" minOccurs="0" />
+                  <xs:element name="Competition_ID" msprop:FriendlyName="Competition_ID" msprop:DbColumnName="Competition_ID" msprop:design-time-name="0d2dfacf-c42d-4e76-b782-5e8aafb215ee">
+                    <xs:simpleType>
+                      <xs:restriction base="xs:string">
+                        <xs:maxLength value="100" />
+                      </xs:restriction>
+                    </xs:simpleType>
+                  </xs:element>
+                  <xs:element name="Game_ID" msprop:FriendlyName="Game_ID" msprop:DbColumnName="Game_ID" msprop:design-time-name="f8d62a3d-fd2d-498a-8c3a-e9b78839ca92" type="xs:int" />
+                  <xs:element name="Time_ID" msprop:FriendlyName="Time_ID" msprop:DbColumnName="Time_ID" msprop:design-time-name="07c28042-aa03-47b8-9633-908ba5c90e5c" type="xs:int" />
+                  <xs:element name="Minutes_Played" msprop:FriendlyName="Minutes_Played" msprop:DbColumnName="Minutes_Played" msprop:design-time-name="49742f3e-44b5-4538-a4ee-e641dc091d7f" type="xs:int" minOccurs="0" />
+                  <xs:element name="Goals" msprop:FriendlyName="Goals" msprop:DbColumnName="Goals" msprop:design-time-name="e85e643e-f913-4f07-b8aa-9c396f01ecb4" type="xs:int" minOccurs="0" />
+                  <xs:element name="Assists" msprop:FriendlyName="Assists" msprop:DbColumnName="Assists" msprop:design-time-name="df8a2c13-b0db-4b6e-8d74-2daa22d71199" type="xs:int" minOccurs="0" />
+                  <xs:element name="Yellow_Cards" msprop:FriendlyName="Yellow_Cards" msprop:DbColumnName="Yellow_Cards" msprop:design-time-name="829e002c-257a-4acc-9e0d-e334b65a6e4a" type="xs:int" minOccurs="0" />
+                  <xs:element name="Red_Cards" msprop:FriendlyName="Red_Cards" msprop:DbColumnName="Red_Cards" msprop:design-time-name="e027ce4a-7b8c-4b43-a382-4b751e8c3543" type="xs:int" minOccurs="0" />
+                  <xs:element name="Is_Home_Game" msprop:FriendlyName="Is_Home_Game" msprop:DbColumnName="Is_Home_Game" msprop:design-time-name="d276492a-4cb2-4e34-b20e-6966bda01be4" type="xs:int" minOccurs="0" />
+                </xs:sequence>
+              </xs:complexType>
+            </xs:element>
+          </xs:choice>
+        </xs:complexType>
+        <xs:unique name="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_DIM_Club" />
+          <xs:field xpath="Club_ID" />
+        </xs:unique>
+        <xs:unique name="dbo_DIM_Competition_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_DIM_Competition" />
+          <xs:field xpath="Competition_ID" />
+        </xs:unique>
+        <xs:unique name="dbo_DIM_Game_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_DIM_Game" />
+          <xs:field xpath="Game_ID" />
+        </xs:unique>
+        <xs:unique name="dbo_DIM_Player_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_DIM_Player" />
+          <xs:field xpath="Player_ID" />
+        </xs:unique>
+        <xs:unique name="dbo_DIM_Time_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_DIM_Time" />
+          <xs:field xpath="Time_ID" />
+        </xs:unique>
+        <xs:unique name="dbo_FACT_Player_Match_Perf_Constraint1" msdata:ConstraintName="Constraint1" msdata:PrimaryKey="true">
+          <xs:selector xpath=".//dbo_FACT_Player_Match_Perf" />
+          <xs:field xpath="Appearance_ID" />
+        </xs:unique>
+        <xs:keyref name="FK_FACT_Player_Match_Perf_Club_ID" refer="Constraint1">
+          <xs:selector xpath=".//dbo_FACT_Player_Match_Perf" />
+          <xs:field xpath="Club_ID" />
+        </xs:keyref>
+        <xs:keyref name="FK_FACT_Player_Match_Perf_Time_ID" refer="dbo_DIM_Time_Constraint1">
+          <xs:selector xpath=".//dbo_FACT_Player_Match_Perf" />
+          <xs:field xpath="Time_ID" />
+        </xs:keyref>
+        <xs:keyref name="FK_FACT_Player_Match_Perf_Competition_ID" refer="dbo_DIM_Competition_Constraint1">
+          <xs:selector xpath=".//dbo_FACT_Player_Match_Perf" />
+          <xs:field xpath="Competition_ID" />
+        </xs:keyref>
+        <xs:keyref name="FK_FACT_Player_Match_Perf_Player_ID" refer="dbo_DIM_Player_Constraint1">
+          <xs:selector xpath=".//dbo_FACT_Player_Match_Perf" />
+          <xs:field xpath="Player_ID" />
+        </xs:keyref>
+        <xs:keyref name="FK_FACT_Player_Match_Perf_Opponent_Club_ID" refer="Constraint1">
+          <xs:selector xpath=".//dbo_FACT_Player_Match_Perf" />
+          <xs:field xpath="Opponent_Club_ID" />
+        </xs:keyref>
+        <xs:keyref name="FK_FACT_Player_Match_Perf_Game_ID" refer="dbo_DIM_Game_Constraint1">
+          <xs:selector xpath=".//dbo_FACT_Player_Match_Perf" />
+          <xs:field xpath="Game_ID" />
+        </xs:keyref>
+        <xs:keyref name="FK_DIM_Game_Away_Club_ID" refer="Constraint1">
+          <xs:selector xpath=".//dbo_DIM_Game" />
+          <xs:field xpath="Away_Club_ID" />
+        </xs:keyref>
+        <xs:keyref name="FK_DIM_Game_Competition_ID" refer="dbo_DIM_Competition_Constraint1">
+          <xs:selector xpath=".//dbo_DIM_Game" />
+          <xs:field xpath="Competition_ID" />
+        </xs:keyref>
+        <xs:keyref name="FK_DIM_Game_Home_Club_ID" refer="Constraint1">
+          <xs:selector xpath=".//dbo_DIM_Game" />
+          <xs:field xpath="Home_Club_ID" />
+        </xs:keyref>
+      </xs:element>
+    </xs:schema>
+    <DW_x0020_Football_x0020_Transfermarkt xmlns="" />
   </Schema>
 </DataSourceView>

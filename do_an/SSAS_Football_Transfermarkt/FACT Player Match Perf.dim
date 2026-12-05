@@ -1,0 +1,302 @@
+﻿<Dimension xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="ef93dfd0-5031-4de2-b8d4-42c8266c3038" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
+  <ID>FACT Player Match Perf</ID>
+  <Name>FACT Player Match Perf</Name>
+  <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
+  <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
+  <Annotations>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramLayout</Name>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:ShowFriendlyNames</Name>
+      <Value>true</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:ShowRelationshipNames</Name>
+      <Value>false</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:UseDiagramDefaultLayout</Name>
+      <Value>true</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramViewPortLeft</Name>
+      <Value>0</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramViewPortTop</Name>
+      <Value>0</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramBoundingLeft</Name>
+      <Value>0</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramBoundingTop</Name>
+      <Value>0</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramZoom</Name>
+      <Value>100</Value>
+    </Annotation>
+  </Annotations>
+  <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
+  <State>Unprocessed</State>
+  <Source xsi:type="DataSourceViewBinding" dwd:design-time-name="ba9ee9f1-55a1-4898-a468-1a5e48c2b331">
+    <DataSourceViewID>DW Football Transfermarkt</DataSourceViewID>
+  </Source>
+  <UnknownMember>Visible</UnknownMember>
+  <ErrorConfiguration dwd:design-time-name="65b07a1d-8f73-411f-823a-8c8667a99ca2">
+    <KeyNotFound>ReportAndStop</KeyNotFound>
+    <KeyDuplicate>ReportAndStop</KeyDuplicate>
+    <NullKeyNotAllowed>ReportAndStop</NullKeyNotAllowed>
+  </ErrorConfiguration>
+  <CurrentStorageMode>Molap</CurrentStorageMode>
+  <Attributes>
+    <Attribute dwd:design-time-name="4ce80c2d-f9a6-4b40-b3c7-5e2e84537924">
+      <ID>Appearance ID</ID>
+      <Name>Appearance ID</Name>
+      <Usage>Key</Usage>
+      <KeyColumns>
+        <KeyColumn dwd:design-time-name="f29404cc-0758-44d5-97de-b89aab20f8d5">
+          <DataType>WChar</DataType>
+          <DataSize>100</DataSize>
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="33fa0c73-a043-4088-bfd0-927cb19969d0">
+            <TableID>dbo_FACT_Player_Match_Perf</TableID>
+            <ColumnID>Appearance_ID</ColumnID>
+          </Source>
+        </KeyColumn>
+      </KeyColumns>
+      <AttributeRelationships>
+        <AttributeRelationship dwd:design-time-name="56517f62-bcaf-421e-adb6-7086db32402a">
+          <AttributeID>Minutes Played</AttributeID>
+          <Name>Minutes Played</Name>
+        </AttributeRelationship>
+        <AttributeRelationship dwd:design-time-name="57a16d0a-ea46-49e7-a7ff-494d991c8b49">
+          <AttributeID>Goals</AttributeID>
+          <Name>Goals</Name>
+        </AttributeRelationship>
+        <AttributeRelationship dwd:design-time-name="13ae2333-2c47-4075-90f8-c676f65dd350">
+          <AttributeID>Assists</AttributeID>
+          <Name>Assists</Name>
+        </AttributeRelationship>
+        <AttributeRelationship dwd:design-time-name="1bf66d13-9e33-4966-85ae-93100d487561">
+          <AttributeID>Yellow Cards</AttributeID>
+          <Name>Yellow Cards</Name>
+        </AttributeRelationship>
+        <AttributeRelationship dwd:design-time-name="60525761-7a77-46af-a2fc-d204f01bf3f2">
+          <AttributeID>Red Cards</AttributeID>
+          <Name>Red Cards</Name>
+        </AttributeRelationship>
+        <AttributeRelationship dwd:design-time-name="41a30e12-a1ad-443d-9cd0-b86c8604dcc0">
+          <AttributeID>Is Home Game</AttributeID>
+          <Name>Is Home Game</Name>
+        </AttributeRelationship>
+        <AttributeRelationship dwd:design-time-name="3fbad075-10e6-4785-8518-85bcf0f2914f">
+          <AttributeID>Game ID</AttributeID>
+          <Name>Game ID</Name>
+        </AttributeRelationship>
+        <AttributeRelationship dwd:design-time-name="95658c1e-9174-4939-8f54-d908b296244e">
+          <AttributeID>Player ID</AttributeID>
+          <Name>Player ID</Name>
+        </AttributeRelationship>
+        <AttributeRelationship dwd:design-time-name="68aa50a1-6890-49a8-b176-348934522dfa">
+          <AttributeID>Time ID</AttributeID>
+          <Name>Time ID</Name>
+        </AttributeRelationship>
+      </AttributeRelationships>
+      <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
+    </Attribute>
+    <Attribute dwd:design-time-name="8576ec67-49b9-45b9-8e03-26e0b43ceba8">
+      <ID>Minutes Played</ID>
+      <Name>Minutes Played</Name>
+      <KeyColumns>
+        <KeyColumn dwd:design-time-name="76c721ec-a5ad-46b2-817f-97530da51fa7">
+          <DataType>Integer</DataType>
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="62822241-f7cf-4468-b2a5-6489bbaca909">
+            <TableID>dbo_FACT_Player_Match_Perf</TableID>
+            <ColumnID>Minutes_Played</ColumnID>
+          </Source>
+        </KeyColumn>
+      </KeyColumns>
+      <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
+    </Attribute>
+    <Attribute dwd:design-time-name="aeb8ad1f-cca0-4015-9ec7-7ec6ec2e739d">
+      <ID>Goals</ID>
+      <Name>Goals</Name>
+      <KeyColumns>
+        <KeyColumn dwd:design-time-name="e2d77526-20d5-4255-a109-a902b91d73f9">
+          <DataType>Integer</DataType>
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="3679adc3-e47a-4198-92ea-2e50dcb2aaf7">
+            <TableID>dbo_FACT_Player_Match_Perf</TableID>
+            <ColumnID>Goals</ColumnID>
+          </Source>
+        </KeyColumn>
+      </KeyColumns>
+      <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
+    </Attribute>
+    <Attribute dwd:design-time-name="719d6bfb-7ecd-4c9b-af1c-d22473a9541a">
+      <ID>Assists</ID>
+      <Name>Assists</Name>
+      <KeyColumns>
+        <KeyColumn dwd:design-time-name="d5415e7d-d0c5-46bb-a9ae-5d2561bd7c75">
+          <DataType>Integer</DataType>
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="f658b8ee-a8bd-40a8-864e-bd46fb60474a">
+            <TableID>dbo_FACT_Player_Match_Perf</TableID>
+            <ColumnID>Assists</ColumnID>
+          </Source>
+        </KeyColumn>
+      </KeyColumns>
+      <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
+    </Attribute>
+    <Attribute dwd:design-time-name="1bdee340-9214-48e1-be41-8198570b5644">
+      <ID>Yellow Cards</ID>
+      <Name>Yellow Cards</Name>
+      <KeyColumns>
+        <KeyColumn dwd:design-time-name="6872153e-2fdc-4fe5-9f14-6edb18daaae3">
+          <DataType>Integer</DataType>
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="bf47dfdd-86f1-4772-8b00-81f4b7190dac">
+            <TableID>dbo_FACT_Player_Match_Perf</TableID>
+            <ColumnID>Yellow_Cards</ColumnID>
+          </Source>
+        </KeyColumn>
+      </KeyColumns>
+      <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
+    </Attribute>
+    <Attribute dwd:design-time-name="ebde4e86-e648-40cd-a261-06bbbddd4358">
+      <ID>Red Cards</ID>
+      <Name>Red Cards</Name>
+      <KeyColumns>
+        <KeyColumn dwd:design-time-name="8a31a280-36c7-49d5-bba3-eff93f0c7e0d">
+          <DataType>Integer</DataType>
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="fc0c634f-05a4-4171-8f7b-f5206630a2b4">
+            <TableID>dbo_FACT_Player_Match_Perf</TableID>
+            <ColumnID>Red_Cards</ColumnID>
+          </Source>
+        </KeyColumn>
+      </KeyColumns>
+      <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
+    </Attribute>
+    <Attribute dwd:design-time-name="5e4d6cd3-31ee-4897-ab68-2440e98f4d2f">
+      <ID>Is Home Game</ID>
+      <Name>Is Home Game</Name>
+      <KeyColumns>
+        <KeyColumn dwd:design-time-name="e26a880b-a910-41bc-8206-1927a7ed406d">
+          <DataType>Integer</DataType>
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="666a5462-510a-4332-a697-575860cb97e5">
+            <TableID>dbo_FACT_Player_Match_Perf</TableID>
+            <ColumnID>Is_Home_Game</ColumnID>
+          </Source>
+        </KeyColumn>
+      </KeyColumns>
+      <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
+    </Attribute>
+    <Attribute dwd:design-time-name="4054f4e8-39f5-4bef-a13d-299f781e1663">
+      <ID>Game ID</ID>
+      <Name>Game ID</Name>
+      <KeyColumns>
+        <KeyColumn dwd:design-time-name="b450de58-da7c-462d-b26b-3e7979d20c3f">
+          <DataType>Integer</DataType>
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="2bd94c7e-76ee-4ea0-9dbb-2cc741c974cf">
+            <TableID>dbo_DIM_Game</TableID>
+            <ColumnID>Game_ID</ColumnID>
+          </Source>
+        </KeyColumn>
+      </KeyColumns>
+      <AttributeRelationships>
+        <AttributeRelationship dwd:design-time-name="77a5b768-3f23-4c28-9cbf-ff8439476683">
+          <AttributeID>Club ID</AttributeID>
+          <Name>Club ID</Name>
+        </AttributeRelationship>
+        <AttributeRelationship dwd:design-time-name="ac391d9a-02fc-49e7-a84e-81d071e4ca96">
+          <AttributeID>Competition ID</AttributeID>
+          <Name>Competition ID</Name>
+        </AttributeRelationship>
+      </AttributeRelationships>
+      <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
+    </Attribute>
+    <Attribute dwd:design-time-name="e5bebe1b-e4e3-40d1-b24c-fce3e23b5dca">
+      <ID>Club ID</ID>
+      <Name>Club ID</Name>
+      <KeyColumns>
+        <KeyColumn dwd:design-time-name="b2fa1618-e4e4-415d-8604-1b1a1241aac7">
+          <DataType>Integer</DataType>
+          <NullProcessing>UnknownMember</NullProcessing>
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="224ccaca-e4f8-4504-a757-25814f86db63">
+            <TableID>dbo_DIM_Club</TableID>
+            <ColumnID>Club_ID</ColumnID>
+          </Source>
+        </KeyColumn>
+      </KeyColumns>
+      <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
+    </Attribute>
+    <Attribute dwd:design-time-name="ed6d267f-6c7c-40ec-9fb4-e147f4cbff56">
+      <ID>Competition ID</ID>
+      <Name>Competition ID</Name>
+      <KeyColumns>
+        <KeyColumn dwd:design-time-name="94009e2a-6e68-4757-925c-fe4b06d3d8de">
+          <DataType>WChar</DataType>
+          <DataSize>100</DataSize>
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="db8138cf-d5ee-4c6c-8a8b-1c9a8d7d50ba">
+            <TableID>dbo_DIM_Competition</TableID>
+            <ColumnID>Competition_ID</ColumnID>
+          </Source>
+        </KeyColumn>
+      </KeyColumns>
+      <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
+    </Attribute>
+    <Attribute dwd:design-time-name="84597773-5412-4f36-849a-aeef12dff7aa">
+      <ID>Player ID</ID>
+      <Name>Player ID</Name>
+      <KeyColumns>
+        <KeyColumn dwd:design-time-name="200d7162-e6d3-4a18-b53f-cfe3eb1e7bf5">
+          <DataType>Integer</DataType>
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="9a84a5b9-1e8d-49ef-a785-567b547b70c6">
+            <TableID>dbo_DIM_Player</TableID>
+            <ColumnID>Player_ID</ColumnID>
+          </Source>
+        </KeyColumn>
+      </KeyColumns>
+      <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
+    </Attribute>
+    <Attribute dwd:design-time-name="32735cbf-54ca-4c08-bb40-5707c61351d4">
+      <ID>Time ID</ID>
+      <Name>Time ID</Name>
+      <KeyColumns>
+        <KeyColumn dwd:design-time-name="fe99d779-b8c5-4ffc-94b2-1deda2093e57">
+          <DataType>Integer</DataType>
+          <Source xsi:type="ColumnBinding" dwd:design-time-name="7003e971-e916-40df-874f-738ff354f1c5">
+            <TableID>dbo_DIM_Time</TableID>
+            <ColumnID>Time_ID</ColumnID>
+          </Source>
+        </KeyColumn>
+      </KeyColumns>
+      <OrderBy>Key</OrderBy>
+      <ddl200:ProcessingState>Unprocessed</ddl200:ProcessingState>
+      <ddl300:AttributeHierarchyProcessingState>Unprocessed</ddl300:AttributeHierarchyProcessingState>
+    </Attribute>
+  </Attributes>
+  <ddl300:ProcessingState>Unprocessed</ddl300:ProcessingState>
+</Dimension>

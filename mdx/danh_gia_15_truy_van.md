@@ -2,29 +2,29 @@
 
 ## Bảng đối chiếu
 
-So với `Bài tập (1).docx`, bộ truy vấn giữ nguyên **5 đề bài**, chỉnh nhẹ **5 đề bài** và bổ sung **5 câu** đã có trên GitHub. So với bản GitHub trước cập nhật, giữ nguyên **8 câu**, chỉnh **5 câu** và thay **2 câu** để đưa lại câu 7 và 8 trong file Word. Mã MDX cho các đề bài cũ dùng mô hình hiện tại. [Bản GitHub trước cập nhật](https://github.com/snowflake-vibing/Kho_du_lieu_OLAP/tree/1406e5ade4992053dc08acba0fe72bc358b292d3/mdx)
+So với `Bài tập (1).docx`, bộ truy vấn giữ nguyên **5 đề bài**, chỉnh nhẹ **5 đề bài** và bổ sung **5 câu** đã có trên GitHub. So với bản GitHub trước cập nhật, giữ nguyên **8 câu**, chỉnh **5 câu** và thay **2 câu** để đưa lại câu 7 và 8 trong file Word. Các so sánh đề bài trong bảng giữ mốc lịch sử. Mã MDX hiện dùng mô hình SSAS local. [Bản GitHub trước cập nhật](https://github.com/snowflake-vibing/Kho_du_lieu_OLAP/tree/1406e5ade4992053dc08acba0fe72bc358b292d3/mdx)
 
 | Câu và nghiệp vụ | Loại thay đổi so với file Word | Loại thay đổi so với GitHub | Độ khó | Dạng OLAP | Kỹ thuật phân tích dữ liệu | Hàm MDX dùng trực tiếp | Mốc đối chiếu |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [Q01](query_01.md) — Top 10 ghi bàn Ngoại Hạng Anh mùa 2023/2024 | Giữ đề bài (câu 1) | Giữ nguyên | Cơ bản | Roll-up, Dice | Top-N theo bàn thắng | `TOPCOUNT`, `NONEMPTY`, `EXISTS` | 10 cầu thủ, Haaland 27 bàn |
 | [Q02](query_02.md) — Top 10 CLB năm 2023 và tăng trưởng theo quý | Giữ đề bài (câu 8) | Thay câu — khôi phục câu cũ | Khó | Drill-down, Roll-up, Slice | Top-N cố định theo năm và tăng trưởng quý liền trước | `DRILLDOWNLEVEL`, `TOPCOUNT`, `NONEMPTY`, `EXCEPT`, `CROSSJOIN`, `IIF`, `ISEMPTY` | 10 dòng năm + 40 dòng quý |
 | [Q03](query_03.md) — Cầu thủ có hơn 20 lần góp công vào bàn thắng | Giữ đề bài (câu 2) | Giữ nguyên | Cơ bản | Roll-up, Slice | Lọc và xếp hạng tổng bàn + kiến tạo | `FILTER`, `NONEMPTY`, `ORDER` | 99 cầu thủ, Harry Kane dẫn đầu với 56 |
-| [Q04](query_04.md) — Bàn, kiến tạo và phút theo nhóm tuổi năm 2023 | Chỉnh nhẹ (câu 3) | Chỉnh nhẹ | Khó | Roll-up, Slice | Gộp nhóm tuổi tại trận, trung bình theo lượt có số phút | `FILTER`, `NONEMPTY`, `EXCEPT`, `SUM`, `UNION`, `IIF` | 3 nhóm và 28 tuổi chi tiết |
+| [Q04](query_04.md) — Bàn, kiến tạo và phút theo nhóm tuổi năm 2023 | Chỉnh nhẹ (câu 3) | Chỉnh nhẹ | Khó | Roll-up, Slice | Gộp nhóm tuổi tại trận, trung bình theo lượt có số phút | `EXISTS`, `FILTER`, `NONEMPTY`, `SUM`, `IIF` | 3 nhóm và 28 tuổi chi tiết |
 | [Q05](query_05.md) — Bàn thắng theo chân thuận và năm vị trí tấn công | Chỉnh nhẹ (câu 4) | Chỉnh nhẹ | Trung bình | Roll-up, Pivot | Bảng chéo vị trí × chân thuận | `ORDER`, `SUM`, `COALESCEEMPTY` | 5 vị trí × 3 nhóm chân thuận |
 | [Q06](query_06.md) — Chiều cao, bàn và thẻ vàng theo tuyến | Giữ đề bài (câu 5) | Giữ nguyên | Trung bình | Roll-up | Thống kê mô tả chiều cao trên cầu thủ duy nhất | `EXCEPT`, `ORDER` | 4 tuyến, thủ môn cao trung bình 190,53 cm |
-| [Q07](query_07.md) — Pareto 80% bàn thắng theo quốc tịch tại Anh | Chỉnh nhẹ (câu 6) | Chỉnh nhẹ | Khó | Roll-up, Slice | Tỷ trọng và điểm cắt tích lũy | `TOPPERCENT`, `ORDER`, `NONEMPTY`, `EXCEPT`, `SUM`, `RANK`, `HEAD`, `IIF` | 18 quốc tịch, chiếm 80,43% |
+| [Q07](query_07.md) — Pareto 80% bàn thắng theo quốc tịch tại Anh | Chỉnh nhẹ (câu 6) | Chỉnh nhẹ | Khó | Roll-up, Slice | Tỷ trọng và điểm cắt tích lũy | `TOPPERCENT`, `ORDER`, `NONEMPTY`, `FILTER`, `SUM`, `RANK`, `HEAD`, `IIF` | 18 quốc tịch, chiếm 80,43% |
 | [Q08](query_08.md) — Top 10 bàn/90 phút, tối thiểu 900 phút | Bổ sung từ GitHub | Giữ nguyên | Trung bình | Roll-up, Slice | Tỷ lệ chuẩn hóa và ngưỡng đủ phút | `TOPCOUNT`, `FILTER`, `NONEMPTY` | 10 trong 2.960 cầu thủ đủ điều kiện |
 | [Q09](query_09.md) — Giao Top 30 CLB ngày thường và cuối tuần | Giữ đề bài (câu 7) | Thay câu — khôi phục câu cũ | Khó | Roll-up, Slice, Pivot | Giao hai bảng xếp hạng và so sánh tỷ lệ mỗi trận | `TOPCOUNT`, `INTERSECT`, `CROSSJOIN`, `EXCEPT`, `NONEMPTY`, `ORDER` | 16 CLB × 2 nhóm ngày |
 | [Q10](query_10.md) — Bàn chính thức Real Madrid theo quý và đối thủ | Bổ sung từ GitHub | Giữ nguyên | Trung bình | Roll-up, Slice | Tổng hợp số trận và bàn chính thức | `CROSSJOIN`, `EXCEPT`, `NONEMPTY`, `ORDER` | 92 nhóm, 101 trận và 216 bàn |
 | [Q11](query_11.md) — Số trận và bàn tại sân từ 60.000 chỗ | Chỉnh nhẹ (câu 9) | Chỉnh nhẹ | Khó | Roll-up | Đối chiếu tên sân, lọc sức chứa và tổng hợp cấp trận | `CROSSJOIN`, `FILTER`, `EXCEPT`, `MAX`, `NONEMPTY`, `ORDER` | 20 sân, 27 cặp sân–CLB, 904 trận và 2.830 bàn |
-| [Q12](query_12.md) — Tháng nhiều thẻ vàng nhất theo CLB, HLV và năm | Chỉnh nhẹ (câu 10) | Chỉnh nhẹ | Khó | Roll-up | Top 1 theo từng nhóm, chuẩn hóa theo số trận | `GENERATE`, `TOPCOUNT`, `CROSSJOIN`, `NONEMPTY`, `EXCEPT`, `ORDER` | 937 tổ hợp CLB–HLV–năm |
+| [Q12](query_12.md) — Tháng nhiều thẻ vàng nhất theo CLB, HLV và năm | Chỉnh nhẹ (câu 10) | Chỉnh nhẹ | Khó | Roll-up | Top 1 theo từng nhóm, chuẩn hóa theo số trận | `GENERATE`, `LINKMEMBER`, `TOPCOUNT`, `COUNT`, `NONEMPTY`, `FILTER`, `ORDER` | 937 tổ hợp CLB–HLV–năm |
 | [Q13](query_13.md) — Lượt ra sân và cầu thủ duy nhất theo quy mô đội hình | Bổ sung từ GitHub | Giữ nguyên | Trung bình | Roll-up | Đếm phân biệt | `CROSSJOIN`, `EXCEPT`, `NONEMPTY`, `ORDER` | 235 CLB, 8 thiếu quy mô đội hình |
 | [Q14](query_14.md) — Chi tiết các trận có ít nhất 5 bàn | Bổ sung từ GitHub | Giữ nguyên | Trung bình | Xem chi tiết cấp trận | Lọc ngưỡng tỷ số chính thức | `FILTER`, `NONEMPTY`, `ORDER` | 1.196 trận, cao nhất 10 bàn |
 | [Q15](query_15.md) — Bàn và thẻ theo ngày của nhóm cầu thủ sinh từ 01/01/2004 | Bổ sung từ GitHub | Giữ nguyên | Cơ bản | Roll-up, Slice | Phân tích một nhóm theo ngày sinh | `NONEMPTY`, `ORDER` | 441 ngày, 6.566 lượt ra sân và 403 bàn |
 
 **Độ khó**. Cơ bản gồm lọc, nhóm hoặc Top-N ở một cấp. Trung bình có thêm ma trận chéo, tỷ lệ, đếm phân biệt, vai trò dimension hoặc thống kê trên tập cầu thủ duy nhất. Khó gồm điều hướng kỳ, giao hai tập xếp hạng, cộng dồn Pareto, nhóm tuổi tính toán, tra sức chứa giữa hai chiều hoặc xếp hạng trong từng nhóm.
 
-**Hàm và độ đo dùng trong cube**. Bảng liệt kê hàm gọi trực tiếp trong truy vấn SSMS ở mục 2.3. Q02 còn dùng `.PREVMEMBER` và `.PARENT` để điều hướng kỳ. Q06 dùng các độ đo chiều cao có `AVG`, `MAX`, `MIN`. Q09 và Q12 dùng `Covered Match Count` với `COUNT`, `NONEMPTY` và `EXISTING` để đếm trận trong ngữ cảnh hiện hành. Q13 dùng độ đo `Distinct Player Count` có kiểu tổng hợp `DistinctCount`. Toán tử tích tập `*` xuất hiện trong Q14. [Định nghĩa độ đo của cube](../ssas/ssas_cube_measures.md) · [Tham chiếu hàm MDX](https://learn.microsoft.com/en-us/sql/mdx/mdx-function-reference-mdx)
+**Hàm và độ đo dùng trong cube**. Bảng liệt kê hàm gọi trực tiếp trong truy vấn SSMS ở mục 2.3. Q02 còn dùng `.PREVMEMBER` và `.PARENT` để điều hướng kỳ. Q06 dùng các độ đo chiều cao có `AVG`, `MAX`, `MIN`. Q09 đếm mã trận theo CLB và loại ngày. Q12 đếm qua chiều fact `Game` theo CLB, vai trò và HLV tại trận. Q13 đếm các khóa cầu thủ có lượt ra sân trong từng CLB. Toán tử tích tập `*` xuất hiện trong Q14.  [Tham chiếu hàm MDX](https://learn.microsoft.com/en-us/sql/mdx/mdx-function-reference-mdx)
 
 ## Dạng phân tích OLAP
 - **Roll-up** gộp lượt ra sân, đội–trận hoặc trận lên cấp tổng hợp. Q10 gộp bàn chính thức theo quý và đối thủ.
@@ -36,7 +36,7 @@ So với `Bài tập (1).docx`, bộ truy vấn giữ nguyên **5 đề bài**, 
 
 ## Kiểm chứng trên cơ sở dữ liệu mới
 
-Đã chạy cả **15/15 câu** bằng MDX trên catalog SSAS kiểm thử của cube `DW Football Transfermarkt` và đối chiếu khóa nghiệp vụ cùng các số liệu với T-SQL trên SQL Server `DW_Football_Transfermarkt`. Q09 đối chiếu 16 dòng MDX, mỗi dòng có hai nhóm cột, với 32 dòng T-SQL ở cấp CLB–loại ngày. Q02 dùng phân cấp lịch hiện có, Q10 dùng `Year` và `Quarter`, Q12 dùng `Year` và `Month`. [Project SSAS](../do_an/SSAS_Football_Transfermarkt/SSAS_Football_Transfermarkt.sln) · [Hướng dẫn triển khai](../ssas/ssas_deploy_mdx.md)
+Đã chạy cả **15/15 câu** bằng MDX trên catalog SSAS local `SSAS_Football_Transfermarkt` của cube `DW Football Transfermarkt` và đối chiếu khóa nghiệp vụ cùng các số liệu với T-SQL trên SQL Server `DW_Football_Transfermarkt`. Q09 đối chiếu 16 dòng MDX, mỗi dòng có hai nhóm cột, với 32 dòng T-SQL ở cấp CLB–loại ngày. Q02 dùng phân cấp lịch hiện có, Q10 dùng khóa ghép năm–quý của `Quarter`, Q12 dùng `Year` và `Month`. [Project SSAS](../do_an/SSAS_Football_Transfermarkt/SSAS_Football_Transfermarkt.slnx) · [Hướng dẫn triển khai](../ssas/ssas_deploy_mdx.md)
 
 ## Độ phủ cột Results.csv
 
@@ -53,7 +53,7 @@ So tên các cột khai báo ở mục **Thuộc tính** của 15 câu với b�
 | Cột CSV | Vai trò khi đối chiếu |
 | --- | --- |
 | `Age` | Q04 tính tuổi tại ngày thi đấu từ ngày sinh và ngày trận. |
-| `Appearances` | Mỗi dòng CSV là một lượt ra sân. Cube dùng độ đo `Appearance Count`. |
+| `Appearances` | Mỗi dòng CSV là một lượt ra sân. Cube dùng độ đo `FACT Player Match Perf Count`. |
 | `Club_Country` | Q07 cắt theo quốc gia của giải đấu (`Country_Name`). |
 | `Coach_Name` | Q12 xác định HLV của CLB tại trận từ `Home_Club_Manager_Name` và `Away_Club_Manager_Name`. |
 | `Competition_Type` | Thuộc tính từng dùng trong bản Q02 xếp hạng kiến tạo. Q02 hiện phân tích tăng trưởng ghi bàn theo quý. |

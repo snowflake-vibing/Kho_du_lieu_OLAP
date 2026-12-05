@@ -34,36 +34,23 @@ ORDER BY Goal_Contributions DESC, Minutes_Played ASC;
 
 ---
 
-## 2. Hướng dẫn thực thi đồng quy trên 3 công cụ
+## 2. Thực thi trên SSAS
 
-### 2.1. Sử dụng Cube Browser (Visual Studio / SSDT)
-- Mở tab **Browser** trong Cube Designer ở chế độ **Design Mode**.
-- Dòng 1 Filter Pane: `DIM Game → Season`, Operator = `Equal`, chọn `2023/2024`.
-- Dòng 2 Filter Pane: `DIM Player → Player ID`, Operator = `Custom`, dán biểu thức `FILTER` bên dưới.
-- Kéo `DIM Player → Player ID` vào **Rows**; kéo `Minutes Played` và `Goal Contributions` vào **Values** → bấm **Click to execute the query**.
+### 2.1. Cube Browser trong SSDT
 
-```mdx
-FILTER(
-    NONEMPTY(
-        [DIM Player].[Player ID].[Player ID].MEMBERS,
-        ( [Measures].[Goal Contributions], [DIM Game].[Season].&[2023/2024] )
-    ),
-    ( [Measures].[Goal Contributions], [DIM Game].[Season].&[2023/2024] ) > 20
-)
-```
+Lọc `DIM Game → Season = 2023/2024`. Đưa `DIM Player → Player ID` vào Rows, thêm `Minutes Played`, `Goals` và `Assists` vào Values. Điều kiện trên 20 bàn cộng kiến tạo được áp dụng trong mã ở mục 2.3.
 
-### 2.2. Sử dụng PivotTable trong Microsoft Excel
-> **Kết nối chuẩn:** Vào **Data $\rightarrow$ Get Data $\rightarrow$ From Database $\rightarrow$ From Analysis Services**, chọn server `localhost`, database `SSAS_Football_Transfermarkt`, Cube `DW Football Transfermarkt`.
+### 2.2. PivotTable trong Excel
 
-- Đặt PivotTable tại `Sheet1!$L$3`.
-- Kéo `DIM Game → Season` vào **Filters** (`2023/2024`); kéo `DIM Player → Player ID` vào **Rows**; kéo `Minutes Played` và `Goal Contributions` vào **Values**.
-- Tại `Row Labels` → **Value Filters → Greater Than…** → chọn `Goal Contributions`, nhập `20` → **OK**, sắp xếp giảm dần.
+Chạy MDX ở mục 2.3 rồi dùng bảng kết quả làm nguồn PivotTable để giữ các độ đo và điều kiện được tính trong truy vấn.
 
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- Lát cắt dùng khóa mùa `2023/2024`. `FILTER` giữ cầu thủ có tổng bàn cộng kiến tạo lớn hơn 20, rồi `ORDER(..., BDESC)` sắp theo tổng đó.
-- Trục cột trả phút, bàn, kiến tạo và tổng đóng góp. Trục hàng xuất tên và khóa cầu thủ.
+### 2.3. Truy vấn MDX trong SSMS
+
+`Goal Contributions` được định nghĩa trong truy vấn từ `Goals + Assists`. `FILTER` áp điều kiện lớn hơn 20 trong mùa 2023/2024.
 
 ```mdx
+WITH
+    MEMBER [Measures].[Goal Contributions] AS [Measures].[Goals] + [Measures].[Assists]
 SELECT
     {
         [Measures].[Minutes Played],
@@ -84,12 +71,11 @@ SELECT
         ),
         [Measures].[Goal Contributions],
         BDESC
-    ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0 ON ROWS
+    ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0,
+            [DIM Player].[Player ID].[Player Name] ON ROWS
 FROM [DW Football Transfermarkt]
 WHERE ( [DIM Game].[Season].&[2023/2024] );
 ```
-
----
 
 ## 3. Bảng số liệu đối chiếu thực tế & Nhận xét
 

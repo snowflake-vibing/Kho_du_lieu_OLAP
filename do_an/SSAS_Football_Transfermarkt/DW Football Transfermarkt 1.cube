@@ -1,0 +1,966 @@
+﻿<Cube xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ddl2="http://schemas.microsoft.com/analysisservices/2003/engine/2" xmlns:ddl2_2="http://schemas.microsoft.com/analysisservices/2003/engine/2/2" xmlns:ddl100_100="http://schemas.microsoft.com/analysisservices/2008/engine/100/100" xmlns:ddl200="http://schemas.microsoft.com/analysisservices/2010/engine/200" xmlns:ddl200_200="http://schemas.microsoft.com/analysisservices/2010/engine/200/200" xmlns:ddl300="http://schemas.microsoft.com/analysisservices/2011/engine/300" xmlns:ddl300_300="http://schemas.microsoft.com/analysisservices/2011/engine/300/300" xmlns:ddl400="http://schemas.microsoft.com/analysisservices/2012/engine/400" xmlns:ddl400_400="http://schemas.microsoft.com/analysisservices/2012/engine/400/400" xmlns:ddl500="http://schemas.microsoft.com/analysisservices/2013/engine/500" xmlns:ddl500_500="http://schemas.microsoft.com/analysisservices/2013/engine/500/500" xmlns:dwd="http://schemas.microsoft.com/DataWarehouse/Designer/1.0" dwd:design-time-name="f341aba5-1388-4166-acbc-6b7f225ba62c" xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">
+  <ID>DW Football Transfermarkt</ID>
+  <Name>DW Football Transfermarkt</Name>
+  <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
+  <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
+  <Annotations>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramLayout</Name>
+      <Value>
+        <dds xmlns="">
+          <diagram fontclsid="{0BE35203-8F91-11CE-9DE3-00AA004BB851}" mouseiconclsid="{0BE35204-8F91-11CE-9DE3-00AA004BB851}" defaultlayout="MSDDS.Rectilinear" defaultlineroute="MSDDS.Rectilinear" version="7" nextobject="32" scale="100" pagebreakanchorx="0" pagebreakanchory="0" pagebreaksizex="0" pagebreaksizey="0" scrollleft="-2" scrolltop="590" gridx="150" gridy="150" marginx="5000" marginy="5000" zoom="75" x="27347" y="10901" backcolor="2039583" defaultpersistence="2" PrintPageNumbersMode="3" PrintMarginTop="0" PrintMarginBottom="635" PrintMarginLeft="0" PrintMarginRight="0" marqueeselectionmode="0" mousepointer="0" snaptogrid="0" autotypeannotation="1" showscrollbars="1" viewpagebreaks="0" donotforceconnectorsbehindshapes="1" backpictureclsid="{00000000-0000-0000-0000-000000000000}">
+            <font>
+              <ddsxmlobjectstreamwrapper binary="010000009001b0300100065461686f6d61" />
+            </font>
+            <mouseicon>
+              <ddsxmlobjectstreamwrapper binary="6c74000000000000" />
+            </mouseicon>
+          </diagram>
+          <layoutmanager>
+            <ddsxmlobj />
+          </layoutmanager>
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="DIM_Player" left="12451" top="8026" logicalid="16" controlid="1" masterid="0" hint1="0" hint2="0" width="4212" height="3747" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobjectstreaminitwrapper binary="000e000074100000a30e0000" />
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dbo_DIM_Player" vartype="8" />
+              </ddsxmlobj>
+            </layoutobject>
+            <shape groupshapeid="0" groupnode="0" />
+          </ddscontrol>
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="DIM_Game" left="5532" top="0" logicalid="17" controlid="2" masterid="0" hint1="0" hint2="0" width="4932" height="5000" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobjectstreaminitwrapper binary="000e00004413000088130000" />
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dbo_DIM_Game" vartype="8" />
+              </ddsxmlobj>
+            </layoutobject>
+            <shape groupshapeid="0" groupnode="0" />
+          </ddscontrol>
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="DIM_Club" left="20" top="1166" logicalid="18" controlid="3" masterid="0" hint1="0" hint2="0" width="3112" height="2667" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobjectstreaminitwrapper binary="000e0000280c00006b0a0000" />
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dbo_DIM_Club" vartype="8" />
+              </ddsxmlobj>
+            </layoutobject>
+            <shape groupshapeid="0" groupnode="0" />
+          </ddscontrol>
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="FACT_Player_Match_Perf" left="6431" top="7400" logicalid="19" controlid="4" masterid="0" hint1="0" hint2="0" width="3620" height="5000" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobjectstreaminitwrapper binary="000e0000240e000088130000" />
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dbo_FACT_Player_Match_Perf" vartype="8" />
+              </ddsxmlobj>
+            </layoutobject>
+            <shape groupshapeid="0" groupnode="0" />
+          </ddscontrol>
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="DIM_Time" left="6727" top="14800" logicalid="20" controlid="5" masterid="0" hint1="0" hint2="0" width="3027" height="3747" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobjectstreaminitwrapper binary="000e0000d30b0000a30e0000" />
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dbo_DIM_Time" vartype="8" />
+              </ddsxmlobj>
+            </layoutobject>
+            <shape groupshapeid="0" groupnode="0" />
+          </ddscontrol>
+          <ddscontrol controlprogid="DdsShapes.DdsObjectManagedBridge" tooltip="DIM_Competition" left="12864" top="1346" logicalid="21" controlid="6" masterid="0" hint1="0" hint2="0" width="3598" height="2307" noresize="0" nomove="0" nodefaultattachpoints="0" autodrag="1" usedefaultiddshape="1" selectable="1" showselectionhandles="1" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobjectstreaminitwrapper binary="000e00000e0e000003090000" />
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dbo_DIM_Competition" vartype="8" />
+              </ddsxmlobj>
+            </layoutobject>
+            <shape groupshapeid="0" groupnode="0" />
+          </ddscontrol>
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="9751" top="9500" logicalid="22" controlid="7" masterid="0" hint1="0" hint2="0" width="3000" height="799" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobj>
+                <polyline endtypedst="6" endtypesrc="3" usercolor="16448250" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
+              </ddsxmlobj>
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dataSet.Relations[FK_FACT_Player_Match_Perf_Player_ID]" vartype="8" />
+                <property name="Virtual" value="0" vartype="11" />
+                <property name="VisibleAP" value="0" vartype="3" />
+              </ddsxmlobj>
+            </layoutobject>
+            <connector lineroutestyle="MSDDS.Rectilinear" sourceid="1" destid="4" sourceattachpoint="20" destattachpoint="23" segmenteditmode="0" bendpointeditmode="0" bendpointvisibility="0" relatedid="0" virtual="0">
+              <point x="12451" y="9899" />
+              <point x="11251" y="9899" />
+              <point x="11251" y="9900" />
+              <point x="10051" y="9900" />
+            </connector>
+          </ddscontrol>
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="2832" top="1550" logicalid="23" controlid="8" masterid="0" hint1="0" hint2="0" width="3000" height="799" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobj>
+                <polyline endtypedst="6" endtypesrc="3" usercolor="16448250" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
+              </ddsxmlobj>
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dataSet.Relations[FK_DIM_Game_Away_Club_ID]" vartype="8" />
+                <property name="Virtual" value="0" vartype="11" />
+                <property name="VisibleAP" value="0" vartype="3" />
+              </ddsxmlobj>
+            </layoutobject>
+            <connector lineroutestyle="MSDDS.Rectilinear" sourceid="3" destid="2" sourceattachpoint="13" destattachpoint="24" segmenteditmode="0" bendpointeditmode="0" bendpointvisibility="0" relatedid="0" virtual="0">
+              <point x="3132" y="1949" />
+              <point x="4332" y="1949" />
+              <point x="4332" y="1950" />
+              <point x="5532" y="1950" />
+            </connector>
+          </ddscontrol>
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="10164" top="2100" logicalid="24" controlid="9" masterid="0" hint1="0" hint2="0" width="3000" height="799" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobj>
+                <polyline endtypedst="6" endtypesrc="3" usercolor="16448250" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
+              </ddsxmlobj>
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dataSet.Relations[FK_DIM_Game_Competition_ID]" vartype="8" />
+                <property name="Virtual" value="0" vartype="11" />
+                <property name="VisibleAP" value="0" vartype="3" />
+              </ddsxmlobj>
+            </layoutobject>
+            <connector lineroutestyle="MSDDS.Rectilinear" sourceid="6" destid="2" sourceattachpoint="16" destattachpoint="27" segmenteditmode="0" bendpointeditmode="0" bendpointvisibility="0" relatedid="0" virtual="0">
+              <point x="12864" y="2499" />
+              <point x="11664" y="2499" />
+              <point x="11664" y="2500" />
+              <point x="10464" y="2500" />
+            </connector>
+          </ddscontrol>
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="2832" top="2650" logicalid="25" controlid="10" masterid="0" hint1="0" hint2="0" width="3000" height="799" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobj>
+                <polyline endtypedst="6" endtypesrc="3" usercolor="16448250" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
+              </ddsxmlobj>
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dataSet.Relations[FK_DIM_Game_Home_Club_ID]" vartype="8" />
+                <property name="Virtual" value="0" vartype="11" />
+                <property name="VisibleAP" value="0" vartype="3" />
+              </ddsxmlobj>
+            </layoutobject>
+            <connector lineroutestyle="MSDDS.Rectilinear" sourceid="3" destid="2" sourceattachpoint="17" destattachpoint="28" segmenteditmode="0" bendpointeditmode="0" bendpointvisibility="0" relatedid="0" virtual="0">
+              <point x="3132" y="3049" />
+              <point x="4332" y="3049" />
+              <point x="4332" y="3050" />
+              <point x="5532" y="3050" />
+            </connector>
+          </ddscontrol>
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="7599" top="4501" logicalid="26" controlid="11" masterid="0" hint1="0" hint2="0" width="942" height="3199" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobj>
+                <polyline endtypedst="6" endtypesrc="3" usercolor="16448250" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
+              </ddsxmlobj>
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dataSet.Relations[FK_FACT_Player_Match_Perf_Game_ID]" vartype="8" />
+                <property name="Virtual" value="0" vartype="11" />
+                <property name="VisibleAP" value="0" vartype="3" />
+              </ddsxmlobj>
+            </layoutobject>
+            <connector lineroutestyle="MSDDS.Rectilinear" sourceid="2" destid="4" sourceattachpoint="9" destattachpoint="6" segmenteditmode="0" bendpointeditmode="0" bendpointvisibility="0" relatedid="0" virtual="0">
+              <point x="7998" y="5000" />
+              <point x="7998" y="6200" />
+              <point x="8241" y="6200" />
+              <point x="8241" y="7400" />
+            </connector>
+          </ddscontrol>
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="1727" top="3334" logicalid="27" controlid="12" masterid="0" hint1="0" hint2="0" width="6264" height="4366" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobj>
+                <polyline endtypedst="6" endtypesrc="3" usercolor="16448250" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
+              </ddsxmlobj>
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dataSet.Relations[FK_FACT_Player_Match_Perf_Club_ID]" vartype="8" />
+                <property name="Virtual" value="0" vartype="11" />
+                <property name="VisibleAP" value="0" vartype="3" />
+              </ddsxmlobj>
+            </layoutobject>
+            <connector lineroutestyle="MSDDS.Rectilinear" sourceid="3" destid="4" sourceattachpoint="7" destattachpoint="4" segmenteditmode="0" bendpointeditmode="0" bendpointvisibility="0" relatedid="0" virtual="0">
+              <point x="2126" y="3833" />
+              <point x="2126" y="5616" />
+              <point x="7691" y="5616" />
+              <point x="7691" y="7400" />
+            </connector>
+          </ddscontrol>
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="77" top="3334" logicalid="28" controlid="13" masterid="0" hint1="0" hint2="0" width="7364" height="4366" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobj>
+                <polyline endtypedst="6" endtypesrc="3" usercolor="16448250" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
+              </ddsxmlobj>
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dataSet.Relations[FK_FACT_Player_Match_Perf_Opponent_Club_ID]" vartype="8" />
+                <property name="Virtual" value="0" vartype="11" />
+                <property name="VisibleAP" value="0" vartype="3" />
+              </ddsxmlobj>
+            </layoutobject>
+            <connector lineroutestyle="MSDDS.Rectilinear" sourceid="3" destid="4" sourceattachpoint="1" destattachpoint="2" segmenteditmode="0" bendpointeditmode="0" bendpointvisibility="0" relatedid="0" virtual="0">
+              <point x="476" y="3833" />
+              <point x="476" y="5616" />
+              <point x="7141" y="5616" />
+              <point x="7141" y="7400" />
+            </connector>
+          </ddscontrol>
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="7841" top="12100" logicalid="29" controlid="14" masterid="0" hint1="0" hint2="0" width="799" height="3200" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobj>
+                <polyline endtypedst="6" endtypesrc="3" usercolor="16448250" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
+              </ddsxmlobj>
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dataSet.Relations[FK_FACT_Player_Match_Perf_Time_ID]" vartype="8" />
+                <property name="Virtual" value="0" vartype="11" />
+                <property name="VisibleAP" value="0" vartype="3" />
+              </ddsxmlobj>
+            </layoutobject>
+            <connector lineroutestyle="MSDDS.Rectilinear" sourceid="5" destid="4" sourceattachpoint="4" destattachpoint="7" segmenteditmode="0" bendpointeditmode="0" bendpointvisibility="0" relatedid="0" virtual="0">
+              <point x="8240" y="14800" />
+              <point x="8240" y="13600" />
+              <point x="8241" y="13600" />
+              <point x="8241" y="12400" />
+            </connector>
+          </ddscontrol>
+          <ddscontrol controlprogid="MSDDS.Polyline.080.1" left="8491" top="3154" logicalid="30" controlid="15" masterid="0" hint1="0" hint2="0" width="6572" height="4546" noresize="0" nomove="0" nodefaultattachpoints="1" autodrag="0" usedefaultiddshape="0" selectable="1" showselectionhandles="0" allownudging="1" isannotation="0" dontautolayout="0" groupcollapsed="0" tabstop="1" visible="1" snaptogrid="0">
+            <control>
+              <ddsxmlobj>
+                <polyline endtypedst="6" endtypesrc="3" usercolor="16448250" linestyle="0" linerender="1" customendtypedstid="0" customendtypesrcid="0" adornsvisible="1" />
+              </ddsxmlobj>
+            </control>
+            <layoutobject>
+              <ddsxmlobj>
+                <property name="LogicalObject" value="dataSet.Relations[FK_FACT_Player_Match_Perf_Competition_ID]" vartype="8" />
+                <property name="Virtual" value="0" vartype="11" />
+                <property name="VisibleAP" value="0" vartype="3" />
+              </ddsxmlobj>
+            </layoutobject>
+            <connector lineroutestyle="MSDDS.Rectilinear" sourceid="6" destid="4" sourceattachpoint="7" destattachpoint="8" segmenteditmode="0" bendpointeditmode="0" bendpointvisibility="0" relatedid="0" virtual="0">
+              <point x="14663" y="3653" />
+              <point x="14663" y="5526" />
+              <point x="8791" y="5526" />
+              <point x="8791" y="7400" />
+            </connector>
+          </ddscontrol>
+        </dds>
+      </Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:ShowFriendlyNames</Name>
+      <Value>true</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:ShowRelationshipNames</Name>
+      <Value>false</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:UseDiagramDefaultLayout</Name>
+      <Value>true</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramViewPortLeft</Name>
+      <Value>-2</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramViewPortTop</Name>
+      <Value>590</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramBoundingLeft</Name>
+      <Value>20</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramBoundingTop</Name>
+      <Value>0</Value>
+    </Annotation>
+    <Annotation>
+      <Name>http://schemas.microsoft.com/DataWarehouse/Designer/1.0:DiagramZoom</Name>
+      <Value>75</Value>
+    </Annotation>
+  </Annotations>
+  <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
+  <State>Unprocessed</State>
+  <Dimensions>
+    <Dimension dwd:design-time-name="d256c405-0e56-4ee1-9fe6-34ac1a024c08">
+      <ID>DIM Game</ID>
+      <Name>DIM Game</Name>
+      <DimensionID>DIM Game</DimensionID>
+      <Attributes>
+        <Attribute dwd:design-time-name="a3a279ce-f888-411d-86ca-171ac23f2997">
+          <AttributeID>Game ID</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="73f9ce89-0759-467a-a2e9-2b777c199f10">
+          <AttributeID>Season</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="bbdb2ca6-2163-45d8-a55d-fc343a1e00a4">
+          <AttributeID>Round</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="e5a499dc-cd17-4d16-b883-2e064e68427f">
+          <AttributeID>Home Club Goals</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="71f93d71-124a-49eb-9dcc-91b028bd48c8">
+          <AttributeID>Away Club Goals</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="6b365804-8d5f-4538-8678-f56620d1fc47">
+          <AttributeID>Stadium</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="8deeb408-6393-49d9-8919-3c058fbf8bf5">
+          <AttributeID>Home Club Manager Name</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="3e0b62b3-74a0-44fc-9ff1-2be2661dd2f0">
+          <AttributeID>Away Club Manager Name</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="60d00e2f-3053-47d3-828d-7084499d28e8">
+          <AttributeID>Club ID</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="5d926955-7039-4c38-aeca-91c27934a20c">
+          <AttributeID>Competition ID</AttributeID>
+        </Attribute>
+      </Attributes>
+      <Hierarchies>
+        <Hierarchy dwd:design-time-name="c688d00f-e8bc-4e4e-a958-a0aa7defd228">
+          <HierarchyID>Hierarchy</HierarchyID>
+        </Hierarchy>
+      </Hierarchies>
+    </Dimension>
+    <Dimension dwd:design-time-name="4026ec51-4367-4290-804a-95f62cf9564c">
+      <ID>Away Club</ID>
+      <Name>Away Club</Name>
+      <DimensionID>DIM Club</DimensionID>
+      <Attributes>
+        <Attribute dwd:design-time-name="7947e6a9-1709-4d05-8a1e-46c6e989fe69">
+          <AttributeID>Club ID</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="d0659c8b-2d6f-430e-84ea-226a4970c0c0">
+          <AttributeID>Club Name</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="4b61e5e6-f3a8-426e-953b-09002b9d451c">
+          <AttributeID>Stadium Name</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="0677b57d-a219-43be-80cc-bc4d0e7839cc">
+          <AttributeID>Stadium Seats</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="ebdf33b4-e5d6-463a-a631-493b3b4c11e8">
+          <AttributeID>Squad Size</AttributeID>
+        </Attribute>
+      </Attributes>
+    </Dimension>
+    <Dimension dwd:design-time-name="2280d8b3-d567-4cb1-be84-25c761ba107f">
+      <ID>DIM Competition</ID>
+      <Name>DIM Competition</Name>
+      <DimensionID>DIM Competition</DimensionID>
+      <Attributes>
+        <Attribute dwd:design-time-name="d2cc8830-d010-47d9-bb8f-4de579ea796d">
+          <AttributeID>Competition ID</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="6dae452f-74e5-472d-b528-c8a3fb352eb5">
+          <AttributeID>Competition Name</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="59417ebe-89e3-4b51-aadf-9643f6a09ce6">
+          <AttributeID>Country Name</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="f5907e3b-c735-4bd8-9dae-3000bbd7ee2a">
+          <AttributeID>Competition Type</AttributeID>
+        </Attribute>
+      </Attributes>
+      <Hierarchies>
+        <Hierarchy dwd:design-time-name="c7644baf-3da5-498b-876c-e4fa50574bb6">
+          <HierarchyID>Hierarchy</HierarchyID>
+        </Hierarchy>
+      </Hierarchies>
+    </Dimension>
+    <Dimension dwd:design-time-name="2be97e66-d022-4512-bfa2-1428e4c2e419">
+      <ID>Home Club</ID>
+      <Name>Home Club</Name>
+      <DimensionID>DIM Club</DimensionID>
+      <Attributes>
+        <Attribute dwd:design-time-name="54598ea7-96ff-44d0-b39f-ee7814db18f4">
+          <AttributeID>Club ID</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="c5c9984d-2709-4929-b7c3-b5fa40905729">
+          <AttributeID>Club Name</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="4123d8c1-6e6a-4127-be5f-72ac00356cd4">
+          <AttributeID>Stadium Name</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="68398b82-0356-4839-8327-5912520b14bc">
+          <AttributeID>Stadium Seats</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="9b622824-5a42-4c29-ae8e-51b1609ef963">
+          <AttributeID>Squad Size</AttributeID>
+        </Attribute>
+      </Attributes>
+    </Dimension>
+    <Dimension dwd:design-time-name="24ec23d2-0039-4994-b9e4-2d0e4afed18d">
+      <ID>FACT Player Match Perf</ID>
+      <Name>FACT Player Match Perf</Name>
+      <DimensionID>FACT Player Match Perf</DimensionID>
+      <Attributes>
+        <Attribute dwd:design-time-name="7f192ba8-a692-40a4-a04c-1924f8eada13">
+          <AttributeID>Appearance ID</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="31829ec7-916b-43e9-a2ec-739484401322">
+          <AttributeID>Minutes Played</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="d5139aac-62f5-4617-ae6e-009363c7d69c">
+          <AttributeID>Goals</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="b73e9108-534f-4a5a-8ea6-359e4a4ef920">
+          <AttributeID>Assists</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="8428b18b-3414-4ad0-97c3-edeff32e1e2e">
+          <AttributeID>Yellow Cards</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="0318640f-b11e-4f48-9238-f0d14fb38b06">
+          <AttributeID>Red Cards</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="31af8a03-9dd8-4541-b378-a47d7218e16e">
+          <AttributeID>Is Home Game</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="cfddb030-7b3b-48dd-aede-f9580ae296dd">
+          <AttributeID>Game ID</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="503b9507-8858-4c6e-b8ce-a09b017ffae9">
+          <AttributeID>Club ID</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="b32e4709-3d5e-4b2d-9019-5cb0b428f7f2">
+          <AttributeID>Competition ID</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="3d88c125-d32f-4768-a550-13107b61f464">
+          <AttributeID>Player ID</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="05675b6a-7782-4c6e-8905-1326bafdb780">
+          <AttributeID>Time ID</AttributeID>
+        </Attribute>
+      </Attributes>
+    </Dimension>
+    <Dimension dwd:design-time-name="384247ca-a3a5-42e9-a190-79777c83d8f2">
+      <ID>DIM Club</ID>
+      <Name>DIM Club</Name>
+      <DimensionID>DIM Club</DimensionID>
+      <Attributes>
+        <Attribute dwd:design-time-name="b95f2377-121b-48e1-95ae-e09420c7a962">
+          <AttributeID>Club ID</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="f85b134f-43ba-4d08-9b0f-11d37be6ffb2">
+          <AttributeID>Club Name</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="5e9626b6-1cb4-437c-be8b-31c5a7ece346">
+          <AttributeID>Stadium Name</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="74929ac3-d2d8-47d4-84f1-ba40492686d9">
+          <AttributeID>Stadium Seats</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="cabd92a2-89f2-4808-8faa-5a9b5ea1e2d2">
+          <AttributeID>Squad Size</AttributeID>
+        </Attribute>
+      </Attributes>
+    </Dimension>
+    <Dimension dwd:design-time-name="83f355bb-760b-439a-b180-353a88d5da91">
+      <ID>DIM Time</ID>
+      <Name>DIM Time</Name>
+      <DimensionID>DIM Time</DimensionID>
+      <Attributes>
+        <Attribute dwd:design-time-name="b6abbc5b-1a7e-4864-a254-b42043fa5968">
+          <AttributeID>Time ID</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="d82a7037-c79c-4c68-9154-58d87326c16e">
+          <AttributeID>Full Date</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="09d1b820-6d41-46b3-9cb8-d66910f6c514">
+          <AttributeID>Year</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="4ec3ab41-bb54-4433-b521-a583ef414fe6">
+          <AttributeID>Quarter</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="0d06b378-da1b-4dc0-a124-8b5394b75b59">
+          <AttributeID>Month</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="237bc519-abb3-4e90-8c2f-99998cb8eb1a">
+          <AttributeID>Day</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="a3411111-a59f-4696-8e2c-f6332ec2f434">
+          <AttributeID>Day Of Week</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="2e4afd14-053d-4253-9a37-104fed845b10">
+          <AttributeID>Is Weekend</AttributeID>
+        </Attribute>
+      </Attributes>
+      <Hierarchies>
+        <Hierarchy dwd:design-time-name="cf0c4f62-7f7c-4bed-ae33-b9b67894fe1a">
+          <HierarchyID>Hierarchy</HierarchyID>
+        </Hierarchy>
+      </Hierarchies>
+    </Dimension>
+    <Dimension dwd:design-time-name="e85de12b-b485-4f09-a88d-67da0cb68cca">
+      <ID>DIM Player</ID>
+      <Name>DIM Player</Name>
+      <DimensionID>DIM Player</DimensionID>
+      <Attributes>
+        <Attribute dwd:design-time-name="6aee45b7-7297-4a67-b67e-92c30be8e179">
+          <AttributeID>Player ID</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="9ef74789-2f06-46dc-981f-d73a4dcd74df">
+          <AttributeID>Player Name</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="6a8183a6-596e-4b08-9567-416d09875f37">
+          <AttributeID>Date Of Birth</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="45b0211a-d80f-4896-bb8e-0eb87cb8156a">
+          <AttributeID>Country Of Citizenship</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="f264fbeb-57b0-43ad-8efa-55eb359f847a">
+          <AttributeID>Main Position</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="5b30804f-83ee-479f-af70-11632792b2ca">
+          <AttributeID>Sub Position</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="c39d5ba1-753a-49c9-a2c7-9ebcd75cb48f">
+          <AttributeID>Foot</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="b1073504-cb52-4ddb-9412-c13861f5ef46">
+          <AttributeID>Height In Cm</AttributeID>
+        </Attribute>
+      </Attributes>
+      <Hierarchies>
+        <Hierarchy dwd:design-time-name="77a4ea19-1203-434e-b868-b7b4a2af5420">
+          <HierarchyID>Hierarchy</HierarchyID>
+        </Hierarchy>
+      </Hierarchies>
+    </Dimension>
+    <Dimension dwd:design-time-name="bd60fe5d-b06b-4b8e-bb53-eea9dc16b0ba">
+      <ID>Opponent Club</ID>
+      <Name>Opponent Club</Name>
+      <DimensionID>DIM Club</DimensionID>
+      <Attributes>
+        <Attribute dwd:design-time-name="f711a431-fa08-4e55-a7dd-812117030123">
+          <AttributeID>Club ID</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="cfa08a6e-ab3b-4114-afc2-d9cf8f3468de">
+          <AttributeID>Club Name</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="dbe4bdfd-3d25-4d34-9a0a-45b42e017c43">
+          <AttributeID>Stadium Name</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="b0e3eca9-d57d-4463-8d7e-c3af97cc22f1">
+          <AttributeID>Stadium Seats</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="a6d63884-4d09-4564-9b72-c155b3a6a453">
+          <AttributeID>Squad Size</AttributeID>
+        </Attribute>
+      </Attributes>
+    </Dimension>
+    <Dimension dwd:design-time-name="b787d86d-a5f8-40b1-89c8-06b4b9d29ceb">
+      <ID>Game</ID>
+      <Name>Game</Name>
+      <DimensionID>FACT Player Match Perf</DimensionID>
+      <Attributes>
+        <Attribute dwd:design-time-name="7fb0a954-ed56-44e9-9fe7-d7c7d51140f8">
+          <AttributeID>Appearance ID</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="67540a99-ecf3-4fdd-8dd4-5867a6a2edc9">
+          <AttributeID>Minutes Played</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="8ac2f461-79cb-409b-8d2f-4feb1d606dc9">
+          <AttributeID>Goals</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="1b59b2b1-47c9-4342-b528-35f975e4a139">
+          <AttributeID>Assists</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="5787bc03-d964-43ce-a64d-bcfbab87146d">
+          <AttributeID>Yellow Cards</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="ca048181-8aa4-48f1-9ae9-f431010ef8c3">
+          <AttributeID>Red Cards</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="ee477d26-f1a6-46f0-9e7b-5fd03c7ec6fd">
+          <AttributeID>Is Home Game</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="7f652847-3610-49c9-a35e-f2707e848594">
+          <AttributeID>Game ID</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="373ca2b7-5e00-4787-a3f7-194909308b3e">
+          <AttributeID>Club ID</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="1efe330d-ff00-4654-aad8-e1216c2ce4a7">
+          <AttributeID>Competition ID</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="3996f1a2-c690-40e1-8878-3f4e8a243191">
+          <AttributeID>Player ID</AttributeID>
+        </Attribute>
+        <Attribute dwd:design-time-name="c8301b6d-1ab5-4de4-8952-f8e814b2dd2d">
+          <AttributeID>Time ID</AttributeID>
+        </Attribute>
+      </Attributes>
+    </Dimension>
+  </Dimensions>
+  <MeasureGroups>
+    <MeasureGroup dwd:design-time-name="da9a5caa-fb2e-4b7e-b6b1-9e7e9cc27d25">
+      <ID>DIM Game</ID>
+      <Name>DIM Game</Name>
+      <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
+      <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
+      <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
+      <State>Unprocessed</State>
+      <Measures>
+        <Measure dwd:design-time-name="49a18462-6e7e-451b-b685-a5374dcbe9b8">
+          <ID>Official Match Count</ID>
+          <Name>Official Match Count</Name>
+          <AggregateFunction>Count</AggregateFunction>
+          <Source dwd:design-time-name="f2cd7f70-eed2-4f97-9321-ebfff6ca2647">
+            <DataType>Integer</DataType>
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="07f1428c-c4a4-4b64-b1de-d579c6e92052">
+              <TableID>dbo_DIM_Game</TableID>
+              <ColumnID>Game_ID</ColumnID>
+            </Source>
+          </Source>
+        </Measure>
+      </Measures>
+      <StorageMode>Molap</StorageMode>
+      <ProcessingMode>Regular</ProcessingMode>
+      <Dimensions>
+        <Dimension xsi:type="DegenerateMeasureGroupDimension" dwd:design-time-name="e6940b14-7448-4074-9f36-7dcb9e55dfb7">
+          <CubeDimensionID>DIM Game</CubeDimensionID>
+          <Attributes>
+            <Attribute dwd:design-time-name="0411d9d8-9ec6-4710-98f9-487d7c3a920b">
+              <AttributeID>Game ID</AttributeID>
+              <KeyColumns>
+                <KeyColumn dwd:design-time-name="1e7bb25e-d030-46cb-890a-0b3b4dbc09ad">
+                  <DataType>Integer</DataType>
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="54352cd6-3240-4d22-a4ac-9724d366d578">
+                    <TableID>dbo_DIM_Game</TableID>
+                    <ColumnID>Game_ID</ColumnID>
+                  </Source>
+                </KeyColumn>
+              </KeyColumns>
+              <Type>Granularity</Type>
+            </Attribute>
+          </Attributes>
+        </Dimension>
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="f8433f75-c950-4573-8ad7-1cd24f015a90">
+          <CubeDimensionID>Away Club</CubeDimensionID>
+          <Attributes>
+            <Attribute dwd:design-time-name="90cbe6cc-e982-4b8b-abb8-20a8ae3fe45b">
+              <AttributeID>Club ID</AttributeID>
+              <KeyColumns>
+                <KeyColumn dwd:design-time-name="5887b3c0-4b3e-4eeb-be33-cd1b09659cb2">
+                  <DataType>Integer</DataType>
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="d466b786-9668-4df9-a201-fcb0ab7a3166">
+                    <TableID>dbo_DIM_Game</TableID>
+                    <ColumnID>Away_Club_ID</ColumnID>
+                  </Source>
+                </KeyColumn>
+              </KeyColumns>
+              <Type>Granularity</Type>
+            </Attribute>
+          </Attributes>
+        </Dimension>
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="b814b42a-51eb-42f8-b3d8-b3884a889490">
+          <CubeDimensionID>DIM Competition</CubeDimensionID>
+          <Attributes>
+            <Attribute dwd:design-time-name="29572ab2-df20-4a97-bd59-1d0904b30a1f">
+              <AttributeID>Competition ID</AttributeID>
+              <KeyColumns>
+                <KeyColumn dwd:design-time-name="df6c7a80-dc2d-442a-983f-1ecc920e4236">
+                  <DataType>WChar</DataType>
+                  <DataSize>100</DataSize>
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="e0c6d2af-066f-468d-8751-794086034125">
+                    <TableID>dbo_DIM_Game</TableID>
+                    <ColumnID>Competition_ID</ColumnID>
+                  </Source>
+                </KeyColumn>
+              </KeyColumns>
+              <Type>Granularity</Type>
+            </Attribute>
+          </Attributes>
+        </Dimension>
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="5230d087-3279-4f3a-8b2e-e636a018c8bf">
+          <CubeDimensionID>Home Club</CubeDimensionID>
+          <Attributes>
+            <Attribute dwd:design-time-name="54093598-0c1e-43df-8baa-80fc24785022">
+              <AttributeID>Club ID</AttributeID>
+              <KeyColumns>
+                <KeyColumn dwd:design-time-name="0c579d60-3824-46e2-882b-56411064f68d">
+                  <DataType>Integer</DataType>
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="47d5490a-2fab-43c8-8cf0-7a5c3e288ad4">
+                    <TableID>dbo_DIM_Game</TableID>
+                    <ColumnID>Home_Club_ID</ColumnID>
+                  </Source>
+                </KeyColumn>
+              </KeyColumns>
+              <Type>Granularity</Type>
+            </Attribute>
+          </Attributes>
+        </Dimension>
+      </Dimensions>
+      <Partitions />
+    </MeasureGroup>
+    <MeasureGroup dwd:design-time-name="19ea7268-892e-468d-ad89-ffd47f0d6cfa">
+      <ID>FACT Player Match Perf</ID>
+      <Name>FACT Player Match Perf</Name>
+      <CreatedTimestamp>0001-01-01T00:00:00Z</CreatedTimestamp>
+      <LastSchemaUpdate>0001-01-01T00:00:00Z</LastSchemaUpdate>
+      <LastProcessed>0001-01-01T00:00:00Z</LastProcessed>
+      <State>Unprocessed</State>
+      <Measures>
+        <Measure dwd:design-time-name="55297696-6971-401c-9e58-52ea5c9f75ad">
+          <ID>Minutes Played</ID>
+          <Name>Minutes Played</Name>
+          <Source dwd:design-time-name="1a95d272-50e5-4f09-a8b9-eb27bc1831c9">
+            <DataType>Integer</DataType>
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="df7fb3e9-b165-41ad-aa8c-b63c13f64151">
+              <TableID>dbo_FACT_Player_Match_Perf</TableID>
+              <ColumnID>Minutes_Played</ColumnID>
+            </Source>
+          </Source>
+        </Measure>
+        <Measure dwd:design-time-name="1828e8eb-8d0e-4ec5-b442-0bc3277722a5">
+          <ID>Goals</ID>
+          <Name>Goals</Name>
+          <Source dwd:design-time-name="65e76753-6030-43b5-8a6d-dd582cc5081d">
+            <DataType>Integer</DataType>
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="6c1fea9c-0823-467d-aaa5-274989441258">
+              <TableID>dbo_FACT_Player_Match_Perf</TableID>
+              <ColumnID>Goals</ColumnID>
+            </Source>
+          </Source>
+        </Measure>
+        <Measure dwd:design-time-name="36916bf5-4b39-4698-8adb-4bc9f4c22a50">
+          <ID>Assists</ID>
+          <Name>Assists</Name>
+          <Source dwd:design-time-name="73341a43-2d73-440a-a829-60d89c3888d0">
+            <DataType>Integer</DataType>
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="ff73d3a3-9174-449b-afc5-408c7fc5b0b7">
+              <TableID>dbo_FACT_Player_Match_Perf</TableID>
+              <ColumnID>Assists</ColumnID>
+            </Source>
+          </Source>
+        </Measure>
+        <Measure dwd:design-time-name="be5b0efd-57f2-428f-baef-153f7ac314b5">
+          <ID>Yellow Cards</ID>
+          <Name>Yellow Cards</Name>
+          <Source dwd:design-time-name="211439ac-d700-4abd-b889-b699f3b0c2f2">
+            <DataType>Integer</DataType>
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="031cb75a-eab9-4e45-804d-f5ae3b15cccd">
+              <TableID>dbo_FACT_Player_Match_Perf</TableID>
+              <ColumnID>Yellow_Cards</ColumnID>
+            </Source>
+          </Source>
+        </Measure>
+        <Measure dwd:design-time-name="64d12998-fe3a-4232-b18d-7f6a2bda6291">
+          <ID>Red Cards</ID>
+          <Name>Red Cards</Name>
+          <Source dwd:design-time-name="25ada465-d815-4733-9d8e-b2b73d2ac8c2">
+            <DataType>Integer</DataType>
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="7f076894-6961-4e19-a15e-6bee56708639">
+              <TableID>dbo_FACT_Player_Match_Perf</TableID>
+              <ColumnID>Red_Cards</ColumnID>
+            </Source>
+          </Source>
+        </Measure>
+        <Measure dwd:design-time-name="2720f7f9-7bc8-4566-a2ee-49e534418815">
+          <ID>Is Home Game</ID>
+          <Name>Is Home Game</Name>
+          <Source dwd:design-time-name="dfb5ccdb-9d94-49ea-8987-296393e1e65c">
+            <DataType>Integer</DataType>
+            <Source xsi:type="ColumnBinding" dwd:design-time-name="e095d7f4-9fb2-4ba1-8aef-ad1ee1060691">
+              <TableID>dbo_FACT_Player_Match_Perf</TableID>
+              <ColumnID>Is_Home_Game</ColumnID>
+            </Source>
+          </Source>
+        </Measure>
+        <Measure dwd:design-time-name="a5db7118-8b01-499d-9ea7-4c4175c07f83">
+          <ID>FACT Player Match Perf Count</ID>
+          <Name>FACT Player Match Perf Count</Name>
+          <AggregateFunction>Count</AggregateFunction>
+          <Source dwd:design-time-name="7b050ff0-fbf0-4b24-a4f1-b364b6a03f1e">
+            <DataType>Integer</DataType>
+            <DataSize>4</DataSize>
+            <Source xsi:type="RowBinding" dwd:design-time-name="55da9675-5e1d-4941-a2b3-2c1cabdc3a48">
+              <TableID>dbo_FACT_Player_Match_Perf</TableID>
+            </Source>
+          </Source>
+        </Measure>
+      </Measures>
+      <StorageMode>Molap</StorageMode>
+      <ProcessingMode>Regular</ProcessingMode>
+      <Dimensions>
+        <Dimension xsi:type="DegenerateMeasureGroupDimension" dwd:design-time-name="7ad27238-a653-412f-bd17-969c05a5acff">
+          <CubeDimensionID>FACT Player Match Perf</CubeDimensionID>
+          <Attributes>
+            <Attribute dwd:design-time-name="a8bac296-a8a7-4a9b-a62a-7224d53b1fb9">
+              <AttributeID>Appearance ID</AttributeID>
+              <KeyColumns>
+                <KeyColumn dwd:design-time-name="2d1b7468-b510-48d8-bbc2-ab49d00ddf8b">
+                  <DataType>WChar</DataType>
+                  <DataSize>100</DataSize>
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="fea38e3a-3f22-4c2a-a549-c1b3964e7b11">
+                    <TableID>dbo_FACT_Player_Match_Perf</TableID>
+                    <ColumnID>Appearance_ID</ColumnID>
+                  </Source>
+                </KeyColumn>
+              </KeyColumns>
+              <Type>Granularity</Type>
+            </Attribute>
+          </Attributes>
+        </Dimension>
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="5b792a00-91d2-4093-8e9b-fdcf1b8e928b">
+          <CubeDimensionID>DIM Club</CubeDimensionID>
+          <Attributes>
+            <Attribute dwd:design-time-name="69b0fddd-9f53-4b5b-956a-39385d637a46">
+              <AttributeID>Club ID</AttributeID>
+              <KeyColumns>
+                <KeyColumn dwd:design-time-name="8817db99-7ba9-417c-8281-13bf810d67ad">
+                  <DataType>Integer</DataType>
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="d865834c-76b9-4d68-ad84-55f58435de79">
+                    <TableID>dbo_FACT_Player_Match_Perf</TableID>
+                    <ColumnID>Club_ID</ColumnID>
+                  </Source>
+                </KeyColumn>
+              </KeyColumns>
+              <Type>Granularity</Type>
+            </Attribute>
+          </Attributes>
+        </Dimension>
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="e3873d97-dd7c-4f1b-bf56-3866ff1c1242">
+          <CubeDimensionID>DIM Time</CubeDimensionID>
+          <Attributes>
+            <Attribute dwd:design-time-name="098a405a-ea41-486e-b494-44fd985323a0">
+              <AttributeID>Time ID</AttributeID>
+              <KeyColumns>
+                <KeyColumn dwd:design-time-name="cb189cd5-849c-4422-9bbb-5d1b5dad3b1f">
+                  <DataType>Integer</DataType>
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="b332d0f3-4c78-448e-bb9f-02d4ec17efd2">
+                    <TableID>dbo_FACT_Player_Match_Perf</TableID>
+                    <ColumnID>Time_ID</ColumnID>
+                  </Source>
+                </KeyColumn>
+              </KeyColumns>
+              <Type>Granularity</Type>
+            </Attribute>
+          </Attributes>
+        </Dimension>
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="18a4c16f-9282-4d00-95f7-a773f17c5bd1">
+          <CubeDimensionID>DIM Competition</CubeDimensionID>
+          <Attributes>
+            <Attribute dwd:design-time-name="96573035-e702-433f-a0ec-19a7d1aa91b5">
+              <AttributeID>Competition ID</AttributeID>
+              <KeyColumns>
+                <KeyColumn dwd:design-time-name="31d234b3-2785-4e8e-8284-a62e91f2ed05">
+                  <DataType>WChar</DataType>
+                  <DataSize>100</DataSize>
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="3c49923a-344c-40f7-b42c-ab752bec5b45">
+                    <TableID>dbo_FACT_Player_Match_Perf</TableID>
+                    <ColumnID>Competition_ID</ColumnID>
+                  </Source>
+                </KeyColumn>
+              </KeyColumns>
+              <Type>Granularity</Type>
+            </Attribute>
+          </Attributes>
+        </Dimension>
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="cac61802-65ce-4592-98bf-75b3ab2986c5">
+          <CubeDimensionID>DIM Player</CubeDimensionID>
+          <Attributes>
+            <Attribute dwd:design-time-name="e8b7cdd0-9a53-4641-9379-852c389ca134">
+              <AttributeID>Player ID</AttributeID>
+              <KeyColumns>
+                <KeyColumn dwd:design-time-name="d7cbf840-2f77-48f6-a882-fb944ea2b346">
+                  <DataType>Integer</DataType>
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="97eeb08a-3052-4263-8539-f6729710eddb">
+                    <TableID>dbo_FACT_Player_Match_Perf</TableID>
+                    <ColumnID>Player_ID</ColumnID>
+                  </Source>
+                </KeyColumn>
+              </KeyColumns>
+              <Type>Granularity</Type>
+            </Attribute>
+          </Attributes>
+        </Dimension>
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="55ddcda5-5b51-481f-b9bb-192c481c9c45">
+          <CubeDimensionID>Opponent Club</CubeDimensionID>
+          <Attributes>
+            <Attribute dwd:design-time-name="ae02abd0-52ee-48b6-8c76-aeec95e824e9">
+              <AttributeID>Club ID</AttributeID>
+              <KeyColumns>
+                <KeyColumn dwd:design-time-name="14dc1c71-dc4b-4fae-9fde-2ca9abfc5621">
+                  <DataType>Integer</DataType>
+                  <NullProcessing>UnknownMember</NullProcessing>
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="3a2f9884-fbb1-4819-9920-3e3e05749364">
+                    <TableID>dbo_FACT_Player_Match_Perf</TableID>
+                    <ColumnID>Opponent_Club_ID</ColumnID>
+                  </Source>
+                </KeyColumn>
+              </KeyColumns>
+              <Type>Granularity</Type>
+            </Attribute>
+          </Attributes>
+        </Dimension>
+        <Dimension xsi:type="DegenerateMeasureGroupDimension" dwd:design-time-name="593e3833-4ff6-4b76-9468-dd0b146c36ed">
+          <CubeDimensionID>Game</CubeDimensionID>
+          <Attributes>
+            <Attribute dwd:design-time-name="07cd23c3-20d1-432c-a24c-0e38d1127d87">
+              <AttributeID>Appearance ID</AttributeID>
+              <KeyColumns>
+                <KeyColumn dwd:design-time-name="73a3440d-5538-4252-8b8e-716ba117c5f6">
+                  <DataType>WChar</DataType>
+                  <DataSize>100</DataSize>
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="81977f08-c9d6-4632-8f5d-64b181be8a69">
+                    <TableID>dbo_FACT_Player_Match_Perf</TableID>
+                    <ColumnID>Appearance_ID</ColumnID>
+                  </Source>
+                </KeyColumn>
+              </KeyColumns>
+              <Type>Granularity</Type>
+            </Attribute>
+          </Attributes>
+        </Dimension>
+        <Dimension xsi:type="RegularMeasureGroupDimension" dwd:design-time-name="c860a7f2-3f9c-4ba7-ad09-08b47fd1d238">
+          <CubeDimensionID>DIM Game</CubeDimensionID>
+          <Attributes>
+            <Attribute dwd:design-time-name="76764e5f-c60c-4bdf-bfa7-8523fb193c31">
+              <AttributeID>Game ID</AttributeID>
+              <KeyColumns>
+                <KeyColumn dwd:design-time-name="2313bd9c-0f52-40db-ad8e-f9ee15308866">
+                  <DataType>Integer</DataType>
+                  <Source xsi:type="ColumnBinding" dwd:design-time-name="d4162011-0c69-43bc-90ab-66c092604c2d">
+                    <TableID>dbo_FACT_Player_Match_Perf</TableID>
+                    <ColumnID>Game_ID</ColumnID>
+                  </Source>
+                </KeyColumn>
+              </KeyColumns>
+              <Type>Granularity</Type>
+            </Attribute>
+          </Attributes>
+        </Dimension>
+      </Dimensions>
+      <Partitions />
+    </MeasureGroup>
+  </MeasureGroups>
+  <Source dwd:design-time-name="9cd25850-9d68-490a-b545-c30de87d98b4">
+    <DataSourceViewID>DW Football Transfermarkt</DataSourceViewID>
+  </Source>
+</Cube>

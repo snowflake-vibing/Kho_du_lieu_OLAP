@@ -42,28 +42,36 @@ ORDER BY Goals DESC, Country_Of_Citizenship ASC;
 
 ### 2.1. Cube Browser trong SSDT
 
-Lọc `DIM Competition → Country Name = England`. Đặt `Country Of Citizenship` ở hàng, bỏ Unknown, thêm `Goals` và `Pct Of Country Goals`. Kết quả SSMS có thêm tỷ trọng tích lũy.
+Lọc `DIM Competition → Country Name = England`. Đặt `DIM Player → Country Of Citizenship` trên Rows, bỏ thành viên chưa xác định và thêm `Goals`. Mục 2.3 tính tỷ trọng và chọn các quốc tịch đủ đạt ngưỡng tích lũy 80%.
 
 ### 2.2. PivotTable trong Excel
 
-Chọn cùng lát cắt England và bỏ Unknown. Xếp quốc tịch giảm dần theo bàn. Tính tỷ trọng tích lũy trên tổng toàn bộ quốc tịch hợp lệ trước khi lấy nhóm đạt 80%, hoặc nhập kết quả MDX đã tính sẵn.
+Chạy MDX ở mục 2.3 rồi dùng bảng kết quả làm nguồn PivotTable để giữ các độ đo và điều kiện được tính trong truy vấn.
 
 ### 2.3. Truy vấn MDX trong SSMS
+
+Mẫu số tỷ trọng là số bàn của các quốc tịch có tên hợp lệ trong lát cắt England. `TOPPERCENT` giữ cả quốc tịch đưa tổng tích lũy qua ngưỡng.
 
 ```mdx
 WITH
     SET [KnownNationalities] AS
         ORDER(
             NONEMPTY(
-                EXCEPT(
+                FILTER(
                     [DIM Player].[Country Of Citizenship].[Country Of Citizenship].MEMBERS,
-                    { [DIM Player].[Country Of Citizenship].UNKNOWNMEMBER }
+                    LEN([DIM Player].[Country Of Citizenship].CURRENTMEMBER.NAME) > 0
+                    AND NOT ([DIM Player].[Country Of Citizenship].CURRENTMEMBER
+                        IS [DIM Player].[Country Of Citizenship].UNKNOWNMEMBER)
                 ),
                 [Measures].[Goals]
             ),
             [Measures].[Goals],
             BDESC
         )
+    MEMBER [Measures].[Pct Of Country Goals] AS
+        IIF(SUM([KnownNationalities], [Measures].[Goals]) = 0, NULL,
+            [Measures].[Goals] / SUM([KnownNationalities], [Measures].[Goals])),
+        FORMAT_STRING = '0.00%'
     SET [ParetoNationalities] AS TOPPERCENT([KnownNationalities], 80, [Measures].[Goals])
     MEMBER [Measures].[Cumulative Goal Share] AS
         IIF(

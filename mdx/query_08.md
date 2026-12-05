@@ -33,40 +33,26 @@ ORDER BY (90.0 * SUM(f.Goals) / SUM(f.Minutes_Played)) DESC, Total_Goals DESC, p
 
 ---
 
-## 2. Hướng dẫn thực thi đồng quy trên 3 công cụ
+## 2. Thực thi trên SSAS
 
-### 2.1. Sử dụng Cube Browser (Visual Studio / SSDT)
-- Mở tab **Browser** ở chế độ **Design Mode**.
-- Dòng 1 Filter Pane: `DIM Game → Season`, Operator = `Equal`, chọn `2023/2024`.
-- Dòng 2 Filter Pane: `DIM Player → Player ID`, Operator = `Custom`, dán biểu thức `TOPCOUNT(FILTER(...))` bên dưới.
-- Kéo `DIM Player → Player ID` vào **Rows**; kéo `Goals Per 90`, `Goals`, `Minutes Played` vào **Values** → bấm **Click to execute the query**.
+### 2.1. Cube Browser trong SSDT
 
-```mdx
-TOPCOUNT(
-    FILTER(
-        NONEMPTY(
-            [DIM Player].[Player ID].[Player ID].MEMBERS,
-            ( [Measures].[Minutes Played], [DIM Game].[Season].&[2023/2024] )
-        ),
-        ( [Measures].[Minutes Played], [DIM Game].[Season].&[2023/2024] ) >= 900
-    ),
-    10,
-    ( [Measures].[Goals Per 90], [DIM Game].[Season].&[2023/2024] )
-)
-```
+Lọc `DIM Game → Season = 2023/2024`, đặt `DIM Player → Player ID` trên Rows và thêm `Goals`, `Minutes Played` vào Values. Mục 2.3 áp ngưỡng 900 phút rồi xếp hạng theo tỷ lệ chưa làm tròn.
 
-### 2.2. Sử dụng PivotTable trong Microsoft Excel
-> **Kết nối chuẩn:** Vào **Data $\rightarrow$ Get Data $\rightarrow$ From Database $\rightarrow$ From Analysis Services**, chọn server `localhost`, database `SSAS_Football_Transfermarkt`, Cube `DW Football Transfermarkt`.
+### 2.2. PivotTable trong Excel
 
-- Đặt PivotTable tại `Sheet1!$AM$3`.
-- Vào **PivotTable Analyze → Fields, Items, & Sets → Create Set Using MDX…**, đặt tên `Top 10 Goals Per 90 Min900` và dán biểu thức `TOPCOUNT(FILTER(...))` ở trên (vì UI Excel chỉ giữ được 1 Value Filter mỗi trường hàng).
-- Kéo `DIM Game → Season` vào **Filters** (`2023/2024`); kéo Set vừa tạo vào **Rows**; kéo `Goals Per 90`, `Goals`, `Minutes Played` vào **Values**.
+Chạy MDX ở mục 2.3 rồi dùng bảng kết quả làm nguồn PivotTable để giữ các độ đo và điều kiện được tính trong truy vấn.
 
-### 2.3. Sử dụng ngôn ngữ MDX trong SSMS
-- Lát cắt dùng `[DIM Game].[Season].&[2023/2024]`. `FILTER` áp ngưỡng tối thiểu 900 phút trong đúng mùa.
-- `TOPCOUNT` dùng `Goals Per 90` chưa làm tròn. Kết quả xuất mã, tên, tổng bàn và tổng phút.
+### 2.3. Truy vấn MDX trong SSMS
+
+`Goals Per 90` được tính ngay trong truy vấn. Định dạng làm tròn phần hiển thị sau bước xếp hạng.
 
 ```mdx
+WITH
+    MEMBER [Measures].[Goals Per 90] AS
+        IIF([Measures].[Minutes Played] = 0, NULL,
+            90.0 * [Measures].[Goals] / [Measures].[Minutes Played]),
+        FORMAT_STRING = '0.00'
 SELECT
     {
         [Measures].[Goals Per 90],
@@ -86,12 +72,11 @@ SELECT
         ),
         10,
         [Measures].[Goals Per 90]
-    ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0 ON ROWS
+    ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0,
+            [DIM Player].[Player ID].[Player Name] ON ROWS
 FROM [DW Football Transfermarkt]
 WHERE ( [DIM Game].[Season].&[2023/2024] );
 ```
-
----
 
 ## 3. Bảng số liệu đối chiếu thực tế & Nhận xét
 

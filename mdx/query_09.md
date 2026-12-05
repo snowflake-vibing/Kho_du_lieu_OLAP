@@ -45,16 +45,32 @@ ORDER BY r.Club_ID, r.Is_Weekend;
 
 ### 2.1. Cube Browser trong SSDT
 
-Đặt `Club ID` trên hàng, `Is Weekend` trên cột, rồi thêm các độ đo tổng và độ đo mỗi trận. Dùng tập giao từ MDX để giới hạn hàng vào các CLB có mặt trong cả hai Top 30.
+Đưa `DIM Club → Club ID` vào Rows và `DIM Time → Is Weekend` vào Columns. Thêm `Goals`, `Yellow Cards` và `Red Cards`. Mục 2.3 tính số trận phân biệt, tỷ lệ mỗi trận và giao hai danh sách Top 30.
 
 ### 2.2. PivotTable trong Excel
 
-Đưa `Is Weekend` lên Columns với 0 là ngày thường và 1 là cuối tuần. Dùng danh sách CLB từ truy vấn MDX để bộ lọc hàng phản ánh chính xác phép giao hai Top 30.
+Dùng kết quả SSMS làm nguồn PivotTable để giữ tập giao CLB. Hai nhóm cột ứng với `Is Weekend = 0` (ngày thường) và `1` (cuối tuần).
 
 ### 2.3. Truy vấn MDX trong SSMS
 
+`INTERSECT` giữ các CLB trong cả hai nhóm Top 30. Các độ đo tính trong truy vấn đếm trận phân biệt và chia số liệu theo từng loại ngày.
+
 ```mdx
 WITH
+    MEMBER [Measures].[Covered Match Count] AS
+        COUNT(NONEMPTY([DIM Game].[Game ID].[Game ID].MEMBERS, [Measures].[FACT Player Match Perf Count]))
+    MEMBER [Measures].[Goals Per Match] AS
+        IIF([Measures].[Covered Match Count] = 0, NULL,
+            [Measures].[Goals] / [Measures].[Covered Match Count]),
+        FORMAT_STRING = '0.00'
+    MEMBER [Measures].[Yellow Cards Per Match] AS
+        IIF([Measures].[Covered Match Count] = 0, NULL,
+            [Measures].[Yellow Cards] / [Measures].[Covered Match Count]),
+        FORMAT_STRING = '0.00'
+    MEMBER [Measures].[Red Cards Per Match] AS
+        IIF([Measures].[Covered Match Count] = 0, NULL,
+            [Measures].[Red Cards] / [Measures].[Covered Match Count]),
+        FORMAT_STRING = '0.00'
     SET [KnownClubs] AS
         EXCEPT(
             [DIM Club].[Club ID].[Club ID].MEMBERS,
@@ -64,13 +80,13 @@ WITH
         [Measures].[Goals] + 1.0 / ( 1 + [DIM Club].[Club ID].CURRENTMEMBER.PROPERTIES('KEY0', TYPED) )
     SET [WeekdayTop] AS
         TOPCOUNT(
-            NONEMPTY([KnownClubs], ( [Measures].[Appearance Count], [DIM Time].[Is Weekend].&[0] )),
+            NONEMPTY([KnownClubs], ( [Measures].[FACT Player Match Perf Count], [DIM Time].[Is Weekend].&[0] )),
             30,
             ( [Measures].[Club Goal Rank Score], [DIM Time].[Is Weekend].&[0] )
         )
     SET [WeekendTop] AS
         TOPCOUNT(
-            NONEMPTY([KnownClubs], ( [Measures].[Appearance Count], [DIM Time].[Is Weekend].&[1] )),
+            NONEMPTY([KnownClubs], ( [Measures].[FACT Player Match Perf Count], [DIM Time].[Is Weekend].&[1] )),
             30,
             ( [Measures].[Club Goal Rank Score], [DIM Time].[Is Weekend].&[1] )
         )
@@ -85,7 +101,8 @@ SELECT
         INTERSECT([WeekdayTop], [WeekendTop]),
         [DIM Club].[Club ID].CURRENTMEMBER.PROPERTIES('KEY0', TYPED),
         BASC
-    ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0 ON ROWS
+    ) DIMENSION PROPERTIES MEMBER_CAPTION, KEY0,
+            [DIM Club].[Club ID].[Club Name] ON ROWS
 FROM [DW Football Transfermarkt];
 ```
 

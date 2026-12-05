@@ -31,13 +31,15 @@ ORDER BY SUM(f.Goals) DESC, p.Sub_Position;
 
 ### 2.1. Cube Browser trong SSDT
 
-Đưa `Sub Position` vào Rows và chọn đúng năm vị trí. Đưa `Foot` vào Columns, chọn `left`, `right` và `both`, rồi thêm `Goals` vào Values.
+Đưa `Sub Position` vào Rows và chọn đúng năm vị trí trong T-SQL. Đưa `Foot` vào Columns, chọn `left`, `right` và `both`, rồi thêm `Goals` vào Values.
 
 ### 2.2. PivotTable trong Excel
 
-Đặt năm vị trí tấn công ở Rows, ba nhóm chân thuận ở Columns và `Goals` ở Values. Hiện ô trống bằng 0 để thống nhất cách hiển thị.
+Đặt năm vị trí tấn công ở Rows, ba nhóm chân thuận ở Columns và `Goals` ở Values. Hiện ô trống bằng 0 để thống nhất cách trình bày.
 
 ### 2.3. Truy vấn MDX trong SSMS
+
+Dùng cùng lát cắt và các nhóm hàng, cột như khối T-SQL đối chiếu.
 
 ```mdx
 WITH
