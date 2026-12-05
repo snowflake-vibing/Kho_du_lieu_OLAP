@@ -17,14 +17,14 @@ So với `Bài tập (1).docx`, bộ truy vấn giữ nguyên **5 đề bài**, 
 | [Q09](query_09.md) — Giao Top 30 CLB ngày thường và cuối tuần | Giữ đề bài (câu 7) | Thay câu — khôi phục câu cũ | Khó | Roll-up, Slice, Pivot | Giao hai bảng xếp hạng và so sánh tỷ lệ mỗi trận | `TOPCOUNT`, `INTERSECT`, `CROSSJOIN`, `EXCEPT`, `NONEMPTY`, `ORDER` | 16 CLB × 2 nhóm ngày |
 | [Q10](query_10.md) — Bàn chính thức Real Madrid theo quý và đối thủ | Bổ sung từ GitHub | Giữ nguyên | Trung bình | Roll-up, Slice | Tổng hợp số trận và bàn chính thức | `CROSSJOIN`, `EXCEPT`, `NONEMPTY`, `ORDER` | 92 nhóm, 101 trận và 216 bàn |
 | [Q11](query_11.md) — Số trận và bàn tại sân từ 60.000 chỗ | Chỉnh nhẹ (câu 9) | Chỉnh nhẹ | Khó | Roll-up | Đối chiếu tên sân, lọc sức chứa và tổng hợp cấp trận | `CROSSJOIN`, `FILTER`, `EXCEPT`, `MAX`, `NONEMPTY`, `ORDER` | 20 sân, 27 cặp sân–CLB, 904 trận và 2.830 bàn |
-| [Q12](query_12.md) — Tháng nhiều thẻ vàng nhất theo CLB, HLV và năm | Chỉnh nhẹ (câu 10) | Chỉnh nhẹ | Khó | Roll-up | Top 1 theo từng nhóm, chuẩn hóa theo số trận | `GENERATE`, `LINKMEMBER`, `TOPCOUNT`, `COUNT`, `NONEMPTY`, `FILTER`, `ORDER` | 937 tổ hợp CLB–HLV–năm |
+| [Q12](query_12.md) — Tháng nhiều thẻ vàng nhất trên sân nhà theo CLB, HLV và năm | Chỉnh nhẹ (câu 10) | Chỉnh nhẹ | Khó | Roll-up, Slice | Top 1 theo từng nhóm, chuẩn hóa theo số trận và trung bình trượt 3 tháng | `GENERATE`, `DESCENDANTS`, `TOPCOUNT`, `LASTPERIODS`, `AVG`, `COUNT`, `NONEMPTY`, `FILTER`, `ORDER`, `IIF` | 894 tổ hợp CLB–HLV sân nhà–năm (Sevilla FC – Mendilibar 2023–05: 16 vàng, TB trượt 3T: 12,00) |
 | [Q13](query_13.md) — Lượt ra sân và cầu thủ duy nhất theo quy mô đội hình | Bổ sung từ GitHub | Giữ nguyên | Trung bình | Roll-up | Đếm phân biệt | `CROSSJOIN`, `EXCEPT`, `NONEMPTY`, `ORDER` | 235 CLB, 8 thiếu quy mô đội hình |
 | [Q14](query_14.md) — Chi tiết các trận có ít nhất 5 bàn | Bổ sung từ GitHub | Giữ nguyên | Trung bình | Xem chi tiết cấp trận | Lọc ngưỡng tỷ số chính thức | `FILTER`, `NONEMPTY`, `ORDER` | 1.196 trận, cao nhất 10 bàn |
 | [Q15](query_15.md) — Bàn và thẻ theo ngày của nhóm cầu thủ sinh từ 01/01/2004 | Bổ sung từ GitHub | Giữ nguyên | Cơ bản | Roll-up, Slice | Phân tích một nhóm theo ngày sinh | `NONEMPTY`, `ORDER` | 441 ngày, 6.566 lượt ra sân và 403 bàn |
 
 **Độ khó**. Cơ bản gồm lọc, nhóm hoặc Top-N ở một cấp. Trung bình có thêm ma trận chéo, tỷ lệ, đếm phân biệt, vai trò dimension hoặc thống kê trên tập cầu thủ duy nhất. Khó gồm điều hướng kỳ, duyệt phân cấp kết hợp độ lệch chuẩn và phân hạng, giao hai tập xếp hạng, cộng dồn Pareto, tra sức chứa giữa hai chiều hoặc xếp hạng trong từng nhóm.
 
-**Hàm và độ đo dùng trong cube**. Bảng liệt kê hàm gọi trực tiếp trong truy vấn SSMS ở mục 2.3. Q02 còn dùng `.PREVMEMBER` và `.PARENT` để điều hướng kỳ. Q04 còn dùng `.CHILDREN` trên phân cấp giải đấu để tính độ lệch chuẩn lợi thế sân nhà giữa các giải con. Q06 dùng các độ đo chiều cao có `AVG`, `MAX`, `MIN`. Q09 đếm mã trận theo CLB và loại ngày. Q12 đếm qua chiều fact `Game` theo CLB, vai trò và HLV tại trận. Q13 đếm các khóa cầu thủ có lượt ra sân trong từng CLB. Toán tử tích tập `*` xuất hiện trong Q14.  [Tham chiếu hàm MDX](https://learn.microsoft.com/en-us/sql/mdx/mdx-function-reference-mdx)
+**Hàm và độ đo dùng trong cube**. Bảng liệt kê hàm gọi trực tiếp trong truy vấn SSMS ở mục 2.3. Q02 còn dùng `.PREVMEMBER` và `.PARENT` để điều hướng kỳ. Q04 còn dùng `.CHILDREN` trên phân cấp giải đấu để tính độ lệch chuẩn lợi thế sân nhà giữa các giải con. Q06 dùng các độ đo chiều cao có `AVG`, `MAX`, `MIN`. Q09 đếm mã trận theo CLB và loại ngày. Q12 đếm qua chiều fact `Game` trên lát cắt sân nhà theo CLB và HLV sân nhà, đồng thời dùng `LASTPERIODS(3, ...)` kết hợp `AVG` để tính trung bình trượt 3 tháng. Q13 đếm các khóa cầu thủ có lượt ra sân trong từng CLB. Toán tử tích tập `*` xuất hiện trong Q14.  [Tham chiếu hàm MDX](https://learn.microsoft.com/en-us/sql/mdx/mdx-function-reference-mdx)
 
 ## Dạng phân tích OLAP
 - **Roll-up** gộp lượt ra sân, đội–trận hoặc trận lên cấp tổng hợp. Q10 gộp bàn chính thức theo quý và đối thủ.
@@ -36,11 +36,11 @@ So với `Bài tập (1).docx`, bộ truy vấn giữ nguyên **5 đề bài**, 
 
 ## Kiểm chứng trên cơ sở dữ liệu mới
 
-Đã chạy cả **15/15 câu** bằng MDX trên catalog SSAS local `SSAS_Football_Transfermarkt` của cube `DW Football Transfermarkt` và đối chiếu khóa nghiệp vụ cùng các số liệu với T-SQL trên SQL Server `DW_Football_Transfermarkt`. Q09 đối chiếu 16 dòng MDX, mỗi dòng có hai nhóm cột, với 32 dòng T-SQL ở cấp CLB–loại ngày. Q02 dùng phân cấp lịch hiện có, Q10 dùng khóa ghép năm–quý của `Quarter`, Q12 dùng `Year` và `Month`. [Project SSAS](../do_an/SSAS_Football_Transfermarkt/SSAS_Football_Transfermarkt.slnx) · [Hướng dẫn triển khai](../ssas/ssas_deploy_mdx.md)
+Đã chạy cả **15/15 câu** bằng MDX trên catalog SSAS local `SSAS_Football_Transfermarkt` của cube `DW Football Transfermarkt` và đối chiếu khóa nghiệp vụ cùng các số liệu với T-SQL trên SQL Server `DW_Football_Transfermarkt`. Q09 đối chiếu 16 dòng MDX, mỗi dòng có hai nhóm cột, với 32 dòng T-SQL ở cấp CLB–loại ngày. Q02 dùng phân cấp lịch hiện có, Q10 dùng khóa ghép năm–quý của `Quarter`, Q12 dùng phân cấp lịch `Year → Month` trên lát cắt sân nhà và hàm `LASTPERIODS(3, ...)`. [Project SSAS](../do_an/SSAS_Football_Transfermarkt/SSAS_Football_Transfermarkt.slnx) · [Hướng dẫn triển khai](../ssas/ssas_deploy_mdx.md)
 
 ## Độ phủ cột Results.csv
 
-So tên các cột khai báo ở mục **Thuộc tính** của 15 câu với bản `Results.csv` trong thư mục làm việc `data-mining`. Bản này có **50 cột**, **210.747 lượt ra sân** và **6.965 mã trận**. Kho SQL có 7.280 trận, hơn CSV 315 trận. Các câu cấp trận Q11 và Q14 đối chiếu bằng kho SQL. Có **41 tên trùng** trong **42 thuộc tính khai báo**.
+So tên các cột khai báo ở mục **Thuộc tính** của 15 câu với bản `Results.csv` trong thư mục làm việc `data-mining`. Bản này có **50 cột**, **210.747 lượt ra sân** và **6.965 mã trận**. Kho SQL có 7.280 trận, hơn CSV 315 trận. Các câu cấp trận Q11 và Q14 đối chiếu bằng kho SQL. Có **40 tên trùng** trong **41 thuộc tính khai báo**.
 
 ### Thuộc tính khai báo không có cột trùng tên trong CSV
 
@@ -54,8 +54,9 @@ So tên các cột khai báo ở mục **Thuộc tính** của 15 câu với b�
 | --- | --- |
 | `Age` | Kho không lưu cột tuổi tĩnh trong `DIM_Player`; nhóm cầu thủ trẻ được phân tích qua `Date_Of_Birth` ở Q15. |
 | `Appearances` | Mỗi dòng CSV là một lượt ra sân. Cube dùng độ đo `FACT Player Match Perf Count`. |
+| `Away_Club_Manager_Name` | Q12 tập trung phân tích HLV sân nhà qua `Home_Club_Manager_Name` với `Is_Home_Game = 1` để tinh gọn truy vấn và chạy trực tiếp trên Cube Browser/Excel. |
 | `Club_Country` | Q07 cắt theo quốc gia của giải đấu (`Country_Name`). |
-| `Coach_Name` | Q12 xác định HLV của CLB tại trận từ `Home_Club_Manager_Name` và `Away_Club_Manager_Name`. |
+| `Coach_Name` | Q12 xác định HLV sân nhà từ `Home_Club_Manager_Name` trên lát cắt `Is_Home_Game = 1`. |
 | `Day` | Q15 dùng `Full_Date`, các kỳ khác lấy theo `Year`, `Quarter` hoặc `Month`. |
 | `Day_Of_Week` | Q09 dùng trực tiếp `Is_Weekend`. |
 | `Match_Venue` | Nhãn văn bản tương ứng với `Is_Home_Game` ở Q04; Q11 dùng tên sân thực tế `Stadium`. |

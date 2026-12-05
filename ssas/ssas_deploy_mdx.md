@@ -77,7 +77,7 @@ Chi tiết đầy đủ T-SQL đối chiếu, hướng dẫn Cube Browser, Excel
 | **09** | [query_09.md](../mdx/query_09.md) | `FACT Player Match Perf` | 16 CLB × 2 nhóm ngày |
 | **10** | [query_10.md](../mdx/query_10.md) | `DIM Game` + `FACT Player Match Perf` | Real Madrid (`418`): 101 trận, 216 bàn chính thức, 92 cặp |
 | **11** | [query_11.md](../mdx/query_11.md) | `DIM Game` + `Home Club` | 20 sân, 27 cặp sân–CLB, 904 trận và 2.830 bàn |
-| **12** | [query_12.md](../mdx/query_12.md) | `FACT Player Match Perf` | 937 tổ hợp CLB–HLV–năm |
+| **12** | [query_12.md](../mdx/query_12.md) | `FACT Player Match Perf` | 894 tổ hợp CLB–HLV sân nhà–năm (kèm TB trượt 3 tháng) |
 | **13** | [query_13.md](../mdx/query_13.md) | `FACT Player Match Perf` | 235 CLB ra sân theo `Squad_Size` (8 CLB bổ sung `Unknown`) |
 | **14** | [query_14.md](../mdx/query_14.md) | `DIM Game` + `Home/Away Club` | 1.196 trận đấu ≥ 5 bàn thắng (tối đa 10 bàn) |
 | **15** | [query_15.md](../mdx/query_15.md) | `FACT Player Match Perf` | 676 cầu thủ sinh từ 01/01/2004 trên 441 ngày (403 bàn) |

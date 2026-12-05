@@ -22,7 +22,7 @@ Bộ truy vấn chạy trên cube `[DW Football Transfermarkt]` của project SS
 | [Q09](query_09.md) | Giao Top 30 CLB ngày thường và cuối tuần |
 | [Q10](query_10.md) | Bàn chính thức Real Madrid theo quý và đối thủ |
 | [Q11](query_11.md) | Số trận và bàn tại sân từ 60.000 chỗ |
-| [Q12](query_12.md) | Tháng nhiều thẻ vàng nhất theo CLB, HLV và năm |
+| [Q12](query_12.md) | Tháng nhiều thẻ vàng nhất trên sân nhà theo CLB, HLV và năm (kèm TB trượt 3 tháng) |
 | [Q13](query_13.md) | Lượt ra sân và cầu thủ duy nhất theo quy mô đội hình |
 | [Q14](query_14.md) | Chi tiết các trận có ít nhất 5 bàn |
 | [Q15](query_15.md) | Bàn và thẻ theo ngày của nhóm cầu thủ sinh từ 01/01/2004 |
