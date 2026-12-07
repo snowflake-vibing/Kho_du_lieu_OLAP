@@ -12,6 +12,12 @@ Dùng `power-bi/final.pbix` hoặc bản PDF xuất từ tệp đó khi đối c
 
 **Nếu cô hỏi vì sao đưa cùng một tệp vào hai công cụ.** Em dùng cùng một bản CSV để có thể so kết quả khi đặt cùng bộ lọc và phép tính. Khi có bản xuất mới, em cập nhật nguồn báo biểu rồi kiểm lại các thẻ tổng hợp. **Xem** mục 4.1.1, 4.2.1 và slide 24–29.
 
+#### Ý nghĩa thống kê của ba báo biểu
+
+- **Báo biểu 1 — Quy mô và phân bố theo nhóm.** Báo biểu cho biết bao nhiêu trận, bàn thắng và kiến tạo được ghi nhận theo giải, CLB và cầu thủ. Bàn thắng và kiến tạo được cộng từ các lượt ra sân. Số trận được đếm theo mã trận duy nhất ở từng cấp vì hai CLB có thể cùng xuất hiện trong một trận. Ví dụ, Bundesliga có 612 trong 6.965 trận có lượt ra sân, tức khoảng 8,8% số trận trong CSV. Khi so tổng bàn giữa các giải, em đọc kèm số trận để biết mỗi tổng được tích lũy qua bao nhiêu trận.
+- **Báo biểu 2 — Cơ cấu và mức độ tham gia.** Tổng lượt và tổng phút cho biết cầu thủ được sử dụng nhiều đến đâu theo nhóm vị trí, chân thuận và thời gian. Ví dụ, 36,06% là tỷ trọng lượt của hậu vệ thuận chân trái trong nhóm hậu vệ có dữ liệu chân thuận. Một cầu thủ ra sân nhiều lần đóng góp nhiều lượt vào tỷ trọng này. Khi đọc biểu đồ theo tháng, em đối chiếu thêm số trận vì tháng có nhiều trận thường ghi nhận nhiều lượt ra sân hơn.
+- **Báo biểu 3 — So sánh mức ghi bàn giữa sân nhà và sân khách.** Hai đội trong một trận tạo thành một cặp tỷ số. Nếu tính mỗi trận một lần, đội nhà ghi trung bình 1,6036 bàn và đội khách ghi 1,2613 bàn trên 6.965 trận có lượt ra sân. Chênh lệch mô tả là khoảng 0,34 bàn/trận. Hai thẻ hiện tại lấy trung bình theo dòng lượt ra sân, nên khi trình bày em nói rõ mẫu số của từng phép tính. Với xếp hạng HLV, em đọc mức bàn trung bình cùng số trận vì một trận có tỷ số cao có thể đưa một HLV lên đầu bảng. Các kết quả này mô tả những trận có trong dữ liệu. Muốn kết luận về tác động của sân nhà hoặc HLV, cần xét thêm sức mạnh đội và đối thủ.
+
 ### 2. Từ CSV, em tính thẻ Matches thế nào? Vì sao tổng trong Matrix có thể thấp hơn cộng theo CLB?
 
 **Trả lời khi bảo vệ.** Dạ cô, em đếm `Game_ID` khác nhau trên các dòng CSV đang được lọc. Power BI dùng `DISTINCTCOUNT(Game_ID)` và Data Studio dùng `COUNT_DISTINCT(Game_ID)`. Khi chưa lọc, cả tệp có **6.965 mã trận**. Em dùng đó làm số đối chiếu của thẻ `Matches`.
