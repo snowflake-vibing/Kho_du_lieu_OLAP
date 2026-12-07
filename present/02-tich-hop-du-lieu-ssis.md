@@ -14,11 +14,15 @@ Xem slide 8–11 và mục 2.2–2.5 của báo cáo Word. Khi cô yêu cầu de
 
 **Nếu cô hỏi về chạy song song.** Em chỉ cho chạy song song các tác vụ không phụ thuộc nhau. Chẳng hạn, nếu `DIM_Game` phải tra hoặc kiểm khóa sang bảng CLB, giải và ngày, các bảng đó phải sẵn sàng trước lúc nạp trận. Để biết package thực sự chạy theo thứ tự nào, em mở các đường nối trong Sequence Container và kiểm ràng buộc trong SQL Server. **Xem** slide 9 và mục 2.2, 2.4.
 
-### 3. 25 CLB được bổ sung ở bước nào? Vì sao số CLB từ 247 lên 272?
+### 3. Vì sao nhóm em phải bổ sung 25 CLB? 25 đội đó lấy từ đâu?
 
-**Trả lời khi bảo vệ.** Có 25 mã đội xuất hiện trong các trận đã lọc nhưng thiếu hồ sơ trong danh sách 247 CLB ban đầu. Nhóm em lấy mã và tên đội từ `games.csv` để giữ liên kết với các trận và 76 lượt ra sân có liên quan. Bản `pre_clubs.csv` trong bộ `Source` mà Connection Manager đang trỏ đến có **272 mã CLB duy nhất**. Kết quả này phù hợp với cách Word mô tả là đã bổ sung trước lúc SSIS đọc tệp.
+**Trả lời khi bảo vệ.** Dạ cô, em lấy **danh sách CLB cần có từ các trận thuộc phạm vi**, vì hồ sơ trận cho biết đội nào thật sự có mặt trong dữ liệu nhóm em phân tích. Khi gộp mã đội nhà và đội khách rồi loại mã lặp, em có **272 CLB**. Tra theo `club_id` vào `clubs.csv` gốc thì tìm được **247 hồ sơ**. **25 mã còn lại đã xuất hiện trong `games.csv`**, nên em lấy đúng mã và tên đội từ các dòng trận để bổ sung vào `pre_clubs.csv`. Mỗi mã được giữ một lần, còn các thuộc tính chưa có nguồn xác nhận thì để trống.
 
-**Nếu cô hỏi vì sao slide mô tả thêm trong SSIS.** Slide 10 trình bày luồng tra bảng đích để thêm mã thiếu khi đầu vào mới có 247 CLB. Nếu package đã nạp đủ 272 mã hợp lệ, một bước tra mã thiếu sẽ không tìm thêm CLB để chèn. Khi demo, em mở đường dẫn tệp trong Connection Manager và kiểm số mã khác nhau theo đúng lần chạy. **Xem** slide 10 và bảng 1.7.
+Việc bổ sung có ảnh hưởng trực tiếp đến luồng nạp fact. Em đếm được **76 lượt mà CLB của cầu thủ thuộc nhóm 25 mã thiếu**. Ví dụ, trận Europa League `4172139` giữa FC Sheriff Tiraspol và Roma có ba lượt ghi `player_club_id = 2481` cho Sheriff. Mã `2481` có trong hồ sơ trận nhưng vắng trong `clubs.csv` gốc. Nếu chiều CLB chỉ nạp 247 hồ sơ, ba lượt đó không khớp ở `Lookup_Club`. Khi em bổ sung Sheriff với đúng mã `2481`, ba lượt tra được về đúng đội.
+
+**Nếu cô hỏi vì sao bổ sung đủ 25 trong khi chỉ có 76 lượt liên quan.** 76 là số lượt của cầu thủ đại diện cho **8 trong 25 CLB**. Chiều CLB còn phục vụ dữ liệu ở cấp trận, nên em vẫn cần hồ sơ cho 17 đội còn lại xuất hiện trong `DIM_Game`. Gộp cả đội nhà và đội khách giúp giữ được các đội dù họ chỉ xuất hiện trong hồ sơ trận và chưa có lượt cầu thủ trong tệp nguồn.
+
+**Nếu cô hỏi bước này chạy ở Python hay SSIS.** Trong bộ tệp em dùng để demo, notebook đã bổ sung 25 mã trước khi xuất `pre_clubs.csv`. Mở Connection Manager `FF_Club` trong `Package.dtsx` sẽ thấy trỏ đến `Source/SSIS_Football_TransferMarkt/Input/pre_clubs.csv`, tệp đã có **272 mã duy nhất**. Luồng `DIM_Club` đọc, kiểm và nạp tệp đó. Slide 10 mô tả đặt bước bổ sung trong SSIS, còn khi trình bày bản đang chạy, em dùng đường dẫn tệp và số dòng để chứng minh bước bổ sung đã diễn ra trước khi nạp. **Xem** mục 1.1.3 và bảng 1.7, mục 2.3.1, 2.3.6 và slide 10.
 
 ### 4. Vì sao 25 CLB thiếu thông tin sân hoặc quy mô đội hình vẫn được nạp?
 
