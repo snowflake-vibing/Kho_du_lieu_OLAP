@@ -44,7 +44,20 @@ Xem slide 8–11 và mục 2.2–2.5 của báo cáo Word. Khi cô yêu cầu de
 
 **Nếu cô hỏi có thể demo nhanh bằng cách nào.** Em chọn một mã lượt, mở bản ghi CSV và dòng trong kho để so mã, ngày và các chỉ số. Nếu kết luận không thất thoát lượt, em nói rõ đó là 210.747 lượt đã qua bộ lọc phạm vi. **Xem** slide 11 và mục 2.5.
 
-### 8. Nếu package dừng giữa chừng, em chạy lại thế nào?
+### 8. Vì sao SSIS nạp 7.280 hồ sơ trận nhưng fact chỉ có lượt ra sân cho 6.965 trận?
+
+**Trả lời khi bảo vệ.** Dạ cô, em có hai luồng nạp. `DIM_Game` đọc `pre_games.csv` và nạp **7.280 hồ sơ trận**. `FACT_Player_Match_Perf` đọc `pre_appearances.csv` và nạp **210.747 lượt ra sân**. Khi đếm `Game_ID` duy nhất trong fact, em được **6.965 mã trận**. Nhóm em đối chiếu với `appearances.csv` gốc trong cùng phạm vi và thu được đúng 6.965 mã đó. Phần chênh 315 trận đã có từ đầu vào.
+
+`Lookup_Game` chỉ kiểm từng **lượt đang được nạp** có tìm thấy trận tương ứng trong `DIM_Game` hay không. Ví dụ, mã `4344180` có trong `pre_games.csv` nên luồng trận nạp được. Tệp `pre_appearances.csv` không có lượt nào cho mã đó, nên luồng fact không có dòng để tra. Hai luồng có thể hoàn thành với hai số đếm khác nhau.
+
+**Nếu cô hỏi 315 trận đó thuộc trường hợp nào.**
+
+- **282 trận Conference League và 4 trận Europa League thiếu chi tiết cầu thủ trong tệp nguồn.** Ví dụ chung kết `4344180` ngày 29/05/2024 đã diễn ra, Olympiacos thắng Fiorentina 1–0 sau hiệp phụ. UEFA có biên bản đội hình, còn `appearances.csv` của bộ dữ liệu nhóm dùng không có dòng cho trận này. [Biên bản trận chung kết của UEFA](https://www.uefa.com/newsfiles/uefaeuropaconferenceleague/2024/2039972_FR.pdf#page=1)
+- **29 trận Süper Lig được xử thắng 3–0.** Sau khi Hatayspor và Gaziantep FK rút lui vì động đất năm 2023, các trận còn lại của họ được ghi kết quả theo quyết định của liên đoàn. Ví dụ, Gaziantep – Galatasaray có mã `3860372` và kết quả chính thức 0–3, nên có hồ sơ trận dù không phát sinh lượt ra sân. [Quyết định của TFF](https://www.tff.org/default.aspx?ftxtID=39572&pageID=687) · [Kết quả vòng 24 Süper Lig](https://www.tff.org/Default.aspx?hafta=24&pageId=1628)
+
+Để kiểm lại, em lấy các `Game_ID` có trong `DIM_Game` mà không xuất hiện trong fact, rồi đếm theo giải. **Xem** mục 2.3.4, 2.3.6 và 2.5.
+
+### 9. Nếu package dừng giữa chừng, em chạy lại thế nào?
 
 **Trả lời khi bảo vệ.** Package đồ án nạp lại toàn bộ. Ví dụ, nếu lỗi xảy ra khi đang ghi fact, em kiểm thông báo lỗi để biết vì sao, sau đó kiểm bảng đích đã ghi được bao nhiêu dòng. Sau khi sửa nguyên nhân, em chạy lại với cùng bộ CSV và đối chiếu dữ liệu trước khi cho cube đọc. Em cần xem cấu hình giao dịch của package để biết SQL Server đã hoàn tác những bước nào.
 

@@ -1,45 +1,30 @@
 # Chương 4 — Báo biểu Power BI và Google Data Studio
 
-Dùng `power-bi/final.pbix` hoặc bản PDF xuất từ tệp đó khi đối chiếu với slide 24–29 và mục 4.1–4.2 của báo cáo Word. Các số dưới đây được kiểm lại trên `Football_Report_Data.csv`. Khi cô hỏi về một chỉ số, em nói rõ chỉ số đếm gì, tính trên những dòng nào và dùng một ví dụ để chứng minh.
+Dùng `power-bi/final.pbix` hoặc bản PDF xuất từ tệp đó khi đối chiếu với slide 24–29 và mục 4.1–4.2 của báo cáo Word. Chương này bắt đầu từ tệp CSV đã xuất `Football_Report_Data.csv`. Khi cô hỏi về một chỉ số, em nói rõ chỉ số đếm gì, tính trên những dòng nào và dùng một ví dụ để chứng minh.
 
-### 1. Vì sao nhóm em xuất CSV khi đã có kho SQL và cube? Ba báo biểu có bị trùng nhau không?
+### 1. Báo biểu nhận dữ liệu gì và ba trang trả lời những câu hỏi nào?
 
-**Trả lời khi bảo vệ.** Dạ cô, nhóm em dùng **một truy vấn SQL để xuất cùng một bản dữ liệu cho Power BI và Data Studio**. Truy vấn giữ một dòng cho mỗi lượt ra sân, rồi ghép thêm tên cầu thủ, CLB, giải, ngày và tỷ số. Em kiểm tệp xuất có 210.747 dòng và đúng 210.747 mã `Appearance_ID` khác nhau. Vì hai công cụ đọc từ cùng bản CSV, em có một mốc chung để kiểm các công thức và bộ lọc. Cube ở Chương 3 dùng để trả lời các truy vấn OLAP, còn Chương 4 dùng dữ liệu xuất từ kho để người xem tự lọc và đọc các báo biểu.
+**Trả lời khi bảo vệ.** Dạ cô, em dùng `Football_Report_Data.csv` làm nguồn chung cho Power BI và Data Studio. Đây là tệp CSV đã ghép sẵn thông tin cầu thủ, CLB, giải, thời gian và tỷ số từ kho. **Mỗi dòng vẫn là một lượt ra sân.** Từ tệp đó, em tạo chỉ số, bộ lọc và biểu đồ theo mục đích của từng trang.
 
-Ba trang trả lời ba câu hỏi. Trang **Grouping and Totals** cho em biết giải hay CLB có bao nhiêu trận, bàn và kiến tạo. Trang **Player Profiles and Participation** cho em xem ai ra sân, bao nhiêu lượt và bao nhiêu phút. Trang **Home vs Away Managers and Performance** cho em xem chênh lệch tỷ số giữa hai phía và đọc kết quả theo HLV ở mỗi phía.
+- **Grouping and Totals** cho em xem số trận, bàn, kiến tạo và tên HLV theo phạm vi đang lọc.
+- **Player Profiles and Participation** cho em xem lượt ra sân và phút thi đấu theo cầu thủ, vị trí, chân thuận và thời gian.
+- **Home vs Away Managers and Performance** cho em so bàn thắng của hai phía và xem danh sách HLV theo chỉ số ở từng phía.
 
-**Nếu cô hỏi vì sao chọn cách này thay vì kết nối trực tiếp.** Với đồ án, một bản CSV cố định giúp em tái lập đúng số đã chụp trên cả hai công cụ. Đổi lại, dữ liệu mới trong kho chỉ lên báo biểu sau khi em xuất lại và cập nhật nguồn. Với báo biểu cần cập nhật thường xuyên, em sẽ dùng một nguồn được làm mới định kỳ để tránh mỗi công cụ giữ một bản khác nhau. **Xem** mục 4.1.1, 4.2.1 và slide 24–29.
+**Nếu cô hỏi vì sao đưa cùng một tệp vào hai công cụ.** Em dùng cùng một bản CSV để có thể so kết quả khi đặt cùng bộ lọc và phép tính. Khi có bản xuất mới, em cập nhật nguồn báo biểu rồi kiểm lại các thẻ tổng hợp. **Xem** mục 4.1.1, 4.2.1 và slide 24–29.
 
-### 2. Vì sao báo biểu đếm 6.965 trận? Đổi đội nhà và đội khách có làm hai trận bị gộp không?
+### 2. Từ CSV, em tính thẻ Matches thế nào? Vì sao tổng trong Matrix có thể thấp hơn cộng theo CLB?
 
-**Trả lời khi bảo vệ.** Dạ cô, em phân biệt hai bước.
+**Trả lời khi bảo vệ.** Dạ cô, em đếm `Game_ID` khác nhau trên các dòng CSV đang được lọc. Power BI dùng `DISTINCTCOUNT(Game_ID)` và Data Studio dùng `COUNT_DISTINCT(Game_ID)`. Khi chưa lọc, cả tệp có **6.965 mã trận**. Em dùng đó làm số đối chiếu của thẻ `Matches`.
 
-1. **Từ 7.280 trận trong kho xuống 6.965 trận xuất hiện trong báo biểu.** Bảng trận có 7.280 `Game_ID` khác nhau. Trong đó, 315 trận không có lượt ra sân nào trong tệp báo biểu, gồm 282 trận UCOL, 29 trận TR1 và 4 trận EL. Vì báo biểu bắt đầu từ dữ liệu lượt ra sân, em chỉ thấy 6.965 mã trận còn lại.
-2. **Từ 210.747 dòng lượt ra sân đếm ra 6.965 trận.** Một trận có nhiều cầu thủ của cả hai đội vào sân, nên cùng một `Game_ID` xuất hiện trên nhiều dòng hợp lệ. Em dùng `DISTINCTCOUNT(Game_ID)` trong Power BI và `COUNT_DISTINCT(Game_ID)` trong Data Studio để mỗi mã chỉ được đếm một lần.
+Ví dụ trận `3836749` có 13 lượt của SC Heerenveen và 16 lượt của Sparta Rotterdam. Nếu chỉ xem trận này, thẻ đếm 1 vì 29 dòng dùng cùng mã trận. Trong Matrix, mỗi CLB hiện 1 trận, còn dòng tổng vẫn đếm lại các mã khác nhau nên là 1.
 
-| Ngày | Game_ID | Đội nhà | Đội khách | Lượt trong CSV |
-| --- | --- | --- | --- | ---: |
-| 05/08/2022 | `3836749` | SC Heerenveen | Sparta Rotterdam | 29 |
-| 15/04/2023 | `3852762` | Sparta Rotterdam | SC Heerenveen | 31 |
+**Nếu cô hỏi hai đội đổi sân ở lượt về thì sao.** Trận lượt về có mã `3852762`. Khi cả hai trận cùng nằm trong bộ lọc, em đếm 2 mã, dù tên hai đội giống nhau. Còn nếu cô hỏi vì sao số mã có lượt khác số hồ sơ trận trong kho, em giải thích ở [Chương 2 — Tích hợp dữ liệu bằng SSIS](02-tich-hop-du-lieu-ssis.md). **Xem** mục 4.1.2.2 và 4.2.2.2.
 
-Ở trận `3836749`, cả 13 lượt của Heerenveen và 16 lượt của Sparta đều giữ nguyên cùng đội nhà và đội khách trong hồ sơ trận. Trên một dòng của Sparta, `Club_ID` là Sparta, `Opponent_Club_ID` là Heerenveen và `Match_Venue` là “Sân khách”. Hai trường đội nhà và đội khách của trận vẫn giữ nguyên. Trận `3852762` diễn ra ngày khác và hai đội đổi sân. Em vẫn đếm **hai trận**, vì chúng có hai `Game_ID` khác nhau.
+### 3. Chỉ số 490 HLV lấy từ cột nào? Có phải đúng 490 người khác nhau?
 
-**Nếu cô hỏi các trận này có bị hủy hết không.** Em đã so theo mã trận và xác nhận cả 315 mã đều vắng ngay trong `appearances.csv` nguồn. Khi đối chiếu hồ sơ, em thấy hai trường hợp dưới đây.
+**Trả lời khi bảo vệ.** Em dùng trường `Coach_Name` đã có trong CSV. Trường này là tên HLV của CLB mà cầu thủ đại diện ở từng trận. Khi lên báo biểu, em bỏ tên trống và `Unknown Coach` rồi đếm tên duy nhất. Trong CSV có 58 lượt mang nhãn `Unknown Coach`. Khi chưa lọc, kết quả là **490 giá trị tên khác nhau**.
 
-- **282 trận Conference League và 4 trận Europa League thiếu chi tiết lượt ra sân trong nguồn.** Ví dụ chung kết Conference League ngày 29/05/2024 có mã `4344180` trong `games.csv`. Olympiacos thật sự thắng Fiorentina 1–0 sau hiệp phụ, và UEFA có biên bản ghi đội hình. Tệp `appearances.csv` nguồn vẫn không có dòng nào cho mã trận đó. [Biên bản trận chung kết của UEFA](https://www.uefa.com/newsfiles/uefaeuropaconferenceleague/2024/2039972_FR.pdf#page=1)
-- **29 trận Süper Lig được xử thắng 3–0 mà không thi đấu.** Đây là các trận liên quan Hatayspor và Gaziantep FK sau khi hai đội rút lui vì động đất năm 2023. Ví dụ Gaziantep – Galatasaray có mã `3860372` và kết quả chính thức 0–3. Hồ sơ trận được lưu để ghi kết quả giải đấu, còn lượt ra sân không phát sinh. [Quyết định xử thắng của TFF](https://www.tff.org/default.aspx?ftxtID=39572&pageID=687) · [Kết quả Gaziantep – Galatasaray](https://www.tff.org/Default.aspx?hafta=24&pageId=1628)
-
-Khi cô hỏi vì sao vẫn giữ trong kho, em dùng hồ sơ trận cho câu hỏi về lịch và kết quả chính thức. Với chỉ số cầu thủ, em chỉ tổng hợp từ các lượt được ghi nhận. Muốn đếm riêng số trận thi đấu thực tế, em cần phân biệt thêm trạng thái xử thắng.
-
-**Nếu cô hỏi vì sao dòng tổng trong Matrix khác cộng hai CLB.** Lọc riêng trận `3836749` thì mỗi CLB hiện 1 trận. Dòng tổng đếm tập mã trận của cả hai đội, chỉ có `3836749`, nên kết quả vẫn là 1. Số lượt của hai đội cộng được thành 29 vì mỗi lượt là một quan sát riêng. **Xem** mục 4.1.1, 4.1.2.2 và 4.2.2.2.
-
-### 3. Chỉ số 490 HLV lấy từ đâu? 490 có phải số người được xác minh không?
-
-**Trả lời khi bảo vệ.** Em lấy **tên HLV tại trận của CLB mà cầu thủ đại diện**. Trong truy vấn xuất CSV, nếu `Club_ID` của lượt khớp đội nhà thì em lấy `Home_Club_Manager_Name`. Nếu khớp đội khách thì lấy `Away_Club_Manager_Name`. Ví dụ, ở trận `3836749`, các lượt của SC Heerenveen nhận tên Kees van Wonderen, còn các lượt của Sparta Rotterdam nhận tên Maurice Steijn. Hai cột gốc có trong `games.csv` bản 679. [Tải games.csv bản 679 để kiểm tra cột L và M](https://api.kaggle.com/v1/datasets/download/davidcariboo/player-scores/games.csv?datasetVersionNumber=679)
-
-SQL bỏ khoảng trắng thừa và gán `Unknown Coach` khi thiếu tên. Tệp có 58 lượt mang giá trị này. Hai công cụ bỏ nhóm chưa biết khi đếm, rồi gộp các chuỗi tên giống nhau. Kết quả **490 là số tên HLV khác nhau quan sát được** trong các lượt, vì tệp đang dùng tên làm khóa đếm.
-
-**Nếu cô hỏi có thể gọi là 490 người không.** Em sẽ nói rõ đây là phép đếm theo tên. Hai người trùng tên sẽ được tính chung, và một người xuất hiện dưới nhiều cách viết có thể được tính nhiều lần. Muốn đếm theo danh tính, em cần mã HLV hoặc dữ liệu đối chiếu danh tính. **Xem** mục 4.1.2.2, 4.2.2.2 và truy vấn xuất CSV.
+**Nếu cô hỏi có thể gọi đó là 490 người không.** Hai người trùng tên sẽ được đếm chung, còn một người có nhiều cách viết tên có thể được đếm nhiều lần. Nếu cô muốn kiểm tên HLV gốc theo từng trận, hai cột nhà và khách nằm ở cột L và M của `games.csv`. [Tải games.csv bản 679](https://api.kaggle.com/v1/datasets/download/davidcariboo/player-scores/games.csv?datasetVersionNumber=679) **Xem** mục 4.1.2.2 và 4.2.2.2.
 
 ### 4. Thẻ 211K và biểu đồ chân thuận đang đếm chính xác điều gì?
 
@@ -51,7 +36,7 @@ Riêng nhóm hậu vệ có 43.965 lượt thuận phải, 25.426 lượt thuậ
 
 ### 5. Vì sao một cầu thủ có hai dòng trong cùng mùa? Làm sao chứng minh dữ liệu không bị nhân đôi?
 
-**Trả lời khi bảo vệ.** Bảng Player Profile của em gom lượt theo tên, **tuổi tại ngày trận** và mùa giải. SQL tính tuổi từ năm thi đấu trừ năm sinh, rồi trừ thêm 1 nếu trận diễn ra trước sinh nhật trong năm đó. Ví dụ Aaron Appindangoyé ở mùa 2022/2023 có 10 lượt, 600 phút lúc 30 tuổi và 8 lượt, 720 phút lúc 31 tuổi. Kiểm theo mã lượt cho thấy hai nhóm cộng thành **18 lượt và 1.320 phút** trong mùa.
+**Trả lời khi bảo vệ.** Bảng Player Profile của em gom lượt theo tên, **tuổi tại ngày trận** và mùa giải. Cột `Age` đã có sẵn trong CSV và thể hiện tuổi vào ngày thi đấu. Ví dụ Aaron Appindangoyé ở mùa 2022/2023 có 10 lượt, 600 phút lúc 30 tuổi và 8 lượt, 720 phút lúc 31 tuổi. Kiểm theo mã lượt cho thấy hai nhóm cộng thành **18 lượt và 1.320 phút** trong mùa.
 
 **Nếu cô muốn mỗi cầu thủ một dòng.** Khi em tổng hợp theo người và mùa, em dùng `Player_ID` để tránh gộp người trùng tên. Nếu vẫn cần cột tuổi, em phải công bố một ngày tham chiếu, chẳng hạn tuổi vào đầu mùa. Chọn tuổi làm nhóm như trong báo biểu hiện tại phù hợp khi cô muốn xem cầu thủ chơi bao nhiêu ở từng độ tuổi. **Xem** mục 4.1.3.5 và bảng 4.5.
 
@@ -67,7 +52,7 @@ Riêng nhóm hậu vệ có 43.965 lượt thuận phải, 25.426 lượt thuậ
 
 Nếu cô hỏi **trung bình mỗi trận**, em lấy đúng một cặp tỷ số cho mỗi `Game_ID` rồi chia cho **6.965 trận** có trong CSV. Khi đó phía nhà là khoảng **1,6036** và phía khách khoảng **1,2613**. Em sẽ gọi đúng tên hai phép tính để người xem hiểu mẫu số mình đang dùng.
 
-**Nếu cô hỏi sửa báo biểu thế nào.** Nếu mục tiêu là bàn theo trận, em tạo độ đo lặp qua các `Game_ID` khác nhau trong phạm vi đang lọc và lấy một tỷ số đã kiểm tra của mỗi trận trước khi tính trung bình. Nếu mục tiêu là toàn bộ 7.280 trận trong kho, em lấy số liệu cấp trận từ `DIM_Game`. **Xem** mục 4.1.4.2, 4.1.4.9 và trang 3 của `final.pdf`.
+**Nếu cô hỏi sửa báo biểu thế nào.** Nếu mục tiêu là bàn theo trận, em tạo độ đo lặp qua các `Game_ID` khác nhau trong phạm vi đang lọc và lấy một tỷ số đã kiểm tra của mỗi trận trước khi tính trung bình. **Xem** mục 4.1.4.2, 4.1.4.9 và trang 3 của `final.pdf`.
 
 ### 8. Vì sao chọn “Sân nhà” mà thẻ bàn đội khách vẫn còn số? Em đọc biểu đồ phân tán ra sao?
 
