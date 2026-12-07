@@ -10,13 +10,21 @@ Ba trang trả lời ba câu hỏi. Trang **Grouping and Totals** cho em biết 
 
 **Nếu cô hỏi vì sao chọn cách này thay vì kết nối trực tiếp.** Với đồ án, một bản CSV cố định giúp em tái lập đúng số đã chụp trên cả hai công cụ. Đổi lại, dữ liệu mới trong kho chỉ lên báo biểu sau khi em xuất lại và cập nhật nguồn. Với báo biểu cần cập nhật thường xuyên, em sẽ dùng một nguồn được làm mới định kỳ để tránh mỗi công cụ giữ một bản khác nhau. **Xem** mục 4.1.1, 4.2.1 và slide 24–29.
 
-### 2. Vì sao báo biểu có 6.965 trận trong khi kho có 7.280? Vì sao không cộng số trận của từng CLB?
+### 2. Vì sao báo biểu đếm 6.965 trận? Đổi đội nhà và đội khách có làm hai trận bị gộp không?
 
-**Trả lời khi bảo vệ.** Dạ cô, **7.280 là số hồ sơ trận trong `DIM_Game`**, còn **6.965 là số mã trận có ít nhất một lượt ra sân trong CSV**. Báo biểu xuất từ bảng lượt ra sân nên `Matches` đếm `Game_ID` duy nhất trên các dòng đang được chọn. Vì vậy, tên đầy đủ của chỉ số là “số trận có dữ liệu lượt ra sân”. Nếu cô yêu cầu số trận theo danh mục đầy đủ, em lấy từ `DIM_Game`.
+**Trả lời khi bảo vệ.** Dạ cô, em phân biệt hai bước.
 
-Ví dụ trận `3836749` có 13 lượt của SC Heerenveen và 16 lượt của Sparta Rotterdam. Nếu chỉ xem trận này, Matrix hiện một trận ở mỗi CLB, còn dòng tổng vẫn là một trận. Cả 29 lượt có cùng một `Game_ID`, nên cộng hai ô con sẽ đếm trận đó hai lần.
+1. **Từ 7.280 trận trong kho xuống 6.965 trận xuất hiện trong báo biểu.** Bảng trận có 7.280 `Game_ID` khác nhau. Trong đó, 315 trận không có lượt ra sân nào trong tệp báo biểu, gồm 282 trận UCOL, 29 trận TR1 và 4 trận EL. Vì báo biểu bắt đầu từ dữ liệu lượt ra sân, em chỉ thấy 6.965 mã trận còn lại.
+2. **Từ 210.747 dòng lượt ra sân đếm ra 6.965 trận.** Một trận có nhiều cầu thủ của cả hai đội vào sân, nên cùng một `Game_ID` xuất hiện trên nhiều dòng hợp lệ. Em dùng `DISTINCTCOUNT(Game_ID)` trong Power BI và `COUNT_DISTINCT(Game_ID)` trong Data Studio để mỗi mã chỉ được đếm một lần.
 
-**Nếu cô hỏi công thức ở hai công cụ.** Power BI dùng `DISTINCTCOUNT(Game_ID)` và Data Studio dùng `COUNT_DISTINCT(Game_ID)`. Cả hai phải đếm lại trong phạm vi lọc của từng ô. Các chỉ số ở cấp lượt như `Goals`, `Assists` và `Minutes_Played` được cộng trên các dòng. **Xem** mục 4.1.1, 4.1.2.2 và 4.2.2.2.
+| Ngày | Game_ID | Đội nhà | Đội khách | Lượt trong CSV |
+| --- | --- | --- | --- | ---: |
+| 05/08/2022 | `3836749` | SC Heerenveen | Sparta Rotterdam | 29 |
+| 15/04/2023 | `3852762` | Sparta Rotterdam | SC Heerenveen | 31 |
+
+Ở trận `3836749`, cả 13 lượt của Heerenveen và 16 lượt của Sparta đều giữ nguyên cùng đội nhà và đội khách trong hồ sơ trận. Trên một dòng của Sparta, `Club_ID` là Sparta, `Opponent_Club_ID` là Heerenveen và `Match_Venue` là “Sân khách”. Hai trường đội nhà và đội khách của trận vẫn giữ nguyên. Trận `3852762` diễn ra ngày khác và hai đội đổi sân. Em vẫn đếm **hai trận**, vì chúng có hai `Game_ID` khác nhau.
+
+**Nếu cô hỏi vì sao dòng tổng trong Matrix khác cộng hai CLB.** Lọc riêng trận `3836749` thì mỗi CLB hiện 1 trận. Dòng tổng đếm tập mã trận của cả hai đội, chỉ có `3836749`, nên kết quả vẫn là 1. Số lượt của hai đội cộng được thành 29 vì mỗi lượt là một quan sát riêng. **Xem** mục 4.1.1, 4.1.2.2 và 4.2.2.2.
 
 ### 3. Chỉ số 490 HLV lấy từ đâu? 490 có phải số người được xác minh không?
 
