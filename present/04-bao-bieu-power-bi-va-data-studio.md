@@ -24,6 +24,13 @@ Ba trang trả lời ba câu hỏi. Trang **Grouping and Totals** cho em biết 
 
 Ở trận `3836749`, cả 13 lượt của Heerenveen và 16 lượt của Sparta đều giữ nguyên cùng đội nhà và đội khách trong hồ sơ trận. Trên một dòng của Sparta, `Club_ID` là Sparta, `Opponent_Club_ID` là Heerenveen và `Match_Venue` là “Sân khách”. Hai trường đội nhà và đội khách của trận vẫn giữ nguyên. Trận `3852762` diễn ra ngày khác và hai đội đổi sân. Em vẫn đếm **hai trận**, vì chúng có hai `Game_ID` khác nhau.
 
+**Nếu cô hỏi các trận này có bị hủy hết không.** Em đã so theo mã trận và xác nhận cả 315 mã đều vắng ngay trong `appearances.csv` nguồn. Khi đối chiếu hồ sơ, em thấy hai trường hợp dưới đây.
+
+- **282 trận Conference League và 4 trận Europa League thiếu chi tiết lượt ra sân trong nguồn.** Ví dụ chung kết Conference League ngày 29/05/2024 có mã `4344180` trong `games.csv`. Olympiacos thật sự thắng Fiorentina 1–0 sau hiệp phụ, và UEFA có biên bản ghi đội hình. Tệp `appearances.csv` nguồn vẫn không có dòng nào cho mã trận đó. [Biên bản trận chung kết của UEFA](https://www.uefa.com/newsfiles/uefaeuropaconferenceleague/2024/2039972_FR.pdf#page=1)
+- **29 trận Süper Lig được xử thắng 3–0 mà không thi đấu.** Đây là các trận liên quan Hatayspor và Gaziantep FK sau khi hai đội rút lui vì động đất năm 2023. Ví dụ Gaziantep – Galatasaray có mã `3860372` và kết quả chính thức 0–3. Hồ sơ trận được lưu để ghi kết quả giải đấu, còn lượt ra sân không phát sinh. [Quyết định xử thắng của TFF](https://www.tff.org/default.aspx?ftxtID=39572&pageID=687) · [Kết quả Gaziantep – Galatasaray](https://www.tff.org/Default.aspx?hafta=24&pageId=1628)
+
+Khi cô hỏi vì sao vẫn giữ trong kho, em dùng hồ sơ trận cho câu hỏi về lịch và kết quả chính thức. Với chỉ số cầu thủ, em chỉ tổng hợp từ các lượt được ghi nhận. Muốn đếm riêng số trận thi đấu thực tế, em cần phân biệt thêm trạng thái xử thắng.
+
 **Nếu cô hỏi vì sao dòng tổng trong Matrix khác cộng hai CLB.** Lọc riêng trận `3836749` thì mỗi CLB hiện 1 trận. Dòng tổng đếm tập mã trận của cả hai đội, chỉ có `3836749`, nên kết quả vẫn là 1. Số lượt của hai đội cộng được thành 29 vì mỗi lượt là một quan sát riêng. **Xem** mục 4.1.1, 4.1.2.2 và 4.2.2.2.
 
 ### 3. Chỉ số 490 HLV lấy từ đâu? 490 có phải số người được xác minh không?
