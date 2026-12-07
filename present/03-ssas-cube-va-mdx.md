@@ -1,117 +1,117 @@
 # Chương 3 — SSAS Cube và truy vấn MDX
 
-Ôn theo slide 12–23 và mục 3.2–3.7 của báo cáo Word. Khi trả lời một truy vấn, nêu bộ lọc, cấp dữ liệu, phép tính và một dòng dùng để đối soát. Báo cáo dẫn bộ MDX tại commit `72ce524`.
+Xem slide 12–23 và mục 3.2–3.7 trong báo cáo Word. Khi được hỏi về một truy vấn, nói trước truy vấn đang lấy những dòng nào và đếm cái gì. Sau đó dùng một dòng kết quả để giải thích công thức. Báo cáo dẫn bộ MDX tại commit `72ce524`.
 
-### 1. Tại sao cube cần hai measure group?
+### 1. Vì sao cube cần hai nhóm độ đo?
 
-**Trả lời miệng.** `DIM Game` đếm mỗi mã trận một lần bằng `Official Match Count`, tổng 7.280 trận. `FACT Player Match Perf` đếm 210.747 lượt và cộng phút, bàn, kiến tạo, thẻ. Dùng fact để đếm trận sẽ chỉ đếm được những trận có lượt ra sân.
+**Trả lời khi bảo vệ.** Nhóm `DIM Game` có một dòng mỗi trận, dùng để đếm **7.280 trận**. Nhóm `FACT Player Match Perf` có một dòng mỗi cầu thủ ra sân trong một trận, dùng để đếm **210.747 lượt** và cộng bàn, phút, kiến tạo, thẻ. Ví dụ, một trận có 30 lượt ra sân vẫn chỉ đóng góp một trận vào `Official Match Count`.
 
-**Nếu bị vặn.** Chọn UCOL để demo. Có 282 trận chính thức, 141 mỗi mùa, và không có dòng lượt ra sân cho giải này. Ô trống ở nhóm lượt ra sân thể hiện thiếu dữ liệu chi tiết. **Mở:** mục 3.5.1, 3.6 và slide 13–14.
+**Nếu được hỏi tiếp.** Lọc UCOL để thấy vì sao cần hai nhóm. Kho có 282 trận UCOL, mỗi mùa 141 trận, nhưng không có lượt ra sân tương ứng. Nhóm cấp trận vẫn đếm được 282, còn nhóm cấp lượt không cho biết cầu thủ thi đấu bao nhiêu phút ở giải đó. **Xem** mục 3.5.1, 3.6 và slide 13–14.
 
-### 2. Vì sao có bốn vai trò CLB? Điều gì xảy ra nếu lọc một chiều không nối với measure group?
+### 2. Tại sao có bốn vai trò CLB? Nếu chọn chiều không nối với nhóm độ đo thì sao?
 
-**Trả lời miệng.** Cùng định nghĩa chiều CLB được dùng với bốn vai trò. `DIM Club` và `Opponent Club` mô tả đội của cầu thủ và đối thủ trong lượt ra sân. `Home Club` và `Away Club` dùng mã đội nhà/khách ở cấp trận. Chọn vai trò tùy câu hỏi.
+**Trả lời khi bảo vệ.** Cùng danh mục CLB được dùng theo bốn cách. Ở cấp lượt, `DIM Club` là đội của cầu thủ, `Opponent Club` là đội đối thủ. Ở cấp trận, `Home Club` và `Away Club` xác định đội nhà và đội khách. Chọn nhầm vai trò có thể đổi đội được tính.
 
-**Nếu bị vặn.** Theo bảng 3.3, `DIM Player` thuộc nhóm lượt ra sân. Kéo Player vào cùng `Official Match Count` chưa tạo ra phép đếm trận của cầu thủ. Chiều không liên quan có thể bị bỏ qua và hiển thị giá trị lặp theo cấu hình cube. Muốn đếm trận cầu thủ thật sự xuất hiện, lấy tập `Game_ID` có fact trong ngữ cảnh cầu thủ. **Mở:** Dimension Usage, mục 3.5.2.
+**Nếu được hỏi tiếp.** `DIM Player` nối với nhóm lượt ra sân. Nếu kéo cầu thủ cạnh `Official Match Count`, cube có thể lặp số trận chung theo cấu hình chiều không liên quan. Muốn biết một cầu thủ thật sự ra sân bao nhiêu trận, đếm các `Game_ID` khác nhau trong các lượt của chính cầu thủ đó. **Xem** tab Dimension Usage và mục 3.5.2.
 
 ### 3. Vì sao quý và tháng cần khóa ghép? Deploy xong đã có số mới chưa?
 
-**Trả lời miệng.** Quý có khóa `(Year, Quarter)`, tháng có khóa `(Year, Quarter, Month)`. Nhãn Q1 có thể lặp, nhưng khóa vẫn giữ riêng Q1 của từng năm. Deploy đưa định nghĩa cube lên server. Process đọc dữ liệu kho vào phân vùng MOLAP của từng measure group.
+**Trả lời khi bảo vệ.** Quý 1/2023 và quý 1/2024 đều có thể hiện nhãn Q1. Khóa `(Year, Quarter)` giữ hai quý thành hai thành viên riêng, tương tự khóa `(Year, Quarter, Month)` cho tháng. Deploy đưa định nghĩa cube lên máy chủ. Process đọc dữ liệu kho và cập nhật các phân vùng MOLAP dùng để truy vấn.
 
-**Nếu bị vặn.** Khi SQL mới và cube cũ lệch, xác nhận instance và cơ sở dữ liệu nguồn, phiên bản xử lý các chiều và phân vùng, rồi kiểm số theo mùa. Mốc bàn theo hai mùa là 9.563 và 9.610. **Mở:** mục 3.4.1, 3.5.4 và 3.6.
+**Nếu được hỏi tiếp.** Khi SQL đã mới nhưng cube còn số cũ, kiểm tra cube trỏ đến cơ sở dữ liệu nào và nhóm độ đo đã được xử lý lại chưa. Sau đó so một vài tổng theo mùa. Hai mốc bàn thắng trong báo cáo là 9.563 và 9.610. **Xem** mục 3.4.1, 3.5.4 và 3.6.
 
-### 4. Ba màn hình Cube Browser, Excel và MDX khớp nhau đã kiểm chứng kết quả chưa?
+### 4. Cube Browser, Excel và MDX cho cùng số thì đã đủ kiểm chứng chưa?
 
-**Trả lời miệng.** Browser và PivotTable dùng để kiểm tra trường, bộ lọc, bố cục và cách đọc kết quả. Tùy câu, Pivot có thể dùng kết nối cube hoặc bảng đã xuất từ MDX. Để đối chứng công thức và số liệu, chạy T-SQL trên Database Engine với cùng dữ liệu và đúng cấp tổng hợp.
+**Trả lời khi bảo vệ.** Số khớp cho thấy các màn hình đang đọc hoặc trình bày nhất quán ở lát cắt đã kiểm tra. Vì Excel và Browser có thể cùng lấy từ một cube, nhóm cần thêm một truy vấn T-SQL trên kho để đối chứng phép tính.
 
-**Nếu bị vặn.** So khóa từng dòng, số dòng, phép xử lý `NULL`, quy tắc hòa hạng và giá trị trước làm tròn. Ba giao diện có thể dùng chung một kết quả. Tuyên bố “khớp” nên gắn với các lát cắt đã đối soát. **Mở:** mục 3.6–3.7 và slide tổng kết 35.
+**Nếu được hỏi tiếp.** Đặt cùng bộ lọc và cùng cấp dữ liệu ở hai bên. Kiểm số dòng, khóa từng dòng và giá trị chưa làm tròn, nhất là ở ranh giới Top N hoặc khi mẫu số bằng 0. Cách này giúp phát hiện cả trường hợp tổng đúng nhưng một nhóm nhỏ bị tính sai. **Xem** mục 3.6–3.7 và slide 35.
 
-### 5. Q01 — Hai cầu thủ trùng tên hoặc bằng bàn ở hạng 10 thì sao?
+### 5. Q01 — Hai cầu thủ trùng tên hoặc cùng số bàn ở hạng 10 thì sao?
 
-**Trả lời miệng.** Áp lát cắt GB1 và mùa 2023/2024, `TOPCOUNT` trên thành viên `Player_ID` theo Goals rồi hiện tên. Haaland dẫn đầu với 27 bàn, Palmer 22 và Isak 21.
+**Trả lời khi bảo vệ.** Nhóm lọc Ngoại Hạng Anh (`GB1`) trong mùa 2023/2024 rồi xếp bàn thắng bằng `TOPCOUNT` trên `Player_ID`. Mã giữ hai cầu thủ trùng tên thành hai người riêng biệt. Tên chỉ dùng để đọc kết quả. Trong lát cắt này, Haaland dẫn đầu với 27 bàn, Palmer 22 và Isak 21.
 
-**Nếu bị vặn.** Trùng tên xử lý bằng khóa. Khi bằng bàn qua ranh giới Top 10, xếp thêm theo mã để giữ đúng 10 người và tái lập kết quả, hoặc dùng đồng hạng nếu đề yêu cầu giữ tất cả người bằng điểm. Thống nhất cùng quy tắc trong MDX và SQL. **Mở:** slide 15, mục 3.7.1.
+**Nếu được hỏi tiếp.** Hai người bằng bàn ở ranh giới hạng 10 là vấn đề khác với trùng tên. Nếu yêu cầu đúng 10 người, cần thống nhất quy tắc phụ để xếp hạng, chẳng hạn theo mã cầu thủ. Nếu muốn giữ người đồng hạng thì số dòng có thể vượt 10. MDX và SQL đối chứng phải dùng cùng quy tắc. **Xem** slide 15 và mục 3.7.1.
 
-### 6. Q02 — Tại sao lấy Top 10 theo cả năm trước khi mở xuống quý?
+### 6. Q02 — Vì sao cố định Top 10 theo cả năm rồi mới xem từng quý?
 
-**Trả lời miệng.** Câu hỏi theo dõi cùng 10 CLB dẫn đầu năm dương lịch 2023. Q02 trình bày 10 dòng tổng năm và 40 dòng quý. Manchester City có 129 bàn, theo quý là 30 → 37 → 20 → 42.
+**Trả lời khi bảo vệ.** Câu Q02 hỏi 10 CLB ghi nhiều bàn nhất trong cả năm 2023 thay đổi thế nào qua các quý. Nhóm chọn danh sách một lần theo tổng năm, rồi tra bốn quý cho từng CLB. Vì vậy kết quả có 10 dòng tổng năm và 40 dòng quý. Manchester City ghi 129 bàn, lần lượt là 30, 37, 20 và 42 bàn qua bốn quý.
 
-**Nếu bị vặn.** Nếu chọn Top 10 lại trong từng quý, thành phần CLB có thể đổi, khiến phép so chuỗi của một CLB mất ý nghĩa. QoQ dùng quý liền trước làm mẫu số, ví dụ Q3 của Man City là `(20 − 37) / 37 ≈ −45,95%`. **Mở:** slide 15, mục 3.7.2.
+**Nếu được hỏi tiếp.** Nếu chọn lại Top 10 từng quý, CLB có thể xuất hiện ở quý này và biến mất ở quý sau dù vẫn ghi bàn. Với danh sách cố định, có thể tính tăng trưởng của chính CLB. Chẳng hạn Q3 của Man City thay đổi `(20 − 37) / 37 ≈ −45,95%` so với Q2. **Xem** slide 15 và mục 3.7.2.
 
-### 7. Q03 — Vì sao 20 đóng góp bị loại và 99 người vượt ngưỡng nói lên điều gì?
+### 7. Q03 — Vì sao người có đúng 20 đóng góp bị loại? Kết quả nói lên điều gì?
 
-**Trả lời miệng.** Yêu cầu là `Goals + Assists > 20` trong mùa 2023/2024. Kết quả có 99 cầu thủ. Harry Kane dẫn đầu 56 đóng góp, gồm 44 bàn và 12 kiến tạo.
+**Trả lời khi bảo vệ.** Điều kiện đề bài là `Goals + Assists > 20` trong mùa 2023/2024, nên bắt đầu nhận từ 21. Có 99 cầu thủ đạt điều kiện. Harry Kane đứng đầu với 56 đóng góp, gồm 44 bàn và 12 kiến tạo.
 
-**Nếu bị vặn.** Đây là tổng sản lượng. Người chơi nhiều phút có nhiều cơ hội tích lũy. Nếu hỏi hiệu suất, bổ sung `90 × (Goals + Assists) / Minutes Played` và ngưỡng phút tối thiểu. **Mở:** slide 15, mục 3.7.3.
+**Nếu được hỏi tiếp.** Chỉ số này cho biết đóng góp tích lũy. Một cầu thủ đá nhiều phút có thêm cơ hội nâng tổng. Muốn so tốc độ đóng góp, có thể tính `90 × (Goals + Assists) / Minutes Played` và yêu cầu một số phút tối thiểu để tránh xếp hạng cao vì mẫu quá nhỏ. **Xem** slide 15 và mục 3.7.3.
 
-### 8. Q04 — Lợi thế sân nhà 26,31% và STDEV 5,82% có phải cùng một phép tính?
+### 8. Q04 — Lợi thế sân nhà 26,31% và STDEV 5,82% khác nhau thế nào?
 
-**Trả lời miệng.** Với nhóm giải VĐQG, lợi thế là `(9.961 − 7.886) / 7.886 ≈ 26,31%`. Tỷ lệ cấp cha tính từ hai tổng. STDEV 5,82% là độ lệch chuẩn mẫu của các tỷ lệ lợi thế ở giải con đủ điều kiện, thể hiện mức phân tán. Phút trung bình dùng tổng phút chia tổng lượt.
+**Trả lời khi bảo vệ.** Ở nhóm giải VĐQG, đội nhà có 9.961 bàn và đội khách có 7.886 bàn. Lấy chênh lệch chia cho bàn sân khách được `(9.961 − 7.886) / 7.886 ≈ 26,31%`. STDEV 5,82% cho biết các tỷ lệ lợi thế của từng giải con phân tán ra sao. Phút trung bình là tổng phút chia số lượt.
 
-**Nếu bị vặn.** Để trống tỷ lệ khi mẫu số bằng 0. STDEV cũng để trống khi không đủ hai giải con. So sánh mô tả này chưa kiểm soát khác biệt đội, đối thủ và lịch thi đấu. **Mở:** slide 16, mục 3.7.4.
+**Nếu được hỏi tiếp.** Tỷ lệ của cả nhóm lấy từ tổng bàn nhà và khách. STDEV lấy từ các tỷ lệ riêng của những giải đủ điều kiện. Nếu bàn sân khách bằng 0 thì tỷ lệ để trống, và nếu có dưới hai giải con đủ điều kiện thì STDEV cũng để trống. Các số này mô tả lát cắt hiện tại, chưa cô lập tác động của sân nhà. **Xem** slide 16 và mục 3.7.4.
 
-### 9. Q05 — Chân thuận phải ghi nhiều bàn hơn có phải đá chân phải hiệu quả hơn?
+### 9. Q05 — Nhóm thuận chân phải ghi nhiều bàn hơn có nghĩa dứt điểm bằng chân phải hiệu quả hơn?
 
-**Trả lời miệng.** Ma trận là tổng bàn theo `Foot` trong hồ sơ cầu thủ và năm `Sub_Position` tấn công. Centre-Forward ghi 5.457 bàn ở nhóm thuận chân phải, 1.114 trái và 273 hai chân. Dữ liệu câu này chưa cho biết chân dùng để dứt điểm từng bàn.
+**Trả lời khi bảo vệ.** `Foot` cho biết chân thuận trong hồ sơ cầu thủ. Ví dụ ở vị trí Centre-Forward, nhóm thuận chân phải ghi 5.457 bàn, chân trái 1.114 và thuận cả hai chân 273. Đó là tổng bàn của từng nhóm người. Tệp này chưa ghi cầu thủ dùng chân nào để ghi từng bàn.
 
-**Nếu bị vặn.** Muốn so hiệu suất, thêm số phút hoặc cơ hội dứt điểm theo nhóm, kiểm độ phủ chân thuận và giữ cùng vị trí. Kiểm tra thứ tự chú giải trước khi đọc một cặp số như Right Winger. **Mở:** slide 16, mục 3.7.5.
+**Nếu được hỏi tiếp.** Số bàn còn phụ thuộc nhóm có bao nhiêu cầu thủ và thi đấu bao nhiêu phút. Muốn so về hiệu suất, giữ cùng vị trí, kiểm tra số người thiếu thông tin chân thuận và thêm mẫu số như bàn trên 90 phút hoặc bàn trên số cú sút, nếu có dữ liệu sút. **Xem** slide 16 và mục 3.7.5.
 
-### 10. Q06 — Chiều cao trung bình phải tính theo cầu thủ hay lượt ra sân?
+### 10. Q06 — Chiều cao trung bình tính theo cầu thủ hay lượt ra sân?
 
-**Trả lời miệng.** Chiều cao lấy mỗi cầu thủ hợp lệ một lần. `EXISTING` áp ngữ cảnh nhóm lên tập cầu thủ có chiều cao hợp lệ. Các chỉ số bàn và thẻ tính theo fact. Kết quả thủ môn có chiều cao trung bình 190,53 cm trên 539 cầu thủ hợp lệ.
+**Trả lời khi bảo vệ.** Nhóm tính mỗi cầu thủ có chiều cao hợp lệ một lần. Ví dụ 539 thủ môn hợp lệ cao trung bình 190,53 cm. Phần bàn và thẻ lại cộng trên các lượt ra sân. Vì thế số người trong phép tính chiều cao có mẫu số riêng.
 
-**Nếu bị vặn.** Trung bình chiều cao sau khi nối fact sẽ tăng trọng số cho người đá nhiều trận. Có thể kiểm SQL bằng cách lấy một dòng trên `Player_ID` trước khi tính AVG. Mẫu số chiều cao và phạm vi cộng bàn, thẻ cần được nêu riêng. **Mở:** slide 16, mục 3.7.6.
+**Nếu được hỏi tiếp.** Nếu nối cùng cầu thủ vào 30 lượt rồi để phần mềm tính trung bình từng dòng, chiều cao của người đó sẽ xuất hiện 30 lần. Để kiểm chứng bằng SQL, lấy một dòng theo `Player_ID` trong nhóm cần xem rồi mới dùng `AVG`. Trong MDX, `EXISTING` áp ngữ cảnh hiện tại lên tập cầu thủ có chiều cao hợp lệ. **Xem** slide 16 và mục 3.7.6.
 
-### 11. Q07 — Vì sao mẫu số Pareto là 2.233 bàn khi tổng là 2.236?
+### 11. Q07 — Vì sao Pareto chia cho 2.233 bàn khi tổng lát cắt là 2.236?
 
-**Trả lời miệng.** Lát cắt là các giải có quốc gia đăng cai `England`. Pareto xếp hạng theo quốc tịch cầu thủ và chỉ tính mẫu số của quốc tịch hợp lệ. Hạng 17 tích lũy 78,86%. Thêm Ghana ở hạng 18 thành 1.796/2.233 bàn, tức 80,43%.
+**Trả lời khi bảo vệ.** Truy vấn lọc các giải có quốc gia đăng cai là `England`, rồi xếp các nhóm quốc tịch cầu thủ theo bàn thắng. Tỷ trọng được tính trên 2.233 bàn có quốc tịch hợp lệ. Sau 17 nhóm mới đạt 78,86%. Thêm Ghana ở hạng 18 thì tích lũy 1.796 bàn, tương ứng 80,43%.
 
-**Nếu bị vặn.** `TOPPERCENT` chọn theo tỷ trọng bàn thắng tích lũy. Nếu đổi điều kiện quốc tịch hoặc đưa ba bàn thiếu nhãn vào mẫu số, phải tính lại cả tỷ trọng riêng lẫn tích lũy. **Mở:** slide 17, mục 3.7.7.
+**Nếu được hỏi tiếp.** Ba bàn còn lại thuộc dòng thiếu nhãn quốc tịch hợp lệ. `TOPPERCENT` chọn đủ nhóm để đạt ngưỡng theo phần đóng góp bàn. Nếu xử lý ba bàn đó bằng một nhóm riêng, phải tính lại mẫu số và tỷ trọng trước khi xác định ranh giới 80%. **Xem** slide 17 và mục 3.7.7.
 
-### 12. Q08 — Ít phút nhất có đồng nghĩa số phút mỗi bàn thấp nhất?
+### 12. Q08 — Cầu thủ đá ít phút nhất có phải là người ghi bàn nhanh nhất?
 
-**Trả lời miệng.** Đề lọc cầu thủ có ít nhất 15 bàn rồi lấy 15 người có tổng phút thấp nhất bằng `BOTTOMCOUNT`. Phút mỗi bàn là cột diễn giải. Igor Thiago ít phút nhất với 1.847 phút, còn Michy Batshuayi đạt 86,2 phút/bàn và có hiệu suất cao nhất trong nhóm 15.
+**Trả lời khi bảo vệ.** Q08 lọc những người có ít nhất 15 bàn, rồi dùng `BOTTOMCOUNT` lấy 15 người có **tổng phút thi đấu thấp nhất**. Igor Thiago đứng đầu tiêu chí tổng phút với 1.847 phút. Michy Batshuayi đạt 86,2 phút/bàn, thấp nhất trong nhóm 15 được chọn.
 
-**Nếu bị vặn.** Muốn xếp Top 15 theo hiệu suất phải đổi biểu thức xếp hạng sang `Minutes Played / Goals`. Xếp trên giá trị đủ độ chính xác và chỉ làm tròn khi hiển thị. **Mở:** slide 18, mục 3.7.8.
+**Nếu được hỏi tiếp.** Một bảng xếp theo hiệu suất phải dùng `Minutes Played / Goals` làm điều kiện xếp hạng và quy định ngưỡng bàn tối thiểu. Giữ đủ độ chính xác lúc xếp hạng, làm tròn sau khi đã chọn xong các dòng. **Xem** slide 18 và mục 3.7.8.
 
-### 13. Q09 — Vì sao dùng giao hai Top 30 và mẫu số nào để tính bàn mỗi trận?
+### 13. Q09 — Vì sao lấy giao hai Top 30? Tính bàn mỗi trận bằng cách nào?
 
-**Trả lời miệng.** Một CLB được giữ khi đứng trong Top 30 theo tổng bàn của cả nhóm ngày thường lẫn nhóm cuối tuần. `INTERSECT` cho 16 CLB. Mẫu số là số `Game_ID` khác nhau có lượt ra sân trong ngữ cảnh CLB và loại ngày. Arsenal có 65/34 ≈ 1,91 bàn/trận vào ngày thường và 134/60 ≈ 2,23 vào cuối tuần.
+**Trả lời khi bảo vệ.** Nhóm xếp CLB theo tổng bàn vào ngày thường và cuối tuần, mỗi bảng lấy Top 30. `INTERSECT` giữ 16 CLB xuất hiện ở cả hai bảng. Với Arsenal, ngày thường có 65 bàn trong 34 trận có lượt ra sân, khoảng 1,91 bàn/trận. Cuối tuần có 134 bàn trong 60 trận, khoảng 2,23 bàn/trận.
 
-**Nếu bị vặn.** Chênh lệch quan sát được còn chịu ảnh hưởng của đối thủ, giải đấu và cách xếp lịch. Mẫu 16 đội đã được chọn theo tổng bàn, nên kết quả chỉ mô tả nhóm giao. **Mở:** slide 17, mục 3.7.9.
+**Nếu được hỏi tiếp.** Mẫu số là số `Game_ID` duy nhất có lượt của CLB ở nhóm ngày tương ứng. Chênh lệch có thể liên quan đến đối thủ, loại giải và lịch đấu. Các số trên mô tả CLB lọt vào cả hai bảng xếp hạng. **Xem** slide 17 và mục 3.7.9.
 
-### 14. Q10 — Khác gì Q02? Vì sao ô tăng trưởng Q1 lại trống?
+### 14. Q10 — Khác Q02 ở đâu? Tại sao tăng trưởng Q1 trống?
 
-**Trả lời miệng.** Hai câu giữ cùng Top 10 CLB tính theo năm 2023. Q02 có dòng tổng năm và các dòng quý, còn Q10 bố trí bốn quý thành nhóm cột, mỗi CLB một dòng. Q10 chỉ đối chiếu với quý trước trong cùng năm. Vì vậy Q1 để trống, cả khi có dữ liệu Q4/2022.
+**Trả lời khi bảo vệ.** Cả hai câu dùng cùng tiêu chí Top 10 CLB theo tổng năm 2023. Q02 hiển thị tổng năm và các quý trên các dòng. Q10 trình bày mỗi CLB một dòng, bốn quý nằm trên các nhóm cột. Q10 so với quý trước **trong cùng năm**, nên Q1 để trống.
 
-**Nếu bị vặn.** Nếu quý trước thiếu hoặc bằng 0 thì tỷ lệ cũng để trống. Với Man City, Q4 tăng `(42 − 20) / 20 = 110%`. Khi hai CLB bằng tổng bàn, báo cáo dùng `Club_ID` để phân định thứ tự. **Mở:** slide 19, mục 3.7.10.
+**Nếu được hỏi tiếp.** Trường hợp quý trước thiếu hoặc ghi 0 bàn cũng để trống vì mẫu số chưa dùng được. Man City có 20 bàn ở Q3 và 42 bàn ở Q4, nên Q4 tăng `(42 − 20) / 20 = 110%`. Khi tổng bàn năm bằng nhau, xem quy tắc xếp hạng phụ theo `Club_ID` trong mã MDX. **Xem** slide 19 và mục 3.7.10.
 
-### 15. Q11 — Tại sao tra theo sân thi đấu thực tế và vì sao dùng tỷ số chính thức?
+### 15. Q11 — Vì sao lấy sân thi đấu thực tế và tỷ số chính thức?
 
-**Trả lời miệng.** Câu hỏi về trận diễn ra ở sân từ 60.000 chỗ. Nhóm nối `DIM_Game.Stadium` với tên sân ở hồ sơ CLB, lấy sức chứa lớn nhất khi có nhiều hồ sơ cùng tên, đếm từng `Game_ID` và cộng bàn chính thức của cả hai đội. Slide ghi 20 sân, 27 tổ hợp sân–CLB chủ nhà, 904 trận và 2.830 bàn.
+**Trả lời khi bảo vệ.** Đội chủ nhà có thể chơi ở sân khác sân đăng ký. Nhóm lấy `DIM_Game.Stadium` để xác định sân của trận, rồi tra tên sân trong hồ sơ CLB. Nếu nhiều hồ sơ ghi cùng tên sân, câu truy vấn lấy sức chứa lớn nhất. Sau khi giữ sân từ 60.000 chỗ, mỗi trận được đếm một lần và cộng tỷ số chính thức của cả hai đội. Slide ghi 20 sân, 27 cặp sân–CLB chủ nhà, 904 trận và 2.830 bàn.
 
-**Nếu bị vặn.** Đội chủ nhà có thể dùng sân khác và nhiều CLB có thể chung một sân. Phép ghép theo tên có thể bỏ sót bí danh hoặc ghép nhầm tên giống nhau. Đối chiếu các sân không ghép được và nêu giới hạn của việc lấy sức chứa từ hồ sơ hiện có. **Mở:** slide 17, mục 3.7.11.
+**Nếu được hỏi tiếp.** Ghép theo tên có thể bỏ sót tên viết khác nhau hoặc ghép nhầm hai sân có tên giống nhau. Kiểm tra danh sách sân không ghép được và cách xử lý sức chứa trước khi kết luận về độ phủ. **Xem** slide 17 và mục 3.7.11.
 
-### 16. Q12 — Nếu hai tháng bằng thẻ thì chọn tháng nào? Trung bình trượt có phải luôn chia 3?
+### 16. Q12 — Tên HLV lấy từ đâu? Nếu hai tháng bằng thẻ thì chọn tháng nào?
 
-**Trả lời miệng.** Lọc GB1, sân nhà, năm 2023 và HLV hợp lệ. Với mỗi cặp CLB–HLV, chọn tháng có nhiều thẻ vàng nhất. Điểm `Yellow Cards × 12 − Month` ưu tiên tháng sớm hơn khi hòa. `AVG(LASTPERIODS(3, …))` lấy tháng hiện tại và tối đa hai tháng trước, bỏ qua ô trống. Cửa sổ có thể lùi sang cuối 2022.
+**Trả lời khi bảo vệ.** Q12 dùng `home_club_manager_name` trong `games.csv` để biết HLV đội nhà tại từng trận. Cột này và `away_club_manager_name` có sẵn ở cột L và M trong bản Kaggle 679, sau đó được nạp vào `DIM_Game`. Truy vấn lọc sân nhà, Ngoại Hạng Anh và năm 2023, rồi tìm tháng có nhiều thẻ vàng nhất của từng cặp CLB–HLV. Nếu bằng số thẻ, chọn tháng sớm hơn. [Tải đúng tệp games.csv bản 679](https://api.kaggle.com/v1/datasets/download/davidcariboo/player-scores/games.csv?datasetVersionNumber=679)
 
-**Nếu bị vặn.** Phân biệt trung bình tổng thẻ theo tháng với số thẻ mỗi trận. Nếu yêu cầu đúng ba tháng lịch kể cả tháng không có quan sát, phải quy định khi nào điền 0 và dùng lịch liên tục. Mở dòng Aston Villa – Unai Emery với 13 thẻ vàng tháng 12 để giải thích. **Mở:** slide 20, mục 3.7.12.
+**Nếu được hỏi tiếp.** Trung bình trượt là trung bình tổng thẻ của tháng đang xét và tối đa hai tháng trước. `AVG(LASTPERIODS(3, …))` bỏ qua ô trống, nên mẫu số có thể dưới 3 và cửa sổ đầu năm có thể lùi sang 2022. Số thẻ mỗi trận sử dụng mẫu số là số trận có lượt ra sân. Có thể mở dòng Aston Villa – Unai Emery, 13 thẻ vàng tháng 12, để minh họa. **Xem** slide 20 và mục 3.7.12.
 
-### 17. Q13 — Đội hình 45 người mà báo cáo đếm 54 cầu thủ đã thi đấu có sai không?
+### 17. Q13 — Vì sao đội hình 45 người mà có 54 cầu thủ từng thi đấu?
 
-**Trả lời miệng.** `Squad_Size` là thuộc tính hồ sơ CLB. `Active Players Count` đếm `Player_ID` duy nhất có lượt ra sân trong phạm vi hai mùa. Basaksehir có 45 người theo hồ sơ, 54 cầu thủ duy nhất xuất hiện và 1.122 lượt ra sân.
+**Trả lời khi bảo vệ.** `Squad_Size` mô tả quy mô trong hồ sơ của CLB. `Active Players Count` đếm từng `Player_ID` có lượt ra sân trong hai mùa. Basaksehir có quy mô hồ sơ 45, với 54 cầu thủ từng thi đấu và 1.122 lượt. Nếu có người đến và người rời đi, danh sách tích lũy hai mùa có thể dài hơn đội hình tại một thời điểm.
 
-**Nếu bị vặn.** Chuyển nhượng và thay đổi đội hình có thể làm tổng số người từng ra sân vượt quy mô tại một thời điểm. Muốn kiểm trực tiếp một đội hình cụ thể, cần hồ sơ đăng ký theo mùa hoặc ngày hiệu lực. **Mở:** slide 21, mục 3.7.13.
+**Nếu được hỏi tiếp.** Muốn so đúng đội hình của một mùa hoặc một ngày, cần lịch sử đăng ký tại mốc đó. Trong Q13, tiêu chí xếp hạng vẫn là `Squad_Size` của CLB có dữ liệu hợp lệ, còn số người từng ra sân là cột giải thích. **Xem** slide 21 và mục 3.7.13.
 
-### 18. Q14 — Có thể thay `Goals` bằng `Home_Club_Goals + Away_Club_Goals` không?
+### 18. Q14 — Vì sao xếp trận theo bàn ở bảng fact, trong khi Q11 dùng tỷ số chính thức?
 
-**Trả lời miệng.** Q14 xếp trận theo số bàn ghi nhận ở fact lượt ra sân, với mã trận và vòng. Slide cho ba trận dẫn đầu cùng 10 bàn. Tổng tỷ số ở `DIM_Game` là đại lượng chính thức mà Q11 dùng.
+**Trả lời khi bảo vệ.** Q14 hỏi trận nào có nhiều bàn ghi nhận trong các lượt ra sân, nên cộng `Goals` theo `Game_ID`. Cả ba trận dẫn đầu đều có 10 bàn theo cách này. Q11 hỏi tỷ số thi đấu của các trận ở sân lớn, nên lấy hai cột tỷ số trong `DIM_Game`.
 
-**Nếu bị vặn.** Tỷ số và tổng bàn gán cho cầu thủ có thể khác do phản lưới, thiếu lượt ra sân hoặc quy ước xử lý luân lưu. Muốn phân tích chênh lệch, gom fact theo trận rồi ghép với `DIM_Game` để đối soát theo `Game_ID`. **Mở:** slide 22, mục 3.7.14.
+**Nếu được hỏi tiếp.** Hai số có thể lệch nếu có phản lưới, thiếu lượt ra sân hoặc lấy nhầm tỷ số cộng luân lưu. Để kiểm tra, gom số bàn fact theo từng mã trận rồi ghép với đúng một dòng `DIM_Game`. **Xem** slide 22 và mục 3.7.14.
 
-### 19. Q15 — Lọc sinh từ 01/01/2004 có đồng nghĩa U21 tại mọi trận không?
+### 19. Q15 — Sinh từ 01/01/2004 có đồng nghĩa với U21 ở mọi trận?
 
-**Trả lời miệng.** Câu hỏi quy định mốc ngày sinh cố định, bao gồm người sinh đúng 01/01/2004. Nhóm dùng `Player_ID` để xếp theo tổng bàn trong kho, lọc ngày sinh chuẩn ISO và có lượt ra sân, rồi hiển thị thêm thẻ. Mathys Tel đứng đầu với 14 bàn.
+**Trả lời khi bảo vệ.** Q15 đặt mốc ngày sinh cố định. Cầu thủ sinh đúng 01/01/2004 được tính. Sau khi lọc, nhóm xếp theo tổng bàn trong kho trên `Player_ID` và hiển thị thêm thẻ. Mathys Tel đứng đầu với 14 bàn.
 
-**Nếu bị vặn.** U21 tại ngày thi đấu cần tính tuổi tại từng trận. So chuỗi ngày chỉ đáng tin nếu đã xác thực ngày hợp lệ theo định dạng `YYYY-MM-DD`. Khi dùng SQL, ưu tiên so với ngày có kiểu `DATE`. **Mở:** slide 23, mục 3.7.15.
+**Nếu được hỏi tiếp.** Nếu giảng viên hỏi U21 ở từng trận, cần tính tuổi tại ngày thi đấu rồi so với giới hạn tuổi. Khi cài đặt điều kiện ngày sinh cố định, ưu tiên so bằng kiểu `DATE`. Nếu so chuỗi ISO trong MDX, cần kiểm tra trước ngày hợp lệ và đúng dạng `YYYY-MM-DD`. **Xem** slide 23 và mục 3.7.15.

@@ -1,63 +1,63 @@
 # Chương 4 — Báo biểu Power BI và Google Data Studio
 
-Ôn theo slide 24–29 và mục 4.1–4.3 của báo cáo Word. Khi demo, xóa lọc, đối chiếu số gốc trên hai công cụ, rồi áp cùng một lát cắt và mở đến cùng cấp.
+Xem slide 24–29 và mục 4.1–4.3 trong báo cáo Word. Khi demo, bắt đầu ở trạng thái chưa lọc để so các số gốc. Sau đó chọn cùng một giải hoặc CLB trên hai công cụ và mở đến cùng cấp.
 
 ### 1. Vì sao làm báo biểu từ CSV khi đã có kho SQL và cube?
 
-**Trả lời miệng.** `Football_Report_Data.csv` là bản xuất phẳng 210.747 dòng × 50 cột ở cấp lượt ra sân. Hai công cụ đọc cùng một bản chụp giúp đối chiếu cách phân nhóm, tổng hợp và lọc. Power BI đọc qua Text/CSV và Power Query, còn Data Studio dùng File Upload trong đồ án.
+**Trả lời khi bảo vệ.** Nhóm xuất `Football_Report_Data.csv` từ kho để hai công cụ dùng cùng một bản dữ liệu. Tệp có 210.747 dòng và 50 cột, mỗi dòng là một lượt ra sân. Power BI đọc qua Text/CSV và Power Query, còn Data Studio dùng File Upload. Cùng đầu vào thì dễ kiểm xem sự khác biệt có đến từ bộ lọc, cách đếm hay cách trình bày.
 
-**Nếu bị vặn.** Đây là so sánh cách làm trên cùng nguồn, chưa đo hiệu năng hai nền tảng. CSV cũng cần quy trình cập nhật và kiểm soát phiên bản. Khi cập nhật nguồn, kiểm tra số dòng, số mã lượt duy nhất, số trận, tổng bàn và mã hóa/kiểu ngày. **Mở:** mục 4.1.1, 4.2.1 và slide 29.
+**Nếu được hỏi tiếp.** CSV là bản chụp của một lần xuất. Khi dữ liệu kho thay đổi, cần xuất lại rồi xác nhận hai công cụ đang đọc cùng bản. Có thể đối chiếu số dòng, số `Appearance_ID` duy nhất, số trận và tổng bàn. Việc chọn cùng tệp giúp kiểm tính nhất quán của báo biểu. Đồ án chưa đo tốc độ hay khả năng mở rộng của hai công cụ. **Xem** mục 4.1.1, 4.2.1 và slide 29.
 
-### 2. Vì sao chỉ có 6.965 Matches? Tại sao tổng trong Matrix khác tổng các CLB?
+### 2. Vì sao báo biểu chỉ có 6.965 trận? Tại sao tổng trong Matrix khác cộng các dòng CLB?
 
-**Trả lời miệng.** Matches là `DISTINCTCOUNT(Game_ID)` trong Power BI và `COUNT_DISTINCT(Game_ID)` trong Data Studio. CSV chỉ có những trận xuất hiện trong fact lượt ra sân, nên toàn bộ báo biểu có 6.965 trận. Một trận có dòng thuộc cả hai CLB, vì vậy có thể xuất hiện ở nhiều dòng con. Dòng tổng tính lại trên tập mã trận của ngữ cảnh hiện tại.
+**Trả lời khi bảo vệ.** Tệp báo biểu chỉ chứa các trận có lượt ra sân, nên đếm `Game_ID` duy nhất được 6.965. Power BI dùng `DISTINCTCOUNT` và Data Studio dùng `COUNT_DISTINCT`. Ví dụ A đá với B, trận đó xuất hiện một lần ở dòng CLB A và một lần ở dòng CLB B. Dòng tổng đếm lại trên tập mã trận chung, nên trận đó chỉ được tính một lần.
 
-**Nếu bị vặn.** Trận A gặp B có thể được đếm một lần ở A và một lần ở B, nhưng tổng của A và B vẫn là một trận duy nhất. Đối chiếu bằng một giải hoặc một mã trận đã biết. Tổng bàn, kiến tạo và thẻ lấy trên các bản ghi lượt ra sân. **Mở:** mục 4.1.2.2, 4.2.2.2, slide 25.
+**Nếu được hỏi tiếp.** Chọn một mã trận làm ví dụ và mở các dòng của hai đội để thấy số đếm khác nhau. Bàn, kiến tạo và thẻ dùng phép cộng trên các dòng lượt ra sân. Số trận và số HLV theo tên cần tính lại khi đổi bộ lọc hoặc cấp phân nhóm. **Xem** mục 4.1.2.2, 4.2.2.2 và slide 25.
 
-### 3. 490 HLV có phải 490 người khác nhau?
+### 3. Chỉ số 490 HLV được tính từ đâu? Có phải đúng 490 người khác nhau?
 
-**Trả lời miệng.** Thẻ đếm 490 giá trị tên `Coach_Name` khác nhau theo quy tắc loại tên trống và `Unknown Coach`. Power BI dùng measure với `DISTINCTCOUNTNOBLANK` và điều kiện lọc. Data Studio dùng `COUNT_DISTINCT` trên trường `CASE`.
+**Trả lời khi bảo vệ.** Với mỗi lượt ra sân, SQL xem cầu thủ thuộc đội nhà hay đội khách rồi lấy tên HLV tương ứng từ hồ sơ trận. Nguồn là hai cột `home_club_manager_name` và `away_club_manager_name` trong `games.csv`. Hai công cụ đếm **490 giá trị tên** khác nhau sau khi bỏ tên trống và `Unknown Coach`. [Tải tệp games.csv bản 679](https://api.kaggle.com/v1/datasets/download/davidcariboo/player-scores/games.csv?datasetVersionNumber=679)
 
-**Nếu bị vặn.** Tên có thể trùng giữa hai người hoặc được viết khác nhau cho cùng một người. Muốn đếm danh tính HLV, cần mã HLV và bảng ánh xạ bí danh. Nếu giá trị hai công cụ lệch, kiểm tra tên rỗng, khoảng trắng, cách viết và lọc của từng visual. **Mở:** mục 4.1.2.2 và 4.2.2.2.
+**Nếu được hỏi tiếp.** Một người có thể có nhiều cách viết tên và hai người có thể trùng tên. Muốn đếm người chính xác cần mã HLV hoặc bảng đối chiếu danh tính. Nếu hai công cụ lệch số, hãy kiểm tra cách xử lý chuỗi rỗng, khoảng trắng và bộ lọc hiện tại. **Xem** mục 4.1.2.2 và 4.2.2.2.
 
-### 4. 211K lượt có phải 211.000 chính xác? Biểu đồ chân thuận đếm lượt hay người?
+### 4. Thẻ 211K có phải đúng 211.000? Biểu đồ chân thuận đang đếm lượt hay đếm người?
 
-**Trả lời miệng.** Thẻ đang rút gọn 210.747 lượt thành 211K và 13.562.727 phút thành 14M. `Appearances = 1` trên mỗi dòng nên biểu đồ chân thuận cộng lượt. Với Defender, ba nhóm chân thuận hợp lệ có 43.965, 25.426 và 1.127 lượt, cộng thành 70.518. Biểu đồ bỏ 152 lượt Defender thiếu chân thuận.
+**Trả lời khi bảo vệ.** 211K là cách hiển thị rút gọn của 210.747 lượt. Tương tự, 14M là cách rút gọn của 13.562.727 phút. Vì mỗi dòng có `Appearances = 1`, biểu đồ theo chân thuận đang cộng lượt. Hậu vệ có 43.965 lượt thuận chân phải, 25.426 chân trái và 1.127 thuận hai chân. Cộng lại được 70.518 lượt có chân thuận hợp lệ, sau khi 152 lượt thiếu thông tin bị loại khỏi biểu đồ.
 
-**Nếu bị vặn.** Khi phát biểu về tỷ lệ trong nhóm có chân thuận đã biết, nêu cả tử số và mẫu số. Nếu hỏi số cầu thủ, dùng đếm phân biệt `Player_ID` trong cùng ngữ cảnh. Cụm “25.426 lượt chân trái” trên slide là số đếm. Muốn so tỷ lệ giữa các tuyến phải chia cho tổng tương ứng của từng tuyến. **Mở:** mục 4.1.3.2–4.1.3.3 và slide 26.
+**Nếu được hỏi tiếp.** Muốn nói về tỷ lệ thuận chân trái trong nhóm có dữ liệu, lấy `25.426 / 70.518`. Muốn đếm bao nhiêu hậu vệ thuận chân trái, đếm `Player_ID` duy nhất trong nhóm đó. Nếu so với các tuyến khác, mỗi tuyến có mẫu số riêng. **Xem** mục 4.1.3.2–4.1.3.3 và slide 26.
 
-### 5. Vì sao cùng một cầu thủ lại hiện hai dòng trong bảng hồ sơ?
+### 5. Vì sao bảng hồ sơ hiển thị cùng một cầu thủ ở hai dòng?
 
-**Trả lời miệng.** Bảng phân nhóm theo tên, tuổi và mùa. Tuổi lấy tại trận và đặt làm trường nhóm. Trong mùa 2022/2023, Aaron Appindangoyé có 10 lượt, 600 phút ở tuổi 30, sau đó 8 lượt, 720 phút ở tuổi 31.
+**Trả lời khi bảo vệ.** Bảng đang nhóm theo tên, tuổi tại thời điểm thi đấu và mùa giải. Ví dụ Aaron Appindangoyé có 10 lượt và 600 phút lúc 30 tuổi, rồi 8 lượt và 720 phút lúc 31 tuổi trong mùa 2022/2023. Sinh nhật trong mùa làm hai nhóm tuổi xuất hiện.
 
-**Nếu bị vặn.** Mở các lượt quanh ngày sinh nhật để kiểm. Nếu muốn bảng mỗi cầu thủ một dòng, nhóm theo `Player_ID` và quy định tuổi tại một ngày tham chiếu. Dùng mã khi cần phân biệt người trùng tên. **Mở:** mục 4.1.3.5.
+**Nếu được hỏi tiếp.** Mở các lượt quanh ngày sinh nhật để đối chiếu tuổi. Nếu yêu cầu mỗi cầu thủ một dòng, nhóm theo `Player_ID` và chọn một mốc tuổi cố định, chẳng hạn ngày đầu mùa, rồi cộng toàn bộ lượt của người đó. **Xem** mục 4.1.3.5.
 
-### 6. Tháng 10 cao nhất và tháng 6–7 thấp nhất có chứng minh ảnh hưởng của lịch nghỉ hè?
+### 6. Tháng 10 nhiều lượt nhất, tháng 6–7 ít nhất. Có thể kết luận do nghỉ hè không?
 
-**Trả lời miệng.** Trong phạm vi hiện có, tháng 10 có 27.327 lượt, tháng 6 có 1.466 và tháng 7 có 957. Lịch mùa giải là một cách giải thích có thể kiểm tra; độ phủ dữ liệu cũng khác nhau vì bộ dữ liệu chỉ bao phủ một phần năm 2022 và 2024.
+**Trả lời khi bảo vệ.** Báo biểu ghi 27.327 lượt vào tháng 10, 1.466 ở tháng 6 và 957 ở tháng 7. Lịch nghỉ hè có thể góp phần tạo chênh lệch, nhưng phạm vi thu thập cũng ảnh hưởng vì dữ liệu chỉ có một phần năm 2022 và 2024.
 
-**Nếu bị vặn.** Đối chiếu cùng giải và cùng các tháng được quan sát qua từng mùa. Đếm số trận hoặc tính lượt trên số trận có dữ liệu để phân biệt tháng ít trận với tháng có ít lượt trên mỗi trận. Cần giữ cùng chỉ số và cấp thời gian khi so ảnh giữa hai công cụ. Ảnh ở mục 4.2.3.4 mô tả phút theo năm, còn cấu hình đối chiếu với slide 26 là lượt theo tháng.
+**Nếu được hỏi tiếp.** So cùng tháng của hai mùa trong cùng giải và xem có bao nhiêu trận. Tỷ số lượt ra sân trên số trận có dữ liệu giúp phân biệt tháng ít trận với tháng có ít lượt mỗi trận. Khi so Power BI với Data Studio, đọc tiêu đề và trục trước. Hình ở mục 4.2.3.4 dùng phút theo năm, còn slide 26 nói về lượt theo tháng. **Xem** mục 4.1.3 và 4.2.3.4.
 
-### 7. Slide 27 nói 1,61 và 1,26 bàn/trận. Mẫu số thật sự là gì?
+### 7. Slide ghi 1,61 và 1,26 bàn/trận. Thẻ đang chia cho số trận hay số lượt?
 
-**Trả lời miệng.** Hai thẻ hiện dùng `Average` trên CSV cấp lượt ra sân. Các tỷ số lặp lại ở mọi dòng của trận. Phía nhà là 339.259/210.747 ≈ 1,6098 và phía khách là 266.140/210.747 ≈ 1,2628. Đây là trung bình tỷ số với trọng số bằng số lượt ra sân của mỗi trận.
+**Trả lời khi bảo vệ.** Thẻ hiện lấy trung bình trực tiếp trên tệp cấp lượt ra sân. Một trận xuất hiện bao nhiêu lượt thì tỷ số của nó xuất hiện bấy nhiêu dòng. Với đội nhà, phép tính là `339.259 / 210.747 ≈ 1,6098`. Với đội khách, phép tính là `266.140 / 210.747 ≈ 1,2628`. Trận có nhiều dòng lượt sẽ có trọng số lớn hơn.
 
-**Nếu bị vặn.** Nếu mỗi trận có trọng số bằng nhau, lấy một tỷ số cho mỗi `Game_ID` rồi tính trung bình. Trên cùng tập trận của CSV, báo cáo cho xấp xỉ 1,6036 và 1,2613. Đọc chênh lệch như một quan sát mô tả. Để nói về tác động sân nhà, cần kiểm soát thêm đội, đối thủ và bối cảnh. **Mở:** mục 4.1.4.2, 4.1.4.9 và slide 27.
+**Nếu được hỏi tiếp.** Nếu muốn tính mỗi trận một lần, gom theo `Game_ID` trước rồi lấy trung bình. Báo cáo Word ghi cách đó cho khoảng 1,6036 và 1,2613 với cùng tập trận. Dù dùng phép nào, nên ghi rõ mẫu số và đọc chênh lệch như kết quả mô tả của dữ liệu quan sát. **Xem** mục 4.1.4.2, 4.1.4.9 và slide 27.
 
-### 8. Khi chọn `Match_Venue = Home`, tại sao thẻ bàn đội khách vẫn có giá trị?
+### 8. Lọc `Match_Venue = Home` thì sao thẻ bàn đội khách vẫn có số?
 
-**Trả lời miệng.** `Match_Venue` là vai trò của CLB gắn với lượt ra sân. Trên các dòng còn lại sau lọc, cả `Home_Club_Goals` lẫn `Away_Club_Goals` vẫn mang hai cột của tỷ số trận. Điểm trong scatter dùng hai trung bình này, còn kích thước điểm dùng tổng lượt.
+**Trả lời khi bảo vệ.** Bộ lọc giữ lại lượt ra sân của các cầu thủ thuộc đội chủ nhà. Mỗi dòng được giữ vẫn mang tỷ số của cả hai đội. Ví dụ trận A thắng B 2–1, dòng của cầu thủ A vẫn có 2 bàn nhà và 1 bàn khách.
 
-**Nếu bị vặn.** Chọn một giải, đọc tooltip rồi đối soát theo `Game_ID` và vai trò của đội. Ví dụ Bundesliga có X ≈ 1,8431, Y ≈ 1,3672 với 18.938 lượt ở phạm vi toàn bộ dữ liệu. Nếu muốn tỷ số từ góc nhìn một CLB, xác định lại tử số theo vai trò và tính lại ở cấp trận–CLB. **Mở:** mục 4.1.4.1–4.1.4.3.
+**Nếu được hỏi tiếp.** Hai trục của biểu đồ phân tán lấy trung bình bàn nhà và khách của các dòng sau lọc. Kích thước điểm lấy số lượt. Có thể chọn một trận hoặc một giải rồi mở các dòng bên dưới để xem bộ lọc giữ lại những gì trước khi đọc điểm. **Xem** mục 4.1.4.1–4.1.4.3.
 
-### 9. HLV đứng đầu với 5 bàn có phải có chiến thuật tốt nhất? Đọc phần trăm donut thế nào?
+### 9. HLV đứng đầu với trung bình 5 bàn có phải là HLV giỏi nhất? Phần trăm donut có nghĩa gì?
 
-**Trả lời miệng.** Top 10 xếp theo trung bình tỷ số của phía tương ứng trong dữ liệu đang lọc. Một giá trị cao có thể đến từ rất ít trận. Phần trăm trên donut là tỷ trọng của giá trị trung bình trong tổng các giá trị trung bình được vẽ. So thứ hạng bằng số trung bình và xem thêm số trận của từng HLV.
+**Trả lời khi bảo vệ.** Bảng Top 10 xếp theo trung bình số bàn của đội ở phía nhà hoặc phía khách. Nếu một HLV chỉ có một trận và đội ghi năm bàn, trung bình đã là 5. Phần trăm trên donut lấy trung bình của một HLV chia cho tổng các giá trị trung bình được vẽ, chỉ phản ánh kích thước lát trong biểu đồ.
 
-**Nếu bị vặn.** Để xếp hạng ổn định hơn, tính trên mỗi trận một lần và đặt mức tối thiểu về số trận. So sánh HLV trong cùng giải hoặc bối cảnh tương đương. Một biểu đồ thanh kèm số trận sẽ dễ đọc khi mục tiêu là công bố thứ hạng. **Mở:** mục 4.1.4.4–4.1.4.9.
+**Nếu được hỏi tiếp.** Hãy công bố cả số trận mỗi HLV và dùng một ngưỡng số trận tối thiểu nếu muốn xếp hạng ổn định hơn. So trong những giải có bối cảnh gần nhau, và lấy mỗi trận một lần nếu cần trung bình theo trận. **Xem** mục 4.1.4.4–4.1.4.9.
 
-### 10. Nếu Power BI và Data Studio khác số sau khi lọc thì kiểm tra gì trước?
+### 10. Nếu Power BI và Data Studio khác số sau khi lọc thì kiểm tra ở đâu?
 
-**Trả lời miệng.** Kiểm cùng bản CSV, cùng kiểu ngày và cùng filter, rồi đối chiếu phép tổng hợp `SUM`, đếm phân biệt và `AVG`. So số ở cùng cấp nhóm trước khi nhìn thứ tự sắp xếp hoặc đơn vị hiển thị. Mốc khi xóa lọc của báo biểu 1 là 6.965 trận, 490 tên HLV hợp lệ, 19.173 bàn và 14.739 kiến tạo.
+**Trả lời khi bảo vệ.** Đầu tiên, xóa lọc rồi so bốn mốc 6.965 trận, 490 tên HLV hợp lệ, 19.173 bàn và 14.739 kiến tạo. Kế đó, áp cùng một bộ lọc trên hai công cụ, mở cùng cấp nhóm và kiểm xem mỗi thẻ đang cộng, đếm phân biệt hay lấy trung bình.
 
-**Nếu bị vặn.** Kiểm tra tệp upload thêm có làm lặp `Appearance_ID` hay không. Khi lặp toàn bộ một tệp, Matches có thể giữ nguyên trong lúc bàn và phút tăng. Kiểm thêm tương tác giữa slicer và visual, trường nhóm ngày, cách loại `NULL` và cấu hình metric của từng biểu đồ. **Mở:** mục 4.2.1–4.2.4 và slide 28–29.
+**Nếu được hỏi tiếp.** Kiểm tra tệp đã upload có lặp `Appearance_ID` không. Nếu tải cùng tệp hai lần, số trận đếm phân biệt có thể giữ nguyên trong khi tổng bàn và phút tăng. Cũng cần xem bộ lọc có ảnh hưởng đến cùng visual hay không, kiểu ngày có giống nhau không, và số đang được rút gọn hay hiển thị đầy đủ. **Xem** mục 4.2.1–4.2.4 và slide 28–29.

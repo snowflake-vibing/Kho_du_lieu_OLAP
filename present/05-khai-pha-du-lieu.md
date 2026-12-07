@@ -1,75 +1,75 @@
 # Chương 5 — Khai phá dữ liệu và kiểm định mô hình
 
-Ôn theo slide 30–34, các giới hạn ở slide 36 và mục 5.1–5.4 của báo cáo Word. Khi bị hỏi về chất lượng mô hình, nêu đối tượng dự báo, mốc chia dữ liệu, baseline và điểm yếu của phép kiểm.
+Xem slide 30–34, slide 36 và mục 5.1–5.4 trong báo cáo Word. Khi được hỏi về chất lượng dự báo, nêu rõ mô hình dự báo cho ai, ở thời điểm nào và hơn mốc so sánh bao nhiêu.
 
-### 1. Mô hình dự báo đá chính, có ra sân hay thi đấu từ 60 phút?
+### 1. Mô hình dự báo đá chính, có ra sân hay thi đấu ít nhất 60 phút?
 
-**Trả lời miệng.** Nhãn `High_Playing_Time = 1` khi phút thi đấu từ 60 trở lên. Mỗi dòng trong `Results.csv` là một lượt đã ra sân. Mô hình đang ước lượng khả năng đá từ 60 phút trong nhóm có ra sân. Cầu thủ đá chính có thể bị thay sớm, và dự bị vào sớm vẫn có thể đạt 60 phút.
+**Trả lời khi bảo vệ.** Bảng đầu vào chỉ có các lượt của cầu thủ đã ra sân. Với những lượt đó, nhóm gán `High_Playing_Time = 1` nếu đá từ 60 phút trở lên. Một cầu thủ đá chính có thể bị thay ở phút 30, trong khi cầu thủ dự bị vào sớm có thể tích lũy đủ 60 phút. Vì vậy cần gọi đúng mục tiêu là dự báo thời lượng trong nhóm có ra sân.
 
-**Nếu bị vặn.** Để dùng cho toàn bộ cầu thủ đăng ký trước trận, cần bổ sung dòng không ra sân và xác định lại nhãn theo bài toán nghiệp vụ. Mốc 60 phút là định nghĩa thực nghiệm. Nếu đổi sang 45 hoặc 75 phút, hãy huấn luyện và đánh giá lại trên cùng giao thức. **Mở:** mục 5.1, 5.2 và slide 31, 36.
+**Nếu được hỏi tiếp.** Nếu muốn dự báo cho tất cả cầu thủ đăng ký, cần thêm các trường hợp không vào sân và xác định lại nhãn. Mốc 60 phút do đồ án chọn để định nghĩa bài toán. Nếu đổi ngưỡng, tập nhãn và kết quả đánh giá cũng thay đổi. **Xem** mục 5.1, 5.2 và slide 31, 36.
 
-### 2. Tại sao chia theo thời gian và mốc 01/02/2024 nằm ở bên nào?
+### 2. Vì sao chia dữ liệu theo thời gian? Ngày 01/02/2024 thuộc tập nào?
 
-**Trả lời miệng.** Train từ 22/07/2022 đến hết 01/02/2024, gồm 168.618 lượt (80,01%). Test từ 02/02/2024 đến 02/06/2024, gồm 42.129 lượt (19,99%). Tách theo ngày đưa toàn bộ các lượt của một trận về cùng phía và mô phỏng việc học quá khứ để dự báo giai đoạn sau.
+**Trả lời khi bảo vệ.** Nhóm dùng 168.618 lượt từ 22/07/2022 đến hết 01/02/2024 để huấn luyện. 42.129 lượt từ 02/02/2024 đến 02/06/2024 dùng để kiểm tra. Cách chia theo ngày giúp mô phỏng tình huống học từ những trận đã biết rồi dự báo giai đoạn sau. Các lượt thuộc cùng trận đi về cùng một phía.
 
-**Nếu bị vặn.** Chia ngẫu nhiên có thể đưa bối cảnh của cùng một trận và các lượt muộn của cùng cầu thủ vào train. Một mốc thời gian duy nhất cũng chưa đủ để biết mức ổn định qua các mùa. Kiểm thêm nhiều mốc thời gian và công bố hiệu suất từng giai đoạn. **Mở:** mục 5.3 và slide 31.
+**Nếu được hỏi tiếp.** Chia ngẫu nhiên có thể đưa các lượt của cùng một trận vào hai tập hoặc cho mô hình học trận diễn ra sau của cùng cầu thủ. Một lần chia theo thời gian mới kiểm được một giai đoạn. Muốn biết kết quả có ổn định qua các mùa, có thể đánh giá thêm ở nhiều mốc thời gian. **Xem** mục 5.3 và slide 31.
 
-### 3. Có 24 hay 32 đặc trưng? Dữ liệu khai phá có phải tệp 50 cột của BI?
+### 3. Có 24 hay 32 đặc trưng? Tệp phân tích có phải CSV 50 cột của Power BI không?
 
-**Trả lời miệng.** Bảng 5.1 ghi `Results.csv` có 210.747 lượt × 48 cột. Ma trận `X` có **24 đặc trưng tổng cộng**, trong đó có tám đặc trưng lịch sử. Dòng “24 đặc trưng … + 8 biến lịch sử” trên slide 31 dễ bị hiểu thành 32. Chương 4 dùng bản xuất BI 50 cột.
+**Trả lời khi bảo vệ.** Bảng 5.1 của báo cáo ghi đầu vào mô hình là `Results.csv`, 210.747 lượt và 48 cột. Sau tiền xử lý, danh sách `feature_cols` dùng **24 đặc trưng tổng cộng**, gồm tám biến lịch sử. Nhãn `y` nằm riêng. Tệp CSV báo biểu Chương 4 có 50 cột.
 
-**Nếu bị vặn.** Mở Bảng 5.2 hoặc danh sách `feature_cols` trong notebook để đếm. `y` là nhãn riêng. Mã cầu thủ có thể dùng làm khóa nhóm để xây lịch sử rồi loại khỏi `X`, cùng các mã nhận dạng khác và chỉ số của chính trận cần dự báo. **Mở:** mục 5.1.2 và 5.2.
+**Nếu được hỏi tiếp.** Cụm “24 đặc trưng … + 8 biến lịch sử” trên slide dễ bị hiểu thành 32. Mở danh sách cột mô hình để đếm. `Player_ID` được dùng để nhóm lịch sử của đúng cầu thủ, rồi loại khỏi đầu vào dự báo cùng các mã định danh khác và các chỉ số của trận đang dự báo. **Xem** mục 5.1.2 và 5.2.
 
-### 4. Tính lịch sử bằng `shift(1)` có thực sự tránh nhìn tương lai không?
+### 4. Vì sao dùng `shift(1)` để tạo biến lịch sử?
 
-**Trả lời miệng.** Nhóm sắp theo ngày, mã trận, mã cầu thủ rồi tính theo nhóm cầu thủ. `shift(1)` lấy lần ra sân trước. `shift(1).rolling(5)` lấy tối đa năm lần trước. `cumsum() - current` loại phần đóng góp của lượt hiện tại khỏi tổng tích lũy. Báo cáo kiểm được 0 trường hợp một cầu thủ xuất hiện hai lần cùng ngày trong dữ liệu.
+**Trả lời khi bảo vệ.** Sắp các lượt của từng cầu thủ theo thời gian rồi lùi dữ liệu đi một lượt. Ví dụ cầu thủ đã đá 20 phút ở trận A và 80 phút ở trận B, thì trước trận C, số phút trận gần nhất là 80 và trung bình hai trận là 50. Chưa đưa phút của trận C vào đặc trưng dùng để dự báo chính trận C.
 
-**Nếu bị vặn.** Nếu có hai lượt cùng ngày, thứ tự `Game_ID` chưa chắc phản ánh giờ bắt đầu. Chỉ dùng thông tin có thời điểm nhỏ hơn mốc dự báo. Kiểm bằng một cầu thủ, so dãy phút ba trận đầu và tính tay các cột lịch sử cho trận thứ ba. **Mở:** mục 5.2, bước 3.
+**Nếu được hỏi tiếp.** `shift(1).rolling(5)` lấy tối đa năm lượt trước. Tổng tích lũy dùng quy tắc bỏ lượt hiện tại. Báo cáo ghi không có trường hợp một cầu thủ có hai lượt cùng ngày. Nếu dữ liệu sau này có, cần dùng thời điểm bắt đầu hoặc mốc thông tin đã công bố vì mã trận có thể không theo thứ tự giờ. **Xem** mục 5.2, bước 3.
 
-### 5. Dùng kết quả các trận test trước để tạo biến lịch sử cho trận test sau có rò rỉ không?
+### 5. Dùng trận test đã diễn ra để dự báo trận test tiếp theo có rò rỉ dữ liệu không?
 
-**Trả lời miệng.** Giao thức trong Word là dự báo tuần tự, giữ mô hình cố định. Khi dự báo trận ngày D, đặc trưng chỉ sử dụng những lượt đã xảy ra trước D, kể cả lượt thuộc tập test. Cách đo này phù hợp khi dữ liệu trận trước đã có vào lúc dự báo và hệ thống cập nhật lịch sử giữa các trận.
+**Trả lời khi bảo vệ.** Trong phép kiểm của đồ án, mô hình đã huấn luyện được giữ cố định. Đến ngày D, nhóm cập nhật lịch sử bằng những trận đã diễn ra trước D. Nếu trận ngày 3/2 đã kết thúc và dữ liệu đã có, dùng trận đó để dự báo ngày 10/2 phù hợp với cách vận hành tuần tự, kể cả khi cả hai ngày thuộc tập test.
 
-**Nếu bị vặn.** Dự báo tất cả trận tương lai một lượt tại ngày 01/02 là bài toán khác. Khi đó lịch sử đóng băng tại mốc đó. Nếu nguồn tổng hợp có độ trễ, đưa độ trễ vào quy tắc chọn dữ liệu trước trận để mô phỏng điều kiện thực. **Mở:** mục 5.3, bước 1.
+**Nếu được hỏi tiếp.** Nếu yêu cầu dự báo toàn bộ phần còn lại của mùa ngay tại 01/02, phải đóng băng lịch sử ở mốc đó. Khi đánh giá hệ thống cập nhật tuần tự, cần tính đến độ trễ công bố dữ liệu để tránh sử dụng kết quả chưa có tại giờ dự báo. **Xem** mục 5.3, bước 1.
 
-### 6. Bỏ `minutes_played` khỏi `X` đã đủ để cam kết không leakage chưa?
+### 6. Bỏ phút thi đấu của trận hiện tại khỏi đầu vào đã đủ để tránh rò rỉ chưa?
 
-**Trả lời miệng.** Nhóm loại phút, bàn, kiến tạo và thẻ của trận hiện tại khỏi đầu vào, giữ các biến lịch sử trước trận. Encoder và imputer được khớp từ tập Train khi đánh giá cuối. Cần kiểm tra thêm thời điểm các cột hồ sơ thực sự có sẵn, nhất là `Squad_Size` hoặc thông tin CLB được lấy từ một bản chụp.
+**Trả lời khi bảo vệ.** Nhóm loại phút, bàn, kiến tạo và thẻ của trận đang dự báo. Những biến lịch sử chỉ dùng thông tin trước trận. Trong phép đánh giá cuối, bộ mã hóa và điền giá trị thiếu học từ tập Train. Tuy vậy, có trường hồ sơ có thể được cập nhật sau trận, chẳng hạn quy mô đội hình trong một bản chụp.
 
-**Nếu bị vặn.** Với thuộc tính thay đổi theo thời gian, kiểm ngày hiệu lực và nối theo ngày trận. Nếu thiếu lịch sử hồ sơ, thử bỏ nhóm biến đó rồi đo lại. Các biện pháp này giúp tách tín hiệu hợp lệ khỏi thông tin có thể đã được cập nhật sau trận. **Mở:** mục 5.1.2, 5.2 và slide 31.
+**Nếu được hỏi tiếp.** Với mỗi biến thay đổi theo thời gian, hỏi liệu giá trị đó đã có tại lúc dự báo chưa. Nếu có ngày hiệu lực, nối đúng hồ sơ theo ngày trận. Nếu chưa xác định được thời điểm của bản chụp, thử bỏ biến đó rồi đánh giá chênh lệch kết quả. **Xem** mục 5.1.2, 5.2 và slide 31.
 
-### 7. Test chia theo thời gian rồi, vì sao giảng viên vẫn có thể bắt lỗi kiểm tra chéo?
+### 7. Test đã tách theo thời gian. Vì sao cách kiểm tra chéo trong Train vẫn bị góp ý?
 
-**Trả lời miệng.** Test cuối là tập theo thời gian. Bên trong Train, Decision Tree và LightGBM dò tham số bằng CV phân tầng 3 fold, còn Stacking tạo dự đoán ngoài fold bằng 5 fold phân tầng. Fold huấn luyện nội bộ có thể chứa trận xảy ra sau trận trong fold kiểm định. Bộ tiền xử lý cũng được khớp trên toàn Train trước bước CV.
+**Trả lời khi bảo vệ.** Tập Test cuối nằm sau tập Train. Nhưng khi dò tham số Decision Tree và LightGBM hoặc tạo dự đoán ngoài fold cho Stacking, nhóm dùng các fold phân tầng bên trong Train. Một fold huấn luyện có thể chứa trận xảy ra sau trận trong fold kiểm định. Bộ tiền xử lý cũng được khớp trên toàn Train trước bước chia fold.
 
-**Nếu bị vặn.** Dùng các cửa sổ mở rộng theo **ngày hoặc trận**, chỉ huấn luyện trên giai đoạn trước và khớp encoder/imputer trong mỗi fold. Tạo dự đoán ngoài fold cho Stacking theo cùng thứ tự rồi mới chấm trên test cuối. So kết quả với giao thức cũ trước khi kết luận mức chênh. **Mở:** mục 5.4.7 và slide 36.
+**Nếu được hỏi tiếp.** Cách sát thực tế hơn là chia fold theo ngày hoặc trận, học trên phần trước và kiểm ở phần sau. Trong mỗi fold cần khớp lại bộ mã hóa và điền khuyết chỉ từ phần học. Sau khi chọn cấu hình, tập Test cuối vẫn dùng để đánh giá giai đoạn tương lai. **Xem** mục 5.4.7 và slide 36.
 
-### 8. Accuracy 78,82% có đáng kể khi 66,50% tập test là lớp 1?
+### 8. Accuracy 78,82% có tốt khi 66,50% mẫu Test thuộc lớp 1?
 
-**Trả lời miệng.** Luôn đoán 1 cho 28.015/42.129 mẫu đúng, tức 66,50%. Quy tắc đoán bằng nhãn của lần ra sân trước đạt 75,04%, mặc định 1 cho 321 lượt test thiếu lịch sử. XGBoost đạt 78,82%, hơn quy tắc này **3,78 điểm phần trăm**, tương ứng thêm 1.593 dự đoán đúng.
+**Trả lời khi bảo vệ.** Luôn đoán lớp 1 đạt 66,50%. Mốc khó hơn là đoán theo lần ra sân trước, đạt 75,04%. XGBoost đạt 78,82%, cao hơn mốc này **3,78 điểm phần trăm**, tức thêm 1.593 lượt dự đoán đúng trên cùng 42.129 lượt. Quy tắc lần trước mặc định đoán 1 cho 321 lượt Test chưa có lịch sử.
 
-**Nếu bị vặn.** Tỷ lệ 66,70% trên slide 31 là cho toàn bộ nguồn, còn 66,50% là trên test. Nếu hỏi ý nghĩa thống kê, tính khoảng tin cậy cho chênh lệch trên cùng mẫu, có tính đến nhiều lượt cùng trận và chuỗi của cùng cầu thủ. **Mở:** bảng 5.9 và slide 31–33.
+**Nếu được hỏi tiếp.** 66,70% ở slide 31 là tỷ lệ lớp 1 trên toàn bộ dữ liệu. 66,50% là tỷ lệ trên riêng tập Test. Nếu muốn kết luận chênh lệch có ổn định hay không, xem thêm hiệu suất qua các giai đoạn và khoảng tin cậy cho so sánh trên cùng tập, có xét nhiều lượt chung trận hoặc chung cầu thủ. **Xem** bảng 5.9 và slide 31–33.
 
-### 9. XGBoost hay LightGBM tốt hơn? Vì sao Stacking có Recall cao mà Accuracy thấp hơn?
+### 9. XGBoost hay LightGBM tốt hơn? Vì sao Stacking có Recall cao nhưng Accuracy thấp hơn?
 
-**Trả lời miệng.** XGBoost dẫn đầu Accuracy (78,82%) và F1 có trọng số (0,7812). LightGBM có ROC-AUC 0,8443 so với 0,8441 của XGBoost, chênh 21 dự đoán đúng và có thời gian fit đơn lẻ 1,46 giây so với 2,48 giây. Stacking có Recall lớp 1 cao nhất 90,76%, nhưng Recall lớp 0 chỉ 54,16%.
+**Trả lời khi bảo vệ.** XGBoost cao nhất về Accuracy, 78,82%, và F1 có trọng số, 0,7812. LightGBM có ROC-AUC 0,8443, nhỉnh hơn 0,8441 của XGBoost. Hai mô hình chênh 21 dự đoán đúng. Stacking nhận ra 90,76% các lượt thật sự đá ít nhất 60 phút, nhưng chỉ nhận ra 54,16% các lượt dưới 60 phút, nên tổng số dự đoán đúng thấp hơn.
 
-**Nếu bị vặn.** Chọn theo chi phí sai và mục tiêu. Nếu ưu tiên xếp hạng xác suất, xét AUC và kiểm độ hiệu chuẩn. Nếu ưu tiên phân loại ở một ngưỡng, so precision, recall và chi phí lỗi ở ngưỡng đó. Giá trị fit của LightGBM tách khỏi 64,93 giây dò tham số. **Mở:** bảng 5.9 và slide 32–33.
+**Nếu được hỏi tiếp.** Nếu mục tiêu là xếp hạng xác suất, nhìn AUC và kiểm xác suất có được hiệu chuẩn tốt không. Nếu cần quyết định theo ngưỡng, xem chi phí của các dự đoán sai. Khi so thời gian, 1,46 giây của LightGBM và 2,48 giây của XGBoost là thời gian fit một lần. 64,93 giây dò tham số của LightGBM được ghi riêng. **Xem** bảng 5.9 và slide 32–33.
 
-### 10. Đọc bốn ô trong ma trận nhầm lẫn XGBoost và giải thích lỗi nào quan trọng.
+### 10. Đọc bốn ô trong ma trận nhầm lẫn XGBoost như thế nào?
 
-**Trả lời miệng.** Có 8.189 âm thật, 5.925 dương giả, 2.999 âm giả và 25.016 dương thật. Dương giả nghĩa là đoán từ 60 phút nhưng thực tế dưới 60. Recall lớp 1 là 25.016/28.015 ≈ 89,30%. Recall lớp 0 là 8.189/14.114 ≈ 58,02%.
+**Trả lời khi bảo vệ.** Mô hình dự báo đúng 8.189 lượt dưới 60 phút và 25.016 lượt từ 60 phút. Có 5.925 lượt dự báo từ 60 phút nhưng thực tế đá ít hơn, và 2.999 lượt thuộc trường hợp ngược lại. Vì vậy Recall lớp từ 60 phút là 25.016/28.015, khoảng 89,30%. Recall lớp dưới 60 phút là 8.189/14.114, khoảng 58,02%.
 
-**Nếu bị vặn.** Nếu dùng kết quả để ước lượng người có thể đảm nhận phần lớn thời lượng, dương giả và âm giả dẫn tới hai quyết định sai khác nhau. Xác định chi phí nghiệp vụ rồi chọn ngưỡng trên tập validation theo thời gian. Test cuối dùng để chấm ngưỡng đã chọn. **Mở:** mục 5.4.2.4 và slide 34.
+**Nếu được hỏi tiếp.** Nếu cần tránh kỳ vọng sai rằng cầu thủ có thể đá phần lớn trận, hãy ưu tiên giảm dương giả. Nếu muốn tránh bỏ sót cầu thủ có thể đá lâu, quan tâm âm giả. Chọn ngưỡng trên tập kiểm định theo thời gian rồi chấm kết quả cuối trên Test. **Xem** mục 5.4.2.4 và slide 34.
 
-### 11. Vì sao `player_prev_last_min` quan trọng? Biểu đồ permutation thuộc mô hình nào?
+### 11. Vì sao phút của trận trước có độ quan trọng cao? Biểu đồ đó thuộc mô hình nào?
 
-**Trả lời miệng.** Theo Bảng 5.6, hoán vị `player_prev_last_min` làm Accuracy của **Stacking** giảm 0,0612, còn hoán vị `player_prev_roll5_min` làm giảm 0,0480. Slide 34 đặt biểu đồ này cạnh ma trận nhầm lẫn **XGBoost**. Lịch sử phút gần đây mang tín hiệu dự báo trong thực nghiệm.
+**Trả lời khi bảo vệ.** Ở **Stacking**, khi xáo giá trị `player_prev_last_min` giữa các dòng, Accuracy giảm 0,0612. Xáo `player_prev_roll5_min` làm giảm 0,0480. Kết quả cho thấy mô hình đang tận dụng lịch sử phút ra sân. Slide 34 đặt biểu đồ độ quan trọng của Stacking cạnh ma trận nhầm lẫn của **XGBoost** nên cần đọc đúng tên.
 
-**Nếu bị vặn.** Độ giảm khi hoán vị thể hiện mức phụ thuộc của mô hình vào biến trên tập đánh giá, chưa xác lập tác động nhân quả. Các biến lịch sử có tương quan nên có thể chia sẻ hoặc thay thế tín hiệu. Thử bỏ cả nhóm đặc trưng lịch sử, huấn luyện lại và so với baseline trận trước để đo đóng góp. **Mở:** mục 5.4.3.5, bảng 5.6 và slide 34.
+**Nếu được hỏi tiếp.** Phép xáo cho thấy biến đang giúp mô hình dự báo trên tập kiểm tra. Để xem nhóm biến này cải thiện bao nhiêu khi có tương quan với nhau, bỏ cả nhóm phút lịch sử, huấn luyện lại rồi so với mô hình đầy đủ và mốc dự báo theo lần ra sân trước. **Xem** mục 5.4.3.5, bảng 5.6 và slide 34.
 
-### 12. Mô hình có dùng được cho cầu thủ mới, giải khác hoặc mùa sau không?
+### 12. Mô hình có dùng được với cầu thủ mới, giải khác hoặc mùa sau không?
 
-**Trả lời miệng.** Kết quả hiện tại đo trên các lượt có mặt trong tập test theo thời gian của hai mùa và 12 giải có dữ liệu lượt ra sân. Một cầu thủ chưa có lịch sử sẽ thiếu các biến như phút trận trước và trung bình năm trận. Điền trung vị theo Train giúp mô hình nhận đầu vào, nhưng độ chính xác của nhóm này cần đo riêng.
+**Trả lời khi bảo vệ.** Kết quả hiện tại đo trên các lượt đã ra sân ở giai đoạn Test, trong 12 giải có dữ liệu lượt ra sân. Cầu thủ mới thiếu các biến như phút trận trước hoặc trung bình năm trận. Việc điền giá trị thiếu giúp đưa dòng đó vào mô hình, nhưng cần đo riêng độ chính xác của các cầu thủ ít hoặc chưa có lịch sử.
 
-**Nếu bị vặn.** Báo riêng hiệu suất nhóm chưa có lịch sử, nhóm ít lượt, theo giải và mùa. Nếu muốn đưa vào giải mới hoặc dự báo cầu thủ chưa xuất hiện trong train, giữ toàn bộ nhóm đó khỏi train trong một phép kiểm riêng. Nếu muốn đi đến triển khai trước trận, kiểm cả độ phủ dữ liệu đội hình và độ trễ nạp. **Mở:** mục 5.2, 5.3 và 5.4.7.
+**Nếu được hỏi tiếp.** Có thể báo cáo điểm theo giải, theo mùa và theo mức độ đầy đủ của lịch sử. Nếu mục tiêu là dự báo ở một giải chưa từng học, giữ giải đó khỏi huấn luyện để kiểm tra riêng. Nếu muốn dùng cho toàn bộ danh sách trước trận, cần thêm dữ liệu người đăng ký và xác định khi nào dữ liệu sẵn sàng. **Xem** mục 5.2, 5.3 và 5.4.7.
