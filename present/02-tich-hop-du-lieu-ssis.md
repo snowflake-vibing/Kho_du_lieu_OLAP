@@ -61,7 +61,15 @@ Việc bổ sung có ảnh hưởng trực tiếp đến luồng nạp fact. Em 
 
 Để kiểm lại, em lấy các `Game_ID` có trong `DIM_Game` mà không xuất hiện trong fact, rồi đếm theo giải. **Xem** mục 2.3.4, 2.3.6 và 2.5.
 
-### 9. Nếu package dừng giữa chừng, em chạy lại thế nào?
+### 9. Nếu bổ sung được 25 CLB còn thiếu, sao em không làm tương tự để phân tích đủ 7.280 trận?
+
+**Trả lời khi bảo vệ.** Dạ cô, **em đã giữ đủ 7.280 hồ sơ trận ở `DIM_Game`**. Con số 6.965 cho biết có bao nhiêu mã trận xuất hiện trong bảng lượt ra sân. Với 25 CLB, em bổ sung được hồ sơ vì mã và tên đã có sẵn trong `games.csv`. Ví dụ, mã `2481` và tên Sheriff Tiraspol đều đọc được từ hồ sơ trận. Em chỉ điền hai thông tin đã biết đó.
+
+Lượt ra sân cần bằng chứng ở cấp cầu thủ. Ví dụ, với chung kết `4344180`, tỷ số 1–0 cho em biết kết quả trận. Để tạo một lượt, em còn phải biết cầu thủ nào đã vào sân, đá bao nhiêu phút và có chỉ số gì. Nếu em đưa thêm một dòng đại diện cho mỗi trận trong 315 trận chênh lệch vào CSV cấp lượt và vẫn gán `Appearances = 1` cho mỗi dòng, báo biểu sẽ cộng thành **211.062 lượt** thay vì 210.747, dù em chưa có thêm bản ghi cầu thủ nào.
+
+**Nếu cô muốn thấy đủ 7.280 trận trong cùng một báo cáo.** Em xuất một bảng cấp trận từ `DIM_Game`, mỗi `Game_ID` một dòng. Em có thể nối thêm số lượt đã ghi nhận, sau khi đã gom fact theo mã trận. Trận thiếu chi tiết vẫn hiện ngày, đội và tỷ số. Số lượt được ghi nhận cần đọc cùng tình trạng dữ liệu, vì một trận đã đá nhưng thiếu chi tiết khác với một trận được xử thắng. Nếu muốn bổ sung lượt cho các trận đã đá, em cần nguồn có danh sách cầu thủ thực sự vào sân và thông tin thi đấu để đối chiếu trước khi nạp. **Xem** câu 3 và câu 8 của chương này.
+
+### 10. Nếu package dừng giữa chừng, em chạy lại thế nào?
 
 **Trả lời khi bảo vệ.** Package đồ án nạp lại toàn bộ. Ví dụ, nếu lỗi xảy ra khi đang ghi fact, em kiểm thông báo lỗi để biết vì sao, sau đó kiểm bảng đích đã ghi được bao nhiêu dòng. Sau khi sửa nguyên nhân, em chạy lại với cùng bộ CSV và đối chiếu dữ liệu trước khi cho cube đọc. Em cần xem cấu hình giao dịch của package để biết SQL Server đã hoàn tác những bước nào.
 
