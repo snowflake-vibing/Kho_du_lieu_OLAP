@@ -1,65 +1,73 @@
 # Chương 1 — Khảo sát dữ liệu và thiết kế kho
 
-Xem slide 2–7 và mục 1.1–1.3 trong báo cáo Word. Khi mở đầu, nêu phạm vi đồ án rồi giải thích khi nào tính theo trận và khi nào tính theo lượt ra sân.
+Xem slide 2–7 và mục 1.1–1.3 của báo cáo Word. Phần trả lời dưới đây viết theo cách em có thể nói trực tiếp với cô khi bảo vệ.
 
-### 1. Bộ dữ liệu có bao nhiêu tệp và vì sao nhóm chọn năm tệp?
+### 1. Vì sao nhóm em chọn 5 tệp trong bộ dữ liệu? Năm tệp còn lại dùng để làm gì?
 
-**Trả lời khi bảo vệ.** Trong bản dữ liệu được giới thiệu ở slide 2, nguồn Transfermarkt có 10 tệp. Nhóm chọn năm tệp đủ để trả lời các câu hỏi đã đặt ra. `appearances.csv` cho biết ai đã ra sân và thi đấu thế nào. `games.csv` cho biết trận diễn ra khi nào, ở giải nào và tỷ số ra sao. Ba tệp `players.csv`, `clubs.csv` và `competitions.csv` cho biết cầu thủ, CLB và giải đấu là ai. Từ ngày thi đấu, nhóm tạo thêm `pre_time.csv` để phân tích theo lịch.
+**Trả lời khi bảo vệ.** Dạ cô, nhóm em chọn tệp dựa trên các câu hỏi cần trả lời. Đề tài xem cầu thủ đã thi đấu thế nào theo trận, CLB, giải và thời gian. `appearances.csv` cho em số phút, bàn, kiến tạo và thẻ của từng lượt ra sân. `games.csv` cho em ngày, mùa, vòng, đội nhà, đội khách và tỷ số. Ba tệp `players.csv`, `clubs.csv` và `competitions.csv` bổ sung hồ sơ cầu thủ, CLB và giải đấu. Chiều thời gian được tạo từ ngày thi đấu trong `games.csv`.
 
-**Nếu được hỏi tiếp.** Vì không dùng `game_lineups.csv`, nhóm chưa xác định được đầy đủ đội hình xuất phát và các cầu thủ dự bị không vào sân. Vì không dùng `game_events.csv`, nhóm phân tích được tổng bàn và thẻ theo lượt ra sân, còn thời điểm từng sự kiện trong trận nằm ngoài câu hỏi của đồ án. **Xem** slide 2 và bảng 1.7.
+**Nếu cô hỏi vì sao bỏ từng tệp.**
+
+- `club_games.csv` mô tả trận từ góc nhìn từng CLB, có thêm thông tin như sơ đồ và vị trí trên bảng xếp hạng. Phần em cần về hai đội và tỷ số đã có trong `games.csv`. Một trận có thể có hai dòng trong `club_games.csv`, nên nếu chỉ nối theo mã trận thì một lượt ra sân có thể bị ghép lặp.
+- `game_events.csv` cho biết sự kiện xảy ra ở phút nào, ví dụ bàn thắng, thẻ và thay người. Câu hỏi của em dùng **tổng** bàn và thẻ của mỗi cầu thủ trong trận. Những số đó có sẵn trong `appearances.csv`. Em sẽ cần tệp sự kiện nếu cô yêu cầu phân tích bàn thắng hoặc thay người theo phút.
+- `game_lineups.csv` cho biết đội hình xuất phát và danh sách dự bị. Nhóm em phân tích các cầu thủ đã vào sân. Vì vậy em dùng lượt ra sân thực tế, còn câu hỏi ai đá chính hay ai dự bị mà không vào sân cần bổ sung tệp đội hình.
+- `player_valuations.csv` theo dõi **giá trị thị trường ước tính** của cầu thủ qua thời gian. Đồ án chưa đặt câu hỏi giá trị cầu thủ thay đổi thế nào theo phong độ.
+- `transfers.csv` ghi các vụ chuyển nhượng như ngày, đội đi, đội đến và phí. Muốn biết cầu thủ đại diện CLB nào ở từng trận, em đã có mã đội ngay trong lượt ra sân. Tệp chuyển nhượng sẽ cần nếu cô yêu cầu phân tích chi phí hoặc hiệu suất trước và sau một thương vụ.
+
+**Xem** slide 2 và bảng 1.7.
 
 ### 2. Vì sao scope chỉ gồm hai mùa giải và chỉ chọn các giải châu Âu?
 
-**Trả lời khi bảo vệ.** Nhóm chọn hai mùa liên tiếp, **2022/2023 và 2023/2024**, vì mục tiêu là so sánh hiệu suất cầu thủ và CLB qua các mùa, đồng thời giữ khối lượng dữ liệu đủ gọn để kiểm tra từ CSV đến kho, cube và báo biểu. Một mùa chỉ cho một mốc quan sát theo mùa. Hai mùa cho phép so sánh kỳ trước với kỳ sau và vẫn có dữ liệu để chia huấn luyện–kiểm tra theo thời gian. Sau khi lọc, nhóm còn **7.280 trận và 210.747 lượt ra sân**.
+**Trả lời khi bảo vệ.** Nhóm em chọn hai mùa liên tiếp, **2022/2023 và 2023/2024**, để có hai mốc so sánh hiệu suất cầu thủ và CLB. Đây là phạm vi nhóm có thể kiểm tra xuyên suốt từ tệp nguồn đến kho, cube và báo biểu. Hai mùa cho nhóm **7.280 trận và 210.747 lượt ra sân**, đồng thời có dữ liệu ở các giai đoạn trước và sau để chia tập khai phá theo thời gian.
 
-Nhóm tập trung vào các giải châu Âu vì đó là đối tượng của đề tài. **10 giải vô địch quốc gia và 3 cúp châu Âu** cho phép phân tích cả giải quốc nội, chẳng hạn Ngoại Hạng Anh, lẫn các cuộc gặp giữa CLB ở cúp châu Âu. Mỗi câu truy vấn vẫn lọc theo đúng giải hoặc loại giải mà câu hỏi yêu cầu.
+Về khu vực, câu hỏi của đề tài tập trung vào bóng đá châu Âu. Em chọn **10 giải vô địch quốc gia và 3 cúp châu Âu** để có cả bối cảnh thi đấu quốc nội lẫn thi đấu cúp giữa các CLB. Khi trả lời từng câu nghiệp vụ, em vẫn lọc đúng giải hoặc loại giải mà cô hỏi.
 
-**Nếu được hỏi tiếp.** Hai mùa là phạm vi nghiên cứu nhóm chọn, chưa đủ để kết luận về xu hướng dài hạn. Mẫu cũng chỉ gồm 13 giải được chọn. Nếu mở rộng sang mùa khác hoặc khu vực khác, cần kiểm tra độ phủ lượt ra sân, quy ước mùa giải và cách so sánh các giải trước khi gộp kết quả. **Xem** mục 1.1.1, bảng 1.6 và mục 5.3.
+**Nếu cô hỏi tiếp.** Nếu cô muốn kết luận về xu hướng nhiều năm, em cần thêm mùa. Nếu cô muốn so với ngoài châu Âu, em cần thêm các giải phù hợp và kiểm tra xem cách tổ chức mùa và độ phủ dữ liệu có so sánh được không. Kết quả hiện tại mô tả 13 giải được chọn trong hai mùa. **Xem** mục 1.1.1, bảng 1.6 và mục 5.3.
 
-### 3. Hai mùa được lưu bằng giá trị nào? Mùa 2023/2024 khác năm 2023 ra sao?
+### 3. Mùa 2023/2024 khác năm 2023 như thế nào trong dữ liệu?
 
-**Trả lời khi bảo vệ.** Trong `games.csv`, `season` là năm bắt đầu mùa. Giá trị `2022` ứng với mùa 2022/2023 và `2023` ứng với mùa 2023/2024. Năm dương lịch lấy từ ngày diễn ra trận. Một trận tháng 3/2024 thuộc mùa 2023/2024, đồng thời thuộc năm dương lịch 2024.
+**Trả lời khi bảo vệ.** Dạ cô, `season` trong `games.csv` là **năm bắt đầu mùa**. Giá trị 2022 ứng với mùa 2022/2023, còn 2023 ứng với mùa 2023/2024. Năm dương lịch lấy từ ngày thi đấu. Ví dụ, một trận tháng 3/2024 có mùa là 2023/2024 và năm dương lịch là 2024.
 
-**Nếu được hỏi tiếp.** Q01 tìm vua phá lưới Ngoại Hạng Anh trong mùa 2023/2024, nên dùng `Season`. Q02 và Q10 so bàn thắng theo các quý từ tháng 1 đến tháng 12/2023, nên dùng `Year = 2023`. Đổi nhầm hai bộ lọc sẽ thay đổi tập trận. **Xem** slide 3, 7 và mục 1.3.
+**Nếu cô hỏi tiếp.** Khi cô hỏi ai ghi nhiều bàn nhất ở Ngoại Hạng Anh mùa 2023/2024, em lọc theo `Season`. Khi cô hỏi CLB ghi bao nhiêu bàn theo quý trong năm 2023, em lọc theo `Year = 2023`. Nếu đổi hai bộ lọc cho nhau, trận tháng 3/2024 sẽ bị tính sai phạm vi. **Xem** slide 3, 7 và mục 1.3.
 
-### 4. Vì sao lọc trận trước rồi lọc lượt ra sân? Các dòng ngoài phạm vi có phải lỗi ETL?
+### 4. Vì sao lọc trận trước rồi mới lọc lượt ra sân? Các dòng ngoài phạm vi có phải lỗi ETL?
 
-**Trả lời khi bảo vệ.** Thông tin giải và mùa nằm ở hồ sơ trận. Nhóm lọc `games.csv` trước để xác định 7.280 mã trận hợp lệ, sau đó giữ các dòng `appearances.csv` có `game_id` nằm trong tập đó. Chẳng hạn, nếu một trận nằm ngoài hai mùa khảo sát thì mọi lượt ra sân thuộc trận đó đều được loại theo phạm vi.
+**Trả lời khi bảo vệ.** Nhóm em xác định phạm vi bằng giải và mùa trong `games.csv`. Sau khi có danh sách 7.280 mã trận, em giữ các lượt trong `appearances.csv` có `game_id` thuộc danh sách đó. Như vậy, khi một trận nằm ngoài phạm vi thì em loại toàn bộ lượt ra sân của trận đó theo cùng một quy tắc.
 
-**Nếu được hỏi tiếp.** Từ 1.894.350 lượt nguồn còn 210.747 lượt trong phạm vi. 1.683.603 lượt còn lại được loại theo điều kiện nghiên cứu. Với lỗi ETL, cần theo dõi riêng những dòng đã qua lọc nhưng bị lỗi kiểu dữ liệu, thiếu khóa hoặc không ghi được vào kho. **Xem** bảng 1.6–1.7.
+**Nếu cô hỏi tiếp.** Từ 1.894.350 lượt ban đầu, em giữ 210.747 lượt và loại 1.683.603 lượt theo phạm vi. Nếu một lượt đã qua bộ lọc mà thiếu mã cầu thủ hoặc lỗi lúc ghi vào kho, lúc đó em mới kiểm tra như một vấn đề trong khâu ETL. Hai nhóm cần được đếm riêng để cô đối chiếu số liệu. **Xem** bảng 1.6–1.7.
 
 ### 5. Một dòng fact là gì? Cầu thủ đổi CLB giữa mùa được tính thế nào?
 
-**Trả lời khi bảo vệ.** Mỗi dòng fact là **một cầu thủ ra sân trong một trận**, nhận diện bởi `Appearance_ID`. `Player_ID` cho biết đó là ai, còn `Club_ID` cho biết cầu thủ đại diện đội nào ở chính trận đó. Nếu một cầu thủ đá cho đội A rồi chuyển sang đội B, báo cáo theo cầu thủ cộng được cả hai giai đoạn. Báo cáo theo CLB tính mỗi lượt về đội tương ứng.
+**Trả lời khi bảo vệ.** Dạ cô, mỗi dòng fact là **một lượt ra sân của một cầu thủ trong một trận**, nhận diện bằng `Appearance_ID`. `Player_ID` cho em biết đó là cầu thủ nào. `Club_ID` lấy theo đội cầu thủ đại diện tại trận đó. Ví dụ, một cầu thủ ghi hai bàn cho A rồi chuyển sang B và ghi thêm một bàn. Khi cô xem theo cầu thủ, em cộng đủ ba bàn. Khi cô xem theo CLB, em tính hai bàn cho A và một bàn cho B.
 
-**Nếu được hỏi tiếp.** Hai cầu thủ trùng tên vẫn là hai `Player_ID` khác nhau. Nhiều cầu thủ cùng một trận có chung `Game_ID`, nên đếm số dòng cho ra số lượt. Muốn đếm trận có dữ liệu thì đếm `Game_ID` duy nhất. Cộng được bàn, kiến tạo, phút và thẻ trên fact. Tỷ lệ cần tính lại từ tổng tử số và mẫu số của nhóm đang xem. **Xem** slide 6 và bảng 1.13.
+**Nếu cô hỏi tiếp.** Nhiều cầu thủ cùng ra sân trong một trận có chung `Game_ID`. Đếm dòng fact cho em số lượt. Muốn đếm số trận có dữ liệu lượt ra sân, em đếm `Game_ID` duy nhất. Khi đếm người hay xếp hạng theo người, em dùng `Player_ID` để tách các cầu thủ trùng tên. **Xem** slide 6 và bảng 1.13.
 
-### 6. Đây là Star Schema hay Snowflake? Vì sao dùng khóa tự nhiên?
+### 6. Đây là Star Schema hay Snowflake? Vì sao nhóm em dùng khóa tự nhiên?
 
-**Trả lời khi bảo vệ.** Nếu nhìn từ fact, các chiều như cầu thủ, CLB, trận và thời gian nối trực tiếp với bảng trung tâm, nên có cấu trúc hình sao. Trong thiết kế SQL Server, `DIM_Game` còn tham chiếu thông tin CLB, giải và ngày, nên lược đồ có các nhánh snowflake. Nhóm dùng mã gốc như `Player_ID` và `Game_ID` để tra cùng một thực thể trong CSV, kho và cube.
+**Trả lời khi bảo vệ.** Khi nhìn từ fact, cô sẽ thấy các bảng chiều như cầu thủ, CLB, trận và thời gian nối trực tiếp với bảng trung tâm. Đây là phần có cấu trúc hình sao. Trong thiết kế SQL Server, `DIM_Game` còn tham chiếu CLB, giải và ngày, nên có thêm các nhánh snowflake. Nhóm em giữ mã gốc như `Player_ID` và `Game_ID` để có thể theo cùng một cầu thủ hoặc trận từ CSV đến kho và cube.
 
-**Nếu được hỏi tiếp.** Khóa tự nhiên tiện khi đồ án dùng một nguồn chính và mã nguồn ổn định. Nếu sau này ghép mã của nhiều nguồn hoặc muốn lưu nhiều phiên bản hồ sơ của cùng một CLB, có thể dùng khóa thay thế và ngày hiệu lực để quản lý từng phiên bản. **Xem** hình 1.16 và bảng 1.8–1.13.
+**Nếu cô hỏi tiếp.** Với một nguồn chính và mã nguồn ổn định, giữ khóa tự nhiên giúp em dễ dò số liệu. Nếu sau này em ghép nhiều nguồn có thể trùng mã, hoặc cần nhiều phiên bản hồ sơ của một thực thể, em sẽ cân nhắc thêm khóa thay thế và quy tắc ánh xạ. **Xem** hình 1.16 và bảng 1.8–1.13.
 
-### 7. Vì sao `DIM_Time` có 488 ngày dù phạm vi kéo dài hai mùa?
+### 7. Vì sao `DIM_Time` chỉ có 488 ngày dù dữ liệu trải qua hai mùa?
 
-**Trả lời khi bảo vệ.** Chiều hiện tại lưu ngày **có trận trong phạm vi**. `pre_time.csv` theo báo cáo có một dòng mỗi trận, nên hai trận cùng ngày tạo hai dòng đầu vào. Khi nạp chiều, SSIS giữ một dòng cho mỗi `Time_ID` dạng `YYYYMMDD`, kết quả là 488 ngày khác nhau.
+**Trả lời khi bảo vệ.** Dạ cô, **488 là số ngày có ít nhất một trận trong phạm vi**, vì chiều thời gian của đồ án được sinh từ tệp trận. Từ 22/07/2022 đến 02/06/2024 có 682 ngày lịch. Trong 194 ngày còn lại, tệp sau khi lọc không ghi nhận trận nào. Trong `pre_games.csv` có 7.280 trận, nhưng nhiều trận diễn ra cùng ngày. Ví dụ 08/04/2023 có 49 trận. Cả 49 trận cùng dùng `Time_ID = 20230408`, nên chiều thời gian chỉ tạo một dòng cho ngày đó.
 
-**Nếu được hỏi tiếp.** Nếu đề bài yêu cầu hiển thị cả ngày nghỉ hoặc tính một cửa sổ theo lịch liên tục, nhóm cần bảng ngày có đủ ngày trong khoảng khảo sát và quy tắc xử lý kỳ trống. Nhãn mùa vẫn dựa vào hồ sơ trận, vì hai mùa có thể cùng xuất hiện trong một năm dương lịch. **Xem** mục 1.1.3 và bảng 1.12.
+**Nếu cô hỏi cách thiết kế lại.** Với báo cáo theo tháng hoặc mùa trên các trận đã thu thập, em dùng 488 ngày này để nhóm số liệu. Nếu cô yêu cầu trục ngày liên tục hoặc tính trung bình trên 7 **ngày lịch** liên tiếp, em sẽ tạo bảng lịch đủ 682 ngày cho khoảng trên và nối trận vào đó. Em chỉ điền 0 khi xác định ngày đó thực sự không có hoạt động trong phạm vi. Trường hợp nguồn chưa thu thập đủ thì giữ trống để người xem biết dữ liệu còn thiếu. **Xem** mục 1.1.3 và bảng 1.12.
 
 ### 8. Tại sao báo cáo có cả 7.280 trận và 6.965 trận?
 
-**Trả lời khi bảo vệ.** `DIM_Game` có **7.280 trận** trong phạm vi. Tệp lượt ra sân chỉ có **6.965 mã trận khác nhau**. Phần chênh là 315 trận có hồ sơ trận nhưng thiếu chi tiết cầu thủ ra sân. Đối chiếu hai tệp đầu vào SSIS theo `Game_ID` cho thấy 282 trận UCOL, 29 trận TR1 và 4 trận EL thuộc nhóm này.
+**Trả lời khi bảo vệ.** Dạ cô, **7.280 là số trận có hồ sơ trong kho**, còn **6.965 là số trận có ít nhất một lượt ra sân được ghi nhận**. Em lấy danh sách mã trận trong `pre_games.csv` rồi so với mã có trong `pre_appearances.csv`. Kết quả có 315 trận chưa có lượt ra sân tương ứng, gồm 282 trận UCOL, 29 trận TR1 và 4 trận EL.
 
-**Nếu được hỏi tiếp.** Muốn kiểm tra, lấy các mã trong `pre_games.csv` không tìm thấy trong `pre_appearances.csv` rồi đếm theo giải. Một trận thiếu lượt ra sân vẫn có thể có tỷ số chính thức. Do đó câu hỏi về tỷ số có thể dùng dữ liệu cấp trận, còn số bàn gán cho cầu thủ chỉ tính được từ các lượt hiện có. **Xem** mục 1.1.3, 3.6 và 4.1.1.
+**Nếu cô hỏi tiếp.** Một trận thiếu lượt ra sân vẫn có thể có tỷ số. Nếu cô hỏi số trận theo giải hoặc tỷ số chung cuộc, em tra bảng trận. Nếu cô hỏi ai ghi bàn hoặc cầu thủ đá bao nhiêu phút, em chỉ tính từ lượt đã được ghi nhận và nêu phạm vi đó khi đọc kết quả. **Xem** mục 1.1.3, 3.6 và 4.1.1.
 
-### 9. 16 trận luân lưu được xử lý thế nào? Có tính cú sút luân lưu vào tỷ số không?
+### 9. Nếu cô yêu cầu tìm 10 cầu thủ ghi nhiều bàn nhất ở Ngoại Hạng Anh mùa 2023/2024, em dùng những bảng nào?
 
-**Trả lời khi bảo vệ.** Khi phân tích tỷ số thi đấu, nhóm lấy tỷ số sau thời gian thi đấu, kể cả hiệp phụ nếu có, và tách bàn trong loạt luân lưu. Khi đối chiếu 16 mã trận trong bảng hiệu chỉnh, bản `pre_games.csv` ở `football/cleaned_data/ssis_input` giữ tỷ số nguồn như báo cáo Word mô tả. Bản `pre_games.csv` ở `Source/SSIS_Football_TransferMarkt/Input` có đủ 16 tỷ số đã hiệu chỉnh như slide trình bày.
+**Trả lời khi bảo vệ.** Trước hết, em chọn giải Ngoại Hạng Anh bằng `Competition_ID = GB1` và chọn mùa 2023/2024 trong `DIM_Game`. Từ các trận đã chọn, em lấy lượt ra sân trong fact, cộng `Goals` theo `Player_ID`, rồi nối `DIM_Player` để hiển thị tên. Cuối cùng em sắp xếp giảm dần theo tổng bàn và lấy 10 người đầu. Đây là cách thiết kế kho trả lời được Q01.
 
-**Nếu được hỏi tiếp.** Ví dụ mã trận `3956719` có cặp tỷ số 6–6 ở tệp nguồn và 2–1 ở bản đã hiệu chỉnh. Khi demo Q11, mở đúng `DIM_Game` mà SSAS sử dụng và kiểm tỷ số của mã trận đó. Kết quả phụ thuộc vào tệp đã nạp. **Xem** slide 5, mục 1.1.3 và 3.7.11.
+**Nếu cô hỏi vì sao phải dùng fact.** `DIM_Game` cho em biết tỷ số hai đội, còn fact cho em biết từng bàn được ghi nhận cho cầu thủ nào. Ví dụ, đáp án Q01 có Haaland 27 bàn. Em có thể kiểm lại bằng cách lọc đúng mã của Haaland rồi cộng bàn của từng lượt thuộc GB1 trong mùa đó. **Xem** slide 6, 15 và mục 3.7.1.
 
-### 10. Nếu thêm mùa mới, thông tin cầu thủ và CLB có còn đúng theo thời điểm không?
+### 10. Nếu nạp thêm mùa mới, làm sao giữ đúng thông tin của các mùa cũ?
 
-**Trả lời khi bảo vệ.** Fact xác định đội mà cầu thủ thực sự đại diện trong từng trận. Các trường như vị trí, sân đăng ký hay `Squad_Size` mô tả hồ sơ lấy từ bản dữ liệu nguồn. Ví dụ, một CLB có quy mô 25 người ở bản hồ sơ hiện tại có thể đã đăng ký số lượng khác ở mùa trước.
+**Trả lời khi bảo vệ.** Dạ cô, trước hết em phân biệt **dữ liệu đã xảy ra trong trận** với **hồ sơ có thể thay đổi**. Nếu một cầu thủ từng đá cho A rồi chuyển sang B, các lượt cũ vẫn ghi `Club_ID` của A, nên bàn thắng ở trận cũ vẫn thuộc A. Nhưng nếu kho chỉ lưu một `Squad_Size` cho mỗi CLB và em ghi đè 25 thành 30 khi nạp mùa mới, báo cáo lọc mùa cũ cũng có thể hiện 30. Lọc theo ngày trận tự nó chưa khôi phục được giá trị 25 của hồ sơ cũ.
 
-**Nếu được hỏi tiếp.** Với thuộc tính thay đổi theo thời gian, cần lưu các bản hồ sơ có ngày hiệu lực rồi nối theo ngày thi đấu. Tên sân thực tế vẫn nên lấy từ trận, vì đội có thể thi đấu ở sân khác sân đăng ký. **Xem** bảng 1.8–1.11 và mục 3.7.11.
+**Nếu cô hỏi cách xử lý.** Nếu em có hồ sơ theo từng thời điểm, em lưu hai phiên bản của CLB, một phiên bản 25 người có hiệu lực đến lúc thay đổi, và một phiên bản 30 người có hiệu lực từ lúc thay đổi. Mỗi lượt sẽ tham chiếu phiên bản ứng với ngày trận. Đó là cách lưu lịch sử chiều kiểu 2, thường gọi là SCD Type 2. Nếu nguồn chỉ cung cấp hồ sơ hiện tại, em ghi rõ `Squad_Size` là số theo bản chụp nguồn và tránh dùng nó để kết luận về quy mô CLB ở các mùa cũ. **Xem** bảng 1.8–1.11 và mục 3.7.13.
